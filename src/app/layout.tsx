@@ -17,9 +17,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en">
       <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
         <header className="flex h-14 items-center justify-between border-b border-zinc-800 px-5">
-          <Link href="/" className="text-lg font-semibold">
-            <span className="text-rose-500">Beet</span>code
-          </Link>
+          <div className="flex items-center gap-6">
+            <Link href="/" className="text-lg font-semibold">
+              <span className="text-rose-500">Beet</span>code
+            </Link>
+            <Link href="/learn" className="text-sm font-medium text-zinc-400 hover:text-zinc-100">
+              Learn
+            </Link>
+          </div>
           <nav className="flex items-center gap-4 text-sm text-zinc-400">
             {user ? (
               <>
