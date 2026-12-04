@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useI18n } from "@/lib/i18n/client";
+import { DATE_LOCALE } from "@/lib/i18n/config";
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -8,6 +10,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 // Month calendar of the days you had an accepted submission, plus streaks.
 // Days are worked out in the browser so they follow your own time zone.
 export default function ActivityCalendar({ solvedAt, signedIn }: { solvedAt: string[]; signedIn: boolean }) {
+  const { locale, t } = useI18n();
   const [today, setToday] = useState<Date | null>(null);
   const [offset, setOffset] = useState(0); // months away from the current month
   useEffect(() => setToday(new Date()), []);
@@ -45,12 +48,12 @@ export default function ActivityCalendar({ solvedAt, signedIn }: { solvedAt: str
   return (
     <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
       <div className="flex items-center justify-between">
-        <button onClick={() => setOffset(offset - 1)} aria-label="Previous month" className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
+        <button onClick={() => setOffset(offset - 1)} aria-label={t.calendar.prev} className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg>
         </button>
-        <span className="font-semibold">{first.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
+        <span className="font-semibold">{first.toLocaleDateString(DATE_LOCALE[locale], { month: "long", year: "numeric" })}</span>
         <button
-          onClick={() => setOffset(offset + 1)} disabled={offset >= 0} aria-label="Next month"
+          onClick={() => setOffset(offset + 1)} disabled={offset >= 0} aria-label={t.calendar.next}
           className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-30 disabled:hover:bg-transparent"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
@@ -58,14 +61,14 @@ export default function ActivityCalendar({ solvedAt, signedIn }: { solvedAt: str
       </div>
 
       <p className="mt-4 flex items-baseline justify-between">
-        <span className="font-semibold">{offset === 0 ? `Day ${today.getDate()}` : " "}</span>
+        <span className="font-semibold">{offset === 0 ? t.calendar.day(today.getDate()) : " "}</span>
         <span className="font-mono text-xs text-zinc-400">
-          {signedIn ? `${solvedThisMonth} active ${solvedThisMonth === 1 ? "day" : "days"}` : "Sign in to track"}
+          {signedIn ? t.calendar.activeDays(solvedThisMonth) : t.calendar.signIn}
         </span>
       </p>
 
       <div className="mt-4 grid grid-cols-7 gap-y-2 text-center">
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+        {t.calendar.weekdays.map((d, i) => (
           <span key={i} className="pb-1 font-mono text-xs text-zinc-500">{d}</span>
         ))}
         {cells.map((d, i) => {
@@ -76,7 +79,7 @@ export default function ActivityCalendar({ solvedAt, signedIn }: { solvedAt: str
           return (
             <span key={i} className="flex justify-center">
               <span
-                title={done ? "Solved a problem" : undefined}
+                title={done ? t.calendar.solvedOn : undefined}
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-sm ${
                   done ? "bg-rose-600 font-semibold text-white"
                     : isToday ? "border-2 border-rose-500 font-semibold"
@@ -92,19 +95,19 @@ export default function ActivityCalendar({ solvedAt, signedIn }: { solvedAt: str
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <Streak label="Current streak" days={current} />
-        <Streak label="Best streak" days={best} />
+        <Streak label={t.calendar.current} value={t.calendar.days(current)} days={current} />
+        <Streak label={t.calendar.best} value={t.calendar.days(best)} days={best} />
       </div>
     </div>
   );
 }
 
-function Streak({ label, days }: { label: string; days: number }) {
+function Streak({ label, value, days }: { label: string; value: string; days: number }) {
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 px-4 py-3">
       <p className="text-xs text-zinc-400">{label}</p>
       <p className="mt-1 text-lg font-bold">
-        <span className={days ? "text-rose-500" : "text-zinc-600"}>●</span> {days} {days === 1 ? "day" : "days"}
+        <span className={days ? "text-rose-500" : "text-zinc-600"}>●</span> {value}
       </p>
     </div>
   );

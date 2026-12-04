@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/config";
 
 export type TopicProgress = { total: number; solved: number };
 
@@ -6,17 +8,20 @@ export type TopicProgress = { total: number; solved: number };
 const W = 176;
 const H = 68;
 const NODES = [
-  { tag: "array", label: "Arrays", x: 212, y: 0 },
-  { tag: "two-pointers", label: "Two Pointers", x: 79, y: 112 },
-  { tag: "stack", label: "Stack", x: 345, y: 112 },
-  { tag: "linked-list", label: "Linked List", x: 12, y: 224 },
-  { tag: "binary-search", label: "Binary Search", x: 212, y: 224 },
-  { tag: "sliding-window", label: "Sliding Window", x: 412, y: 224 },
-  { tag: "tree", label: "Trees", x: 212, y: 336 },
-  { tag: "heap", label: "Heap", x: 12, y: 448 },
-  { tag: "backtracking", label: "Backtracking", x: 212, y: 448 },
-  { tag: "graph", label: "Graphs", x: 412, y: 448 },
+  { tag: "array", x: 212, y: 0 },
+  { tag: "two-pointers", x: 79, y: 112 },
+  { tag: "stack", x: 345, y: 112 },
+  { tag: "linked-list", x: 12, y: 224 },
+  { tag: "binary-search", x: 212, y: 224 },
+  { tag: "sliding-window", x: 412, y: 224 },
+  { tag: "tree", x: 212, y: 336 },
+  { tag: "heap", x: 12, y: 448 },
+  { tag: "backtracking", x: 212, y: 448 },
+  { tag: "graph", x: 412, y: 448 },
 ] as const;
+
+// English node labels that read better than the raw tag
+const EN_LABELS: Record<string, string> = { array: "Arrays", tree: "Trees", graph: "Graphs" };
 
 const EDGES: [string, string][] = [
   ["array", "two-pointers"], ["array", "stack"],
@@ -34,10 +39,12 @@ function elbow(x1: number, y1: number, x2: number, y2: number) {
   return `M${x1},${y1} V${mid - r} Q${x1},${mid} ${x1 + dir * r},${mid} H${x2 - dir * r} Q${x2},${mid} ${x2},${mid + r} V${y2}`;
 }
 
-export default function TopicMap({ progress, active }: { progress: Record<string, TopicProgress>; active?: string }) {
+export default function TopicMap({ progress, active, locale }: { progress: Record<string, TopicProgress>; active?: string; locale: Locale }) {
+  const t = dictionaries[locale];
+  const label = (tag: string) => (locale === "en" && EN_LABELS[tag]) || t.topic(tag);
   const byTag = new Map<string, (typeof NODES)[number]>(NODES.map((n) => [n.tag, n]));
   return (
-    <svg viewBox="-4 -4 608 528" className="w-full max-w-xl" role="group" aria-label="Topic map">
+    <svg viewBox="-4 -4 608 528" className="w-full max-w-xl" role="group" aria-label={t.topicMap.label}>
       {EDGES.map(([a, b]) => {
         const p = byTag.get(a)!;
         const c = byTag.get(b)!;
@@ -57,7 +64,7 @@ export default function TopicMap({ progress, active }: { progress: Record<string
         const isActive = active === n.tag;
         return (
           <Link key={n.tag} href={`/problems?topic=${n.tag}`} className="group">
-            <title>{`${n.label}: ${solved} / ${total} solved`}</title>
+            <title>{t.topicMap.solved(label(n.tag), solved, total)}</title>
             <rect
               x={n.x} y={n.y} width={W} height={H} rx={12}
               className={`transition-colors group-hover:fill-rose-900 ${isActive ? "fill-rose-900 stroke-rose-400" : "fill-rose-950 stroke-rose-500/50"}`}
@@ -67,7 +74,7 @@ export default function TopicMap({ progress, active }: { progress: Record<string
               x={n.x + W / 2} y={n.y + 30} textAnchor="middle"
               className="fill-zinc-100 text-[17px] font-semibold"
             >
-              {n.label}
+              {label(n.tag)}
             </text>
             <rect x={n.x + 12} y={n.y + 46} width={barW} height={7} rx={3.5} className="fill-zinc-100" />
             {solved > 0 && (

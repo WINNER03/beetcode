@@ -40,3 +40,9 @@ This is a summary of the planning conversation (Nov 5–15, 2026) between the ow
 1. **Supabase is not set up yet.** Follow the README: create a project, run the 3 migrations in order, then `supabase/seed.sql`. Deploy `run-code` and set `JUDGE0_URL` / `JUDGE0_KEY`. Fill in `.env.local`.
 2. Run `npm run dev` and review the UI in a browser (panel dragging, console, results), then fix anything that looks off.
 3. Ideas not built yet: larger generated performance tests, more languages (Java, C++), a stats/streaks page, and a deploy to Vercel.
+
+## Dec 2026: Problems page, English/French, bootcamp
+- **Problems page** (commit `9062d22`): the practice board, topic map and activity calendar moved to `/problems`.
+- **English / French**: the app's own small i18n in `src/lib/i18n/`, with no library and no route changes. The locale is stored in the `beet-locale` cookie, falling back to `Accept-Language`. UI strings are in one typed dictionary. Problem statements and Learn lessons are still English-only.
+- **Bootcamp** at `/bootcamp/code-builders`: program content is bilingual data in `src/lib/bootcamp/`. The pre-work checklist is saved like drafts (localStorage + `program_checklist` table, owner-only RLS).
+- The app has no enrollment, attendance, judging, certificates or roles yet. The certificate requirements and judging weights are stored as data with stable ids, ready for when those features are built (see the README roadmap).

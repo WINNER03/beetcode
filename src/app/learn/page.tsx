@@ -1,27 +1,32 @@
 import Link from "next/link";
 import { CATEGORIES, LESSONS } from "@/lib/learn";
+import { getI18n } from "@/lib/i18n/server";
 
-export const metadata = { title: "Learn · Beetcode" };
+export async function generateMetadata() {
+  const { t } = await getI18n();
+  return { title: `${t.nav.learn} · Beetcode` };
+}
 
 const ORDER = ["O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)", "O(n!)"];
 
-export default function Learn() {
+export default async function Learn() {
+  const { t } = await getI18n();
   const mustKnow = LESSONS.filter((l) => l.important);
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-10">
       <header className="max-w-3xl">
-        <p className="text-sm font-semibold uppercase tracking-wider text-rose-500">Crash course</p>
-        <h1 className="mt-2 text-3xl font-bold">Everything you need for the coding interview</h1>
+        <p className="text-sm font-semibold uppercase tracking-wider text-rose-500">{t.learn.eyebrow}</p>
+        <h1 className="mt-2 text-3xl font-bold">{t.learn.title}</h1>
         <p className="mt-3 text-zinc-400">
-          {LESSONS.length} short lessons. Each one explains how it works, when to reach for it, what it costs, and gives a
-          working implementation in Python and JavaScript. Then jump straight into matching problems.
+          {t.learn.intro(LESSONS.length)}
         </p>
+        {t.learn.contentNote && <p className="mt-2 text-sm text-zinc-500">{t.learn.contentNote}</p>}
       </header>
 
       <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
         <div className="flex flex-wrap items-center gap-2 font-mono text-sm">
-          <span className="mr-1 font-sans text-zinc-400">Best → worst:</span>
+          <span className="mr-1 font-sans text-zinc-400">{t.learn.order}</span>
           {ORDER.map((o, i) => (
             <span key={o} className="flex items-center gap-2">
               <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-zinc-100">{o}</span>
@@ -29,13 +34,13 @@ export default function Learn() {
             </span>
           ))}
           <Link href="/learn/big-o" className="ml-auto font-sans text-rose-400 hover:text-rose-300">
-            Complexity cheat sheet →
+            {t.learn.cheatSheet}
           </Link>
         </div>
       </section>
 
       <section className="mt-6">
-        <h2 className="text-sm font-semibold text-zinc-400">Must-know topics</h2>
+        <h2 className="text-sm font-semibold text-zinc-400">{t.learn.mustKnowTopics}</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {mustKnow.map((l) => (
             <Link
@@ -64,7 +69,7 @@ export default function Learn() {
                   <h3 className="font-semibold group-hover:text-rose-300">{l.title}</h3>
                   {l.important && (
                     <span className="shrink-0 rounded bg-rose-600/20 px-1.5 py-0.5 text-[11px] font-medium text-rose-300">
-                      Must know
+                      {t.learn.mustKnow}
                     </span>
                   )}
                 </div>

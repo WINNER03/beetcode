@@ -3,11 +3,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import CodeTabs from "@/components/CodeTabs";
 import { LESSONS, findLesson } from "@/lib/learn";
-
-// Same labels as the practice board's topic filter
-const ACRONYMS = new Set(["dfs", "bfs"]);
-const topicLabel = (tag: string) =>
-  tag.split("-").map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(" ");
+import { getI18n } from "@/lib/i18n/server";
 
 export function generateStaticParams() {
   return LESSONS.map((l) => ({ slug: l.slug }));
@@ -16,7 +12,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const found = findLesson(slug);
-  return { title: found ? `${found.lesson.title} · Learn · Beetcode` : "Learn · Beetcode" };
+  const { t } = await getI18n();
+  return { title: found ? `${found.lesson.title} · ${t.nav.learn} · Beetcode` : `${t.nav.learn} · Beetcode` };
 }
 
 // Inline markdown only: bold and `code` inside a sentence
@@ -29,11 +26,12 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const found = findLesson(slug);
   if (!found) notFound();
   const { lesson, category, prev, next } = found;
+  const { t } = await getI18n();
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-8">
       <nav className="text-sm text-zinc-500">
-        <Link href="/learn" className="hover:text-zinc-300">Learn</Link>
+        <Link href="/learn" className="hover:text-zinc-300">{t.nav.learn}</Link>
         <span className="mx-2">/</span>
         <Link href={`/learn#${category.id}`} className="hover:text-zinc-300">{category.title}</Link>
       </nav>
@@ -42,21 +40,22 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-bold">{lesson.title}</h1>
           {lesson.important && (
-            <span className="rounded bg-rose-600/20 px-2 py-0.5 text-xs font-medium text-rose-300">Must know</span>
+            <span className="rounded bg-rose-600/20 px-2 py-0.5 text-xs font-medium text-rose-300">{t.learn.mustKnow}</span>
           )}
         </div>
         <p className="mt-2 text-lg text-zinc-400">{lesson.summary}</p>
+        {t.learn.contentNote && <p className="mt-2 text-sm text-zinc-500">{t.learn.contentNote}</p>}
       </header>
 
       <section className="prose-beet mt-8 text-zinc-300">
-        <h2 className="text-xl text-zinc-100">How it works</h2>
+        <h2 className="text-xl text-zinc-100">{t.learn.howItWorks}</h2>
         {lesson.idea.map((p, i) => (
           <ReactMarkdown key={i}>{p}</ReactMarkdown>
         ))}
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">When to use it</h2>
+        <h2 className="text-xl font-semibold">{t.learn.whenToUse}</h2>
         <ul className="prose-beet mt-3 space-y-2 text-zinc-300">
           {lesson.when.map((w, i) => (
             <li key={i} className="flex gap-3">
@@ -68,14 +67,14 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">Complexity</h2>
+        <h2 className="text-xl font-semibold">{t.learn.complexity}</h2>
         <div className="mt-3 overflow-x-auto rounded-xl border border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-900 text-zinc-400">
               <tr>
-                <th className="px-4 py-2 font-medium">Operation</th>
-                <th className="px-4 py-2 font-medium">Time</th>
-                <th className="px-4 py-2 font-medium">Space</th>
+                <th className="px-4 py-2 font-medium">{t.learn.operation}</th>
+                <th className="px-4 py-2 font-medium">{t.learn.time}</th>
+                <th className="px-4 py-2 font-medium">{t.learn.space}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800">
@@ -92,8 +91,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">Implementation</h2>
-        <p className="mt-1 text-sm text-zinc-500">Runnable as-is: each sample ends with a small demo and its expected output.</p>
+        <h2 className="text-xl font-semibold">{t.learn.implementation}</h2>
+        <p className="mt-1 text-sm text-zinc-500">{t.learn.runnable}</p>
         <div className="mt-3">
           <CodeTabs python={lesson.python} js={lesson.js} />
         </div>
@@ -101,7 +100,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
       {lesson.pitfalls && lesson.pitfalls.length > 0 && (
         <section className="mt-8 rounded-xl border border-amber-500/30 bg-amber-950/20 p-5">
-          <h2 className="font-semibold text-amber-300">Common pitfalls</h2>
+          <h2 className="font-semibold text-amber-300">{t.learn.pitfalls}</h2>
           <ul className="prose-beet mt-2 space-y-2 text-sm text-zinc-300">
             {lesson.pitfalls.map((p, i) => (
               <li key={i} className="flex gap-3">
@@ -115,7 +114,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
       {lesson.practice && lesson.practice.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-xl font-semibold">Practice</h2>
+          <h2 className="text-xl font-semibold">{t.learn.practice}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {lesson.practice.map((tag) => (
               <Link
@@ -123,7 +122,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                 href={`/problems?topic=${tag}`}
                 className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-medium hover:bg-rose-500"
               >
-                {topicLabel(tag)} problems →
+                {t.learn.practiceLink(t.topic(tag))}
               </Link>
             ))}
           </div>
@@ -133,13 +132,13 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       <nav className="mt-12 grid gap-3 border-t border-zinc-800 pt-6 sm:grid-cols-2">
         {prev ? (
           <Link href={`/learn/${prev.slug}`} className="rounded-xl border border-zinc-800 p-4 hover:border-zinc-600">
-            <span className="text-xs text-zinc-500">← Previous</span>
+            <span className="text-xs text-zinc-500">{t.learn.previous}</span>
             <span className="mt-1 block font-medium">{prev.title}</span>
           </Link>
         ) : <span />}
         {next && (
           <Link href={`/learn/${next.slug}`} className="rounded-xl border border-zinc-800 p-4 text-right hover:border-zinc-600">
-            <span className="text-xs text-zinc-500">Next →</span>
+            <span className="text-xs text-zinc-500">{t.learn.next}</span>
             <span className="mt-1 block font-medium">{next.title}</span>
           </Link>
         )}

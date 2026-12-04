@@ -2,19 +2,24 @@ import Link from "next/link";
 import { loadProblems } from "@/lib/problems";
 import PracticeBoard from "@/components/PracticeBoard";
 import ActivityCalendar from "@/components/ActivityCalendar";
+import { getI18n } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Problems · Beetcode" };
+export async function generateMetadata() {
+  const { t } = await getI18n();
+  return { title: `${t.nav.problems} · Beetcode` };
+}
 
 const DIFFS = [
-  { id: "easy", label: "Easy", text: "text-emerald-400" },
-  { id: "medium", label: "Medium", text: "text-amber-400" },
-  { id: "hard", label: "Hard", text: "text-red-400" },
+  { id: "easy", text: "text-emerald-400" },
+  { id: "medium", text: "text-amber-400" },
+  { id: "hard", text: "text-red-400" },
 ] as const;
 
 export default async function Problems({ searchParams }: { searchParams: Promise<{ topic?: string; difficulty?: string }> }) {
   const { topic = "", difficulty = "all" } = await searchParams;
   const { supabase, user, rows, lastProblem } = await loadProblems();
+  const { t } = await getI18n();
 
   // Days with an accepted submission drive the calendar and the streaks
   const { data: accepted } = user
@@ -30,7 +35,7 @@ export default async function Problems({ searchParams }: { searchParams: Promise
     return (
       <main className="mx-auto max-w-4xl px-5 py-10">
         <p className="rounded-lg border border-zinc-800 px-4 py-6 text-zinc-500">
-          No problems yet. Run the migrations and seed in Supabase (see README).
+          {t.progress.empty}
         </p>
       </main>
     );
@@ -48,14 +53,14 @@ export default async function Problems({ searchParams }: { searchParams: Promise
 
       <aside className="flex shrink-0 flex-col gap-6 xl:w-[340px]">
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-          <p className="font-semibold">Your progress</p>
+          <p className="font-semibold">{t.progress.title}</p>
           <div className="mt-4 flex items-center justify-between gap-4">
             <dl className="flex-1 space-y-3 font-mono text-sm">
               {DIFFS.map((d) => {
                 const all = rows.filter((r) => r.difficulty === d.id);
                 return (
                   <div key={d.id} className="flex justify-between">
-                    <dt className={`font-semibold ${d.text}`}>{d.label}</dt>
+                    <dt className={`font-semibold ${d.text}`}>{t.difficulty[d.id]}</dt>
                     <dd className="text-zinc-300">{all.filter((r) => r.status === "solved").length}/{all.length}</dd>
                   </div>
                 );
@@ -71,17 +76,17 @@ export default async function Problems({ searchParams }: { searchParams: Promise
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-4xl font-bold leading-none">{solved}</span>
                 <span className="mt-1 font-mono text-xs text-zinc-400">/{rows.length}</span>
-                <span className="text-xs text-zinc-400">Solved</span>
+                <span className="text-xs text-zinc-400">{t.progress.solved}</span>
               </div>
             </div>
           </div>
           {lastProblem ? (
             <Link href={`/problems/${lastProblem.slug}`} className="mt-5 block truncate rounded-lg bg-rose-600 px-4 py-2.5 text-center font-medium hover:bg-rose-500">
-              Continue: {lastProblem.title} →
+              {t.continueTo(lastProblem.title)}
             </Link>
           ) : !user ? (
             <Link href="/login?next=/problems" className="mt-5 block rounded-lg bg-rose-600 px-4 py-2.5 text-center font-medium hover:bg-rose-500">
-              Sign in to track progress
+              {t.progress.signIn}
             </Link>
           ) : null}
         </div>

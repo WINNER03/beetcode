@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useI18n } from "@/lib/i18n/client";
 
 export default function SignOutButton() {
   const router = useRouter();
+  const { t } = useI18n();
   return (
     <button
       className="hover:text-zinc-100"
@@ -14,7 +16,7 @@ export default function SignOutButton() {
         router.refresh();
       }}
     >
-      Sign out
+      {t.nav.signOut}
     </button>
   );
 }

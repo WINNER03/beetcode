@@ -71,11 +71,15 @@ problems/                    ← the 100 problems (source of truth)
   easy.txt  medium1-3.txt  hard.txt
 scripts/beet.py              ← verifies problems, generates seed.sql + runtime.ts
 src/
-  app/page.tsx               problem list, progress, continue button
+  app/page.tsx               home: topic map, continue button
+  app/problems/              practice board, progress, activity calendar
   app/problems/[slug]/       statement, examples, workspace
+  app/learn/                 crash-course lessons (content in lib/learn/)
+  app/bootcamp/              in-person programs (content in lib/bootcamp/)
   app/login/                 email/password + GitHub sign-in
-  components/Workspace.tsx   Monaco editor, autosave, run/submit, results
-  components/ProblemList.tsx filters, search, stats
+  components/ProblemShell.tsx Monaco editor, autosave, run/submit, results
+  components/PracticeBoard.tsx filters, search, stats
+  lib/i18n/                  English/French UI strings and locale helpers
 supabase/
   migrations/                schema + Row Level Security
   seed.sql                   GENERATED: 100 problems, 670 tests, harnesses
@@ -90,7 +94,8 @@ supabase/
    1. `supabase/migrations/20261105000000_init.sql`
    2. `supabase/migrations/20261106000000_harness.sql`
    3. `supabase/migrations/20261107000000_leetcode_parity.sql`
-   4. `supabase/seed.sql`, which is safe to re-run whenever problems change
+   4. `supabase/migrations/20261204000000_bootcamp_checklist.sql`
+   5. `supabase/seed.sql`, which is safe to re-run whenever problems change
 
    Or use the CLI: `npx supabase link`, then `npx supabase db push`, then run the seed.
 3. Optional: enable GitHub sign-in under **Authentication → Providers**, and add `http://localhost:3000/auth/callback` to the redirect URLs.
@@ -126,11 +131,32 @@ npm run problems:build    # verify + regenerate supabase/seed.sql and runtime.ts
 
 Expected outputs are **computed** from the Python reference and must agree with the JavaScript one (and any `=> answer` pinned in the test line), so a typo in a test cannot slip through. The first 2 tests of each problem are shown as examples, and the rest are hidden.
 
+## Languages (English / French)
+
+The **EN | FR** switch in the header stores the choice in the `beet-locale` cookie. Without a cookie, the browser's language is used.
+
+- **UI text** lives in `src/lib/i18n/dictionaries.ts`. Add a string to `en`, and TypeScript will make you add it to `fr` too.
+- Server components: `const { locale, t } = await getI18n()` from `@/lib/i18n/server`. Client components: `const { locale, t } = useI18n()` from `@/lib/i18n/client`.
+- **Content** with both languages uses the `Localized` type, `{ en: "...", fr: "..." }`, and is shown with `text[locale]`.
+- Not translated yet: problem statements and Learn lessons (French readers see a short note saying so).
+- To add a language: add it to `LOCALES` in `src/lib/i18n/config.ts`, then fill in the dictionary and every `Localized` text.
+
+## Editing a bootcamp program
+
+Programs are data, not database rows. The Code Builders Bootcamp is `src/lib/bootcamp/code-builders.ts`. Every text has an `en` and `fr` version.
+
+- **Location / dates:** `location`, and `dates` (`null` shows "Dates to be announced").
+- **Schedule:** `schedule` holds one entry per day with its `sessions` (`start`, `end`, `title`, `format`, optional `related` links to Learn lessons or problem topics), plus `notes`, `rule` and `takeHome`.
+- **Pre-work checklist:** `preWorkChecklist`. Never rename an item's `id` once people have ticked it, because ticks are saved by id in `program_checklist`.
+- **Partners:** add `{ name, logo: "/partners/x.png", href }` to `partners` and put the image in `public/partners/`. An empty list shows placeholders. Don't use government seals or embassy logos.
+- **New program:** copy the file, change `slug`, and add it to `PROGRAMS` in `src/lib/bootcamp/index.ts`. It appears at `/bootcamp/<slug>`.
+
 ## Security model
 - RLS is on for every table, and users can only read and write their own drafts, submissions, and progress.
 - Hidden tests, harnesses and reference solutions (`problem_runtime`) have **no** client policies, so only the edge function (service role) can read them.
 - Acceptance rates come from a `security definer` function that returns only per-problem totals, never anyone's submissions.
 - Only the edge function can mark a problem `solved`, and a trigger blocks clients from setting it themselves.
+- Bootcamp checklist ticks (`program_checklist`) are readable and writable only by their owner.
 - Submissions are rate-limited to 5 per minute per user.
 - ⚠️ This repo contains the reference solutions and hidden tests (`problems/`). Make the repo **private** if you don't want them public.
 
@@ -144,3 +170,5 @@ Expected outputs are **computed** from the Python reference and must agree with 
 - [ ] Larger performance tests (generated inputs) for O(n²) vs O(n log n) problems
 - [ ] More languages (Java, C++)
 - [ ] Streaks and stats page
+- [ ] French problem statements and Learn lessons
+- [ ] Bootcamp: enrollment, per-day attendance, hackathon judging (weights are already in the program data), mock-interview feedback, certificate eligibility, mentor/organizer roles

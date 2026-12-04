@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useI18n } from "@/lib/i18n/client";
 
 export type ProblemRow = {
   id: number;
@@ -16,16 +17,12 @@ export type ProblemRow = {
 };
 
 const DIFFS = [
-  { id: "easy", label: "Easy", text: "text-emerald-400", tile: "bg-emerald-600", blurb: "Warm up on the fundamentals" },
-  { id: "medium", label: "Medium", text: "text-amber-400", tile: "bg-amber-600", blurb: "The core of every interview" },
-  { id: "hard", label: "Hard", text: "text-red-400", tile: "bg-red-700", blurb: "For when you want a real fight" },
+  { id: "easy", text: "text-emerald-400", tile: "bg-emerald-600" },
+  { id: "medium", text: "text-amber-400", tile: "bg-amber-600" },
+  { id: "hard", text: "text-red-400", tile: "bg-red-700" },
 ] as const;
 
 const SIDEBAR_TOPICS = 10;
-
-const ACRONYMS = new Set(["dfs", "bfs"]);
-export const topicLabel = (tag: string) =>
-  tag.split("-").map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(" ");
 
 type Props = {
   problems: ProblemRow[];
@@ -36,6 +33,8 @@ type Props = {
 
 export default function PracticeBoard({ problems, signedIn, initialTopic = "", initialDifficulty = "all" }: Props) {
   const router = useRouter();
+  const { t } = useI18n();
+  const topicLabel = t.topic;
   const [diff, setDiff] = useState(initialDifficulty);
   const [topic, setTopic] = useState(initialTopic);
   const [q, setQ] = useState("");
@@ -62,7 +61,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
   // Sections of the table: one per main topic, or a single flat list
   const sections = useMemo(() => {
     if (topic) return [{ name: topicLabel(topic), rows: shown }];
-    if (view === "order") return [{ name: "All problems", rows: shown }];
+    if (view === "order") return [{ name: t.board.allProblems, rows: shown }];
     const groups = new Map<string, ProblemRow[]>();
     for (const p of shown) {
       const key = p.tags[0] ?? "other";
@@ -70,7 +69,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
       groups.get(key)!.push(p);
     }
     return [...groups.entries()].map(([key, rows]) => ({ name: topicLabel(key), rows }));
-  }, [shown, topic, view]);
+  }, [shown, topic, view, t, topicLabel]);
 
   const solved = problems.filter((p) => p.status === "solved").length;
   const attempted = problems.filter((p) => p.status === "attempted").length;
@@ -81,7 +80,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
     if (from.length) router.push(`/problems/${from[Math.floor(Math.random() * from.length)].slug}`);
   };
 
-  const heading = topic ? topicLabel(topic) : diff === "all" ? "Battle Ground" : DIFFS.find((d) => d.id === diff)!.label;
+  const heading = topic ? topicLabel(topic) : diff === "all" ? t.board.heading : t.difficulty[diff as ProblemRow["difficulty"]];
   const visibleTopics = allTopics ? topics : topics.slice(0, SIDEBAR_TOPICS);
 
   const menuItem = (active: boolean) =>
@@ -95,24 +94,24 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
       {menuOpen ? (
         <aside className="h-fit shrink-0 rounded-2xl border border-zinc-800 bg-zinc-900 p-3 lg:sticky lg:top-6 lg:w-64">
           <div className="flex items-center justify-between border-b border-zinc-800 px-2 pb-3 pt-1">
-            <span className="font-semibold">Menu</span>
-            <button onClick={() => setMenuOpen(false)} title="Hide menu" aria-label="Hide menu" className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
+            <span className="font-semibold">{t.board.menu}</span>
+            <button onClick={() => setMenuOpen(false)} title={t.board.hideMenu} aria-label={t.board.hideMenu} className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5v14M20 12H9M13 8l-4 4 4 4" /></svg>
             </button>
           </div>
 
-          <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">Problems</p>
+          <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">{t.board.problems}</p>
           <button className={menuItem(diff === "all" && !topic)} onClick={() => { setDiff("all"); setTopic(""); }}>
-            <span>All problems</span><span className="text-xs text-zinc-500">{problems.length}</span>
+            <span>{t.board.allProblems}</span><span className="text-xs text-zinc-500">{problems.length}</span>
           </button>
           {DIFFS.map((d) => (
             <button key={d.id} className={menuItem(diff === d.id)} onClick={() => setDiff(diff === d.id ? "all" : d.id)}>
-              <span className={diff === d.id ? d.text : ""}>{d.label}</span>
+              <span className={diff === d.id ? d.text : ""}>{t.difficulty[d.id]}</span>
               <span className="text-xs text-zinc-500">{problems.filter((p) => p.difficulty === d.id).length}</span>
             </button>
           ))}
 
-          <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">Topics</p>
+          <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">{t.board.topics}</p>
           {visibleTopics.map(([tag, n]) => (
             <button key={tag} className={menuItem(topic === tag)} onClick={() => setTopic(topic === tag ? "" : tag)}>
               <span>{topicLabel(tag)}</span><span className="text-xs text-zinc-500">{n}</span>
@@ -120,13 +119,13 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
           ))}
           {topics.length > SIDEBAR_TOPICS && (
             <button className="w-full px-3 py-2 text-left text-sm text-rose-400 hover:text-rose-300" onClick={() => setAllTopics(!allTopics)}>
-              {allTopics ? "Show fewer" : `Show all ${topics.length} topics`}
+              {allTopics ? t.board.showFewer : t.board.showAllTopics(topics.length)}
             </button>
           )}
         </aside>
       ) : (
         <button
-          onClick={() => setMenuOpen(true)} title="Show menu" aria-label="Show menu"
+          onClick={() => setMenuOpen(true)} title={t.board.showMenu} aria-label={t.board.showMenu}
           className="h-fit w-fit shrink-0 rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-zinc-400 hover:text-zinc-100 lg:sticky lg:top-6"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -147,8 +146,8 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
               >
                 <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl text-2xl font-bold ${d.tile}`}>{count}</span>
                 <span>
-                  <span className="block font-semibold">{d.label} problems</span>
-                  <span className="block text-sm text-zinc-400">{d.blurb}</span>
+                  <span className="block font-semibold">{t.board.diffProblems(t.difficulty[d.id])}</span>
+                  <span className="block text-sm text-zinc-400">{t.board.blurb[d.id]}</span>
                 </span>
               </button>
             );
@@ -162,20 +161,20 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
             </h1>
             <p className="mt-4 max-w-md text-zinc-400">
               {topic || diff !== "all"
-                ? `${shown.length} of your ${problems.length} hand-picked problems.`
-                : `${problems.length} hand-picked problems. Write the function, run it, submit it.`}
+                ? t.board.filtered(shown.length, problems.length)
+                : t.board.unfiltered(problems.length)}
             </p>
           </div>
           <div className="grid w-full max-w-sm grid-cols-2 gap-3">
-            <Tile label="Solved" value={signedIn ? `${solved}/${problems.length}` : "–"} dot="bg-emerald-500" />
-            <Tile label="Attempted" value={signedIn ? String(attempted) : "–"} dot="bg-amber-500" />
-            <Tile label="To go" value={signedIn ? String(problems.length - solved) : String(problems.length)} dot="bg-rose-500" />
+            <Tile label={t.board.solved} value={signedIn ? `${solved}/${problems.length}` : "–"} dot="bg-emerald-500" />
+            <Tile label={t.board.attempted} value={signedIn ? String(attempted) : "–"} dot="bg-amber-500" />
+            <Tile label={t.board.toGo} value={signedIn ? String(problems.length - solved) : String(problems.length)} dot="bg-rose-500" />
           </div>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <div className="flex rounded-xl border border-zinc-800 bg-zinc-900 p-1 text-sm font-medium">
-            {([["topic", "By topic"], ["order", "In order"]] as const).map(([id, label]) => (
+            {([["topic", t.board.byTopic], ["order", t.board.inOrder]] as const).map(([id, label]) => (
               <button
                 key={id}
                 onClick={() => setView(id)}
@@ -187,7 +186,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
           </div>
           {(topic || diff !== "all") && (
             <button onClick={() => { setTopic(""); setDiff("all"); }} className="text-sm text-rose-400 hover:text-rose-300">
-              Clear filters ✕
+              {t.board.clearFilters}
             </button>
           )}
         </div>
@@ -198,12 +197,12 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search problems"
+              placeholder={t.board.search}
               className="w-full rounded-lg border border-zinc-800 bg-zinc-900 py-2.5 pl-10 pr-3 outline-none placeholder:text-zinc-500 focus:border-rose-500"
             />
           </div>
           <button
-            onClick={pickRandom} title="Pick a random problem" aria-label="Pick a random problem"
+            onClick={pickRandom} title={t.board.random} aria-label={t.board.random}
             className="rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-zinc-400 hover:text-zinc-100"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>
@@ -215,10 +214,10 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
             <h2 className="mb-3 text-center font-semibold">{s.name}</h2>
             <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
               <div className="flex items-center gap-4 border-b border-zinc-800 px-6 py-4 text-xs font-medium uppercase tracking-wide text-zinc-400">
-                <span className="w-14">Status</span>
-                <span className="flex-1">Problem</span>
-                <span className="hidden w-24 text-right sm:inline">Acceptance</span>
-                <span className="w-20 text-right">Difficulty</span>
+                <span className="w-14">{t.board.colStatus}</span>
+                <span className="flex-1">{t.board.colProblem}</span>
+                <span className="hidden w-24 text-right sm:inline">{t.board.colAcceptance}</span>
+                <span className="w-20 text-right">{t.board.colDifficulty}</span>
               </div>
               <ul className="divide-y divide-zinc-800">
                 {s.rows.map((p) => {
@@ -227,15 +226,15 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
                     <li key={p.id}>
                       <Link href={`/problems/${p.slug}`} className="flex items-center gap-4 px-6 py-4 hover:bg-zinc-800/50">
                         <span className="flex w-14 justify-start pl-2">
-                          <StatusMark status={p.status} />
+                          <StatusMark status={p.status} labels={t.board} />
                         </span>
                         <span className="flex-1 font-medium">
                           <span className="mr-2 text-zinc-500">{p.order_index}.</span>{p.title}
                         </span>
-                        <span className="hidden w-24 text-right text-sm text-zinc-400 sm:inline" title="Acceptance rate">
+                        <span className="hidden w-24 text-right text-sm text-zinc-400 sm:inline" title={t.board.acceptanceRate}>
                           {p.acceptance == null ? "–" : `${p.acceptance.toFixed(1)}%`}
                         </span>
-                        <span className={`w-20 text-right text-sm font-semibold ${d.text}`}>{d.label}</span>
+                        <span className={`w-20 text-right text-sm font-semibold ${d.text}`}>{t.difficulty[d.id]}</span>
                       </Link>
                     </li>
                   );
@@ -245,7 +244,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
           </section>
         ))}
         {!shown.length && (
-          <p className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900 px-6 py-8 text-center text-zinc-500">No problems match.</p>
+          <p className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900 px-6 py-8 text-center text-zinc-500">{t.board.noMatch}</p>
         )}
       </div>
     </div>
@@ -263,16 +262,16 @@ function Tile({ label, value, dot }: { label: string; value: string; dot: string
   );
 }
 
-function StatusMark({ status }: { status: string | null }) {
+function StatusMark({ status, labels }: { status: string | null; labels: { solved: string; attempted: string; notStarted: string } }) {
   if (status === "solved") {
     return (
-      <span title="Solved" className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-zinc-950">
+      <span title={labels.solved} className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-zinc-950">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
       </span>
     );
   }
   if (status === "attempted") {
-    return <span title="Attempted" className="h-6 w-6 rounded-full border-2 border-amber-500 bg-amber-500/20" />;
+    return <span title={labels.attempted} className="h-6 w-6 rounded-full border-2 border-amber-500 bg-amber-500/20" />;
   }
-  return <span title="Not started" className="h-6 w-6 rounded-full border-2 border-zinc-700" />;
+  return <span title={labels.notStarted} className="h-6 w-6 rounded-full border-2 border-zinc-700" />;
 }

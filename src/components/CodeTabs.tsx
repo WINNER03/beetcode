@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n/client";
 
 const LANGS = [
   { id: "python", label: "Python" },
@@ -11,6 +12,7 @@ type Lang = (typeof LANGS)[number]["id"];
 const KEY = "beet-learn-lang";
 
 export default function CodeTabs({ python, js }: { python: string; js: string }) {
+  const { t } = useI18n();
   const [lang, setLang] = useState<Lang>("python");
   const [copied, setCopied] = useState(false);
 
@@ -52,7 +54,7 @@ export default function CodeTabs({ python, js }: { python: string; js: string })
           ))}
         </div>
         <button onClick={copy} className="rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
-          {copied ? "Copied" : "Copy"}
+          {copied ? t.learn.copied : t.learn.copy}
         </button>
       </div>
       <pre className="max-h-[640px] overflow-auto p-4 text-[13px] leading-relaxed text-zinc-200">
