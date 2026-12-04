@@ -264,7 +264,7 @@ export default function ProblemShell(props: Props) {
     <div className="flex h-[calc(100vh-3.5rem)] flex-col bg-zinc-950">
       {/* toolbar */}
       <div className="flex h-11 shrink-0 items-center gap-3 border-b border-zinc-800 px-3 text-sm">
-        <Link href="/" className="text-zinc-400 hover:text-zinc-100">☰ Problems</Link>
+        <Link href="/problems" className="text-zinc-400 hover:text-zinc-100">☰ Problems</Link>
         <div className="flex gap-1 text-zinc-500">
           {props.prevSlug ? <Link href={`/problems/${props.prevSlug}`} className="rounded px-1.5 hover:bg-zinc-800 hover:text-zinc-100" title="Previous">‹</Link> : <span className="px-1.5 opacity-30">‹</span>}
           {props.nextSlug ? <Link href={`/problems/${props.nextSlug}`} className="rounded px-1.5 hover:bg-zinc-800 hover:text-zinc-100" title="Next">›</Link> : <span className="px-1.5 opacity-30">›</span>}

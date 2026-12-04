@@ -21,6 +21,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="text-lg font-semibold">
               <span className="text-rose-500">Beet</span>code
             </Link>
+            <Link href="/problems" className="text-sm font-medium text-zinc-400 hover:text-zinc-100">
+              Problems
+            </Link>
             <Link href="/learn" className="text-sm font-medium text-zinc-400 hover:text-zinc-100">
               Learn
             </Link>
