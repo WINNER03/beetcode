@@ -122,6 +122,10 @@ const en = {
     welcome: "Welcome back", create: "Create your account", email: "Email", password: "Password",
     signIn: "Sign in", signUp: "Sign up", github: "Continue with GitHub",
     newHere: "New here? ", haveAccount: "Already have an account? ", createAccount: "Create an account",
+    checkEmail: "Check your email",
+    checkEmailBody: (email: string) => `We sent a confirmation link to ${email}. Click it to finish creating your account.`,
+    checkSpam: "Nothing after a few minutes? Look in your spam folder.",
+    backToSignIn: "← Back to sign in",
   },
 
   account: {
@@ -259,6 +263,10 @@ const fr: Dict = {
     welcome: "Bon retour", create: "Créez votre compte", email: "E-mail", password: "Mot de passe",
     signIn: "Se connecter", signUp: "S'inscrire", github: "Continuer avec GitHub",
     newHere: "Nouveau ici ? ", haveAccount: "Vous avez déjà un compte ? ", createAccount: "Créer un compte",
+    checkEmail: "Vérifiez vos e-mails",
+    checkEmailBody: (email: string) => `Nous avons envoyé un lien de confirmation à ${email}. Cliquez dessus pour terminer la création de votre compte.`,
+    checkSpam: "Rien après quelques minutes ? Regardez dans vos spams.",
+    backToSignIn: "← Retour à la connexion",
   },
 
   account: {

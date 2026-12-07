@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   // Return to where the user came from (e.g. a problem page), only allowing local paths
   const nextPath = () => {
@@ -25,7 +26,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const { error } = mode === "signin"
+    const { data, error } = mode === "signin"
       ? await supabase.auth.signInWithPassword({ email, password })
       : await supabase.auth.signUp({
           email, password,
@@ -33,6 +34,8 @@ export default function LoginPage() {
         });
     setLoading(false);
     if (error) return setError(error.message);
+    // Email confirmation is on: sign-up succeeds without a session until the link in the email is clicked
+    if (!data.session) return setSentTo(email);
     router.push(nextPath());
     router.refresh();
   }
@@ -42,6 +45,22 @@ export default function LoginPage() {
       provider: "github",
       options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(nextPath())}` },
     });
+  }
+
+  if (sentTo) {
+    return (
+      <main className="mx-auto mt-20 max-w-sm px-5">
+        <h1 className="mb-4 text-2xl font-semibold">{t.login.checkEmail}</h1>
+        <p className="text-zinc-300">{t.login.checkEmailBody(sentTo)}</p>
+        <p className="mt-3 text-sm text-zinc-500">{t.login.checkSpam}</p>
+        <button
+          className="mt-6 text-sm text-rose-400"
+          onClick={() => { setSentTo(null); setMode("signin"); setPassword(""); }}
+        >
+          {t.login.backToSignIn}
+        </button>
+      </main>
+    );
   }
 
   return (
