@@ -4,6 +4,8 @@ import ReactMarkdown from "react-markdown";
 import CodeTabs from "@/components/CodeTabs";
 import BigOChart from "@/components/BigOChart";
 import SortingTable from "@/components/SortingTable";
+import LessonVideo from "@/components/LessonVideo";
+import { LESSON_VIDEOS } from "@/lib/learn/videos";
 
 const SORTING_TABLE_LESSONS = new Set(["big-o", "quick-sort", "merge-sort", "counting-sort"]);
 import { LESSONS, findLesson } from "@/lib/learn";
@@ -50,6 +52,10 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         <p className="mt-2 text-lg text-zinc-400">{lesson.summary}</p>
         {t.learn.contentNote && <p className="mt-2 text-sm text-zinc-500">{t.learn.contentNote}</p>}
       </header>
+
+      {LESSON_VIDEOS[lesson.slug] && (
+        <LessonVideo src={LESSON_VIDEOS[lesson.slug]} title={lesson.title} label={t.learn.videoWalkthrough} />
+      )}
 
       <section className="prose-beet mt-8 text-zinc-300">
         <h2 className="text-xl text-zinc-100">{t.learn.howItWorks}</h2>

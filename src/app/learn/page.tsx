@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES, LESSONS } from "@/lib/learn";
+import { LESSON_VIDEOS } from "@/lib/learn/videos";
 import { getI18n } from "@/lib/i18n/server";
 
 export async function generateMetadata() {
@@ -67,11 +68,18 @@ export default async function Learn() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold group-hover:text-rose-300">{l.title}</h3>
-                  {l.important && (
-                    <span className="shrink-0 rounded bg-rose-600/20 px-1.5 py-0.5 text-[11px] font-medium text-rose-300">
-                      {t.learn.mustKnow}
-                    </span>
-                  )}
+                  <div className="flex shrink-0 gap-1.5">
+                    {LESSON_VIDEOS[l.slug] && (
+                      <span className="flex items-center gap-1 rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] font-medium text-zinc-300">
+                        <span aria-hidden>▶</span> {t.learn.videoBadge}
+                      </span>
+                    )}
+                    {l.important && (
+                      <span className="rounded bg-rose-600/20 px-1.5 py-0.5 text-[11px] font-medium text-rose-300">
+                        {t.learn.mustKnow}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{l.summary}</p>
               </Link>
