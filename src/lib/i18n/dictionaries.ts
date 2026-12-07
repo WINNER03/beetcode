@@ -124,6 +124,17 @@ const en = {
     newHere: "New here? ", haveAccount: "Already have an account? ", createAccount: "Create an account",
   },
 
+  account: {
+    menu: "Account menu", settings: "Account settings",
+    title: "Account settings", photo: "Profile picture",
+    photoHelp: "JPG, PNG, WebP or GIF, up to 5 MB. We crop it to a square.",
+    upload: "Upload a photo", change: "Change photo", remove: "Remove photo", uploading: "Uploading…",
+    saved: "Profile picture updated.", removed: "Profile picture removed.",
+    notImage: "Please choose an image file.", tooBig: "That image is larger than 5 MB.",
+    failed: (msg: string) => `Upload failed: ${msg}`,
+    email: "Email", memberSince: "Member since",
+  },
+
   bootcamp: {
     eyebrow: "Bootcamp",
     indexTitle: "In-person programs",
@@ -248,6 +259,17 @@ const fr: Dict = {
     welcome: "Bon retour", create: "Créez votre compte", email: "E-mail", password: "Mot de passe",
     signIn: "Se connecter", signUp: "S'inscrire", github: "Continuer avec GitHub",
     newHere: "Nouveau ici ? ", haveAccount: "Vous avez déjà un compte ? ", createAccount: "Créer un compte",
+  },
+
+  account: {
+    menu: "Menu du compte", settings: "Paramètres du compte",
+    title: "Paramètres du compte", photo: "Photo de profil",
+    photoHelp: "JPG, PNG, WebP ou GIF, 5 Mo maximum. Nous la recadrons en carré.",
+    upload: "Ajouter une photo", change: "Changer de photo", remove: "Supprimer la photo", uploading: "Envoi…",
+    saved: "Photo de profil mise à jour.", removed: "Photo de profil supprimée.",
+    notImage: "Veuillez choisir une image.", tooBig: "Cette image dépasse 5 Mo.",
+    failed: (msg: string) => `Échec de l'envoi : ${msg}`,
+    email: "E-mail", memberSince: "Membre depuis",
   },
 
   bootcamp: {

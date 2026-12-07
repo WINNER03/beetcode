@@ -3,7 +3,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
-import SignOutButton from "@/components/SignOutButton";
+import UserMenu from "@/components/UserMenu";
+import { avatarUrl, avatarInitial } from "@/lib/avatar";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import "./globals.css";
 
@@ -39,10 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <nav className="flex items-center gap-4 text-sm text-zinc-400">
               <LanguageSwitcher />
               {user ? (
-                <>
-                  <span className="hidden sm:inline">{user.email}</span>
-                  <SignOutButton />
-                </>
+                <UserMenu email={user.email ?? ""} avatar={avatarUrl(user)} initial={avatarInitial(user)} />
               ) : (
                 <Link href="/login" className="rounded-md bg-rose-600 px-3 py-1.5 text-white hover:bg-rose-500">
                   {t.nav.signIn}
