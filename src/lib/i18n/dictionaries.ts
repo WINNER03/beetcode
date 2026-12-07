@@ -137,6 +137,19 @@ const en = {
     checkEmailBody: (email: string) => `We sent a confirmation link to ${email}. Click it to finish creating your account.`,
     checkSpam: "Nothing after a few minutes? Look in your spam folder.",
     backToSignIn: "← Back to sign in",
+    // Supabase Auth error codes -> our wording
+    errors: {
+      invalid_credentials: "Wrong email or password.",
+      email_not_confirmed: "Please confirm your email first: click the link we sent you (check spam too).",
+      user_already_exists: "An account with this email already exists. Sign in instead.",
+      email_exists: "An account with this email already exists. Sign in instead.",
+      weak_password: "That password is too weak. Use at least 6 characters.",
+      email_address_invalid: "That email address doesn't look right.",
+      over_email_send_rate_limit: "Too many sign-ups right now. Please wait a few minutes and try again.",
+      over_request_rate_limit: "Too many attempts. Please wait a minute and try again.",
+      signup_disabled: "Sign-ups are closed for now.",
+      default: "Something went wrong. Please try again.",
+    } as Record<string, string>,
   },
 
   account: {
@@ -289,6 +302,18 @@ const fr: Dict = {
     checkEmailBody: (email: string) => `Nous avons envoyé un lien de confirmation à ${email}. Cliquez dessus pour terminer la création de votre compte.`,
     checkSpam: "Rien après quelques minutes ? Regardez dans vos spams.",
     backToSignIn: "← Retour à la connexion",
+    errors: {
+      invalid_credentials: "E-mail ou mot de passe incorrect.",
+      email_not_confirmed: "Confirmez d'abord votre e-mail : cliquez sur le lien envoyé (vérifiez aussi les spams).",
+      user_already_exists: "Un compte existe déjà avec cet e-mail. Connectez-vous.",
+      email_exists: "Un compte existe déjà avec cet e-mail. Connectez-vous.",
+      weak_password: "Mot de passe trop faible. Utilisez au moins 6 caractères.",
+      email_address_invalid: "Cette adresse e-mail ne semble pas valide.",
+      over_email_send_rate_limit: "Trop d'inscriptions en ce moment. Patientez quelques minutes et réessayez.",
+      over_request_rate_limit: "Trop de tentatives. Patientez une minute et réessayez.",
+      signup_disabled: "Les inscriptions sont fermées pour le moment.",
+      default: "Une erreur s'est produite. Veuillez réessayer.",
+    } as Record<string, string>,
   },
 
   account: {

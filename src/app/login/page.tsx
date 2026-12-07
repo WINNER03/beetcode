@@ -33,7 +33,7 @@ export default function LoginPage() {
           options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(nextPath())}` },
         });
     setLoading(false);
-    if (error) return setError(error.message);
+    if (error) return setError((error.code && t.login.errors[error.code]) || t.login.errors.default);
     // Email confirmation is on: sign-up succeeds without a session until the link in the email is clicked
     if (!data.session) return setSentTo(email);
     router.push(nextPath());
