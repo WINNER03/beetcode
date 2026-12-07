@@ -2,6 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import CodeTabs from "@/components/CodeTabs";
+import BigOChart from "@/components/BigOChart";
+import SortingTable from "@/components/SortingTable";
+
+const SORTING_TABLE_LESSONS = new Set(["big-o", "quick-sort", "merge-sort", "counting-sort"]);
 import { LESSONS, findLesson } from "@/lib/learn";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -53,6 +57,9 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           <ReactMarkdown key={i}>{p}</ReactMarkdown>
         ))}
       </section>
+
+      {lesson.slug === "big-o" && <BigOChart labels={t.learn.chart} />}
+      {SORTING_TABLE_LESSONS.has(lesson.slug) && <SortingTable labels={t.learn.sorting} current={lesson.slug} />}
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold">{t.learn.whenToUse}</h2>
