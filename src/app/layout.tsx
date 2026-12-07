@@ -21,6 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const navLinks = [
     { href: "/problems", label: t.nav.problems },
     { href: "/learn", label: t.nav.learn },
+    { href: "/system-design", label: t.nav.systemDesign },
     { href: "/bootcamp", label: t.nav.bootcamp },
   ].map((l) => (
     <Link key={l.href} href={l.href} className="text-sm font-medium text-zinc-400 hover:text-zinc-100">
