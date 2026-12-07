@@ -122,6 +122,21 @@ const en = {
     welcome: "Welcome back", create: "Create your account", email: "Email", password: "Password",
     signIn: "Sign in", signUp: "Sign up", github: "Continue with GitHub",
     newHere: "New here? ", haveAccount: "Already have an account? ", createAccount: "Create an account",
+    checkEmail: "Check your email",
+    checkEmailBody: (email: string) => `We sent a confirmation link to ${email}. Click it to finish creating your account.`,
+    checkSpam: "Nothing after a few minutes? Look in your spam folder.",
+    backToSignIn: "← Back to sign in",
+  },
+
+  account: {
+    menu: "Account menu", settings: "Account settings",
+    title: "Account settings", photo: "Profile picture",
+    photoHelp: "JPG, PNG, WebP or GIF, up to 5 MB. We crop it to a square.",
+    upload: "Upload a photo", change: "Change photo", remove: "Remove photo", uploading: "Uploading…",
+    saved: "Profile picture updated.", removed: "Profile picture removed.",
+    notImage: "Please choose an image file.", tooBig: "That image is larger than 5 MB.",
+    failed: (msg: string) => `Upload failed: ${msg}`,
+    email: "Email", memberSince: "Member since",
   },
 
   bootcamp: {
@@ -248,6 +263,21 @@ const fr: Dict = {
     welcome: "Bon retour", create: "Créez votre compte", email: "E-mail", password: "Mot de passe",
     signIn: "Se connecter", signUp: "S'inscrire", github: "Continuer avec GitHub",
     newHere: "Nouveau ici ? ", haveAccount: "Vous avez déjà un compte ? ", createAccount: "Créer un compte",
+    checkEmail: "Vérifiez vos e-mails",
+    checkEmailBody: (email: string) => `Nous avons envoyé un lien de confirmation à ${email}. Cliquez dessus pour terminer la création de votre compte.`,
+    checkSpam: "Rien après quelques minutes ? Regardez dans vos spams.",
+    backToSignIn: "← Retour à la connexion",
+  },
+
+  account: {
+    menu: "Menu du compte", settings: "Paramètres du compte",
+    title: "Paramètres du compte", photo: "Photo de profil",
+    photoHelp: "JPG, PNG, WebP ou GIF, 5 Mo maximum. Nous la recadrons en carré.",
+    upload: "Ajouter une photo", change: "Changer de photo", remove: "Supprimer la photo", uploading: "Envoi…",
+    saved: "Photo de profil mise à jour.", removed: "Photo de profil supprimée.",
+    notImage: "Veuillez choisir une image.", tooBig: "Cette image dépasse 5 Mo.",
+    failed: (msg: string) => `Échec de l'envoi : ${msg}`,
+    email: "E-mail", memberSince: "Membre depuis",
   },
 
   bootcamp: {
