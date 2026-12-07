@@ -24,7 +24,7 @@ const FR_TOPICS: Record<string, string> = {
 };
 
 const en = {
-  nav: { problems: "Problems", learn: "Learn", bootcamp: "Bootcamp", signIn: "Sign in", signOut: "Sign out", language: "Language" },
+  nav: { problems: "Problems", learn: "Learn", systemDesign: "System Design", bootcamp: "Bootcamp", signIn: "Sign in", signOut: "Sign out", language: "Language" },
   difficulty: { easy: "Easy", medium: "Medium", hard: "Hard" },
   topic: (tag: string) => englishTopic(tag),
   continueTo: (title: string) => `Continue: ${title} →`,
@@ -100,6 +100,21 @@ const en = {
       best: "Best", average: "Average", worst: "Worst", stable: "Stable", yes: "Yes", no: "No",
       note: "k is the range of key values (counting, bucket sort) or the number of digits (radix sort). Space is the extra memory used. Stable means equal values keep their original order. In an interview, reach for your language's built-in sort (Timsort in Python, Java objects and modern JavaScript engines) unless asked to implement one.",
     },
+  },
+
+  systemDesign: {
+    eyebrow: "System design",
+    title: "Design systems that scale",
+    intro: "How to tackle the system design round: a game plan for the interview, the numbers to know, and full walkthroughs of classic questions with requirements, estimates, architecture and deep dives.",
+    fundamentals: "Fundamentals", caseStudies: "Case studies", caseStudy: "Case study", mustKnow: "Must know",
+    overview: "The problem", requirements: "Requirements", functional: "Functional", nonFunctional: "Non-functional", outOfScope: "Out of scope",
+    estimates: "Capacity estimates", quantity: "Quantity", value: "Value", how: "How we got it",
+    architecture: "High-level architecture", components: "Components", flows: "How it works", dataModel: "Data model",
+    entity: "Table", store: "Store", key: "Key", fields: "Fields",
+    api: "API", method: "Method", endpoint: "Call", purpose: "Purpose",
+    deepDives: "Deep dives", tradeoffs: "Trade-offs", pitfalls: "Common mistakes", followUps: "Follow-up questions to prepare",
+    diagram: { title: "Architecture", messages: "Messages", media: "Media" },
+    previous: "← Previous", next: "Next →",
   },
 
   problem: {
@@ -190,7 +205,7 @@ const en = {
 export type Dict = typeof en;
 
 const fr: Dict = {
-  nav: { problems: "Problèmes", learn: "Apprendre", bootcamp: "Bootcamp", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue" },
+  nav: { problems: "Problèmes", learn: "Apprendre", systemDesign: "Conception de systèmes", bootcamp: "Bootcamp", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue" },
   difficulty: { easy: "Facile", medium: "Moyen", hard: "Difficile" },
   topic: (tag: string) => FR_TOPICS[tag] ?? englishTopic(tag),
   continueTo: (title: string) => `Reprendre : ${title} →`,
@@ -266,6 +281,21 @@ const fr: Dict = {
       best: "Meilleur", average: "Moyen", worst: "Pire", stable: "Stable", yes: "Oui", no: "Non",
       note: "k est l'étendue des valeurs (tri par comptage, par paquets) ou le nombre de chiffres (tri radix). L'espace est la mémoire supplémentaire utilisée. Stable signifie que les valeurs égales gardent leur ordre d'origine. En entretien, utilisez le tri intégré de votre langage (Timsort en Python, pour les objets Java et dans les moteurs JavaScript modernes), sauf si on vous demande d'en écrire un.",
     },
+  },
+
+  systemDesign: {
+    eyebrow: "Conception de systèmes",
+    title: "Concevoir des systèmes qui tiennent la charge",
+    intro: "Comment réussir l'entretien de conception de systèmes : une méthode pour l'entretien, les chiffres à connaître, et des études de cas complètes avec exigences, estimations, architecture et approfondissements. Contenu en anglais.",
+    fundamentals: "Les bases", caseStudies: "Études de cas", caseStudy: "Étude de cas", mustKnow: "Incontournable",
+    overview: "Le problème", requirements: "Exigences", functional: "Fonctionnelles", nonFunctional: "Non fonctionnelles", outOfScope: "Hors périmètre",
+    estimates: "Estimation de capacité", quantity: "Grandeur", value: "Valeur", how: "Calcul",
+    architecture: "Architecture générale", components: "Composants", flows: "Fonctionnement", dataModel: "Modèle de données",
+    entity: "Table", store: "Stockage", key: "Clé", fields: "Champs",
+    api: "API", method: "Méthode", endpoint: "Appel", purpose: "Rôle",
+    deepDives: "Approfondissements", tradeoffs: "Compromis", pitfalls: "Erreurs fréquentes", followUps: "Questions de relance à préparer",
+    diagram: { title: "Architecture", messages: "Messages", media: "Médias" },
+    previous: "← Précédent", next: "Suivant →",
   },
 
   problem: {
