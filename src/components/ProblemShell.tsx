@@ -7,6 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { createClient } from "@/lib/supabase/client";
 import { compact, formatArgs } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/client";
+import type { Dict } from "@/lib/i18n/dictionaries";
+import { DATE_LOCALE } from "@/lib/i18n/config";
 
 const LANGUAGES = [
   { id: "python", label: "Python3" },
@@ -30,14 +33,6 @@ type Submission = {
   passed: number; total: number; created_at: string; code: string;
 };
 
-const STATUS_LABEL: Record<string, string> = {
-  accepted: "Accepted",
-  wrong_answer: "Wrong Answer",
-  runtime_error: "Runtime Error",
-  compile_error: "Compile Error",
-  time_limit: "Time Limit Exceeded",
-  invalid_testcase: "Invalid Testcase",
-};
 const statusColor = (s: string) => (s === "accepted" ? "text-emerald-400" : "text-red-400");
 
 type Props = {
@@ -63,20 +58,20 @@ const casesKey = (id: number) => `beetcode:cases:${id}`;
 function splitInput(input: string): string[] {
   try { return (JSON.parse(input) as unknown[]).map((v) => JSON.stringify(v)); } catch { return [input]; }
 }
-function joinInput(values: string[]): { ok: true; input: string } | { ok: false; error: string } {
+function joinInput(values: string[], t: Dict): { ok: true; input: string } | { ok: false; error: string } {
   const parsed: unknown[] = [];
   for (const v of values) {
-    try { parsed.push(JSON.parse(v)); } catch { return { ok: false, error: `Not valid JSON: ${v.slice(0, 40) || "(empty)"}` }; }
+    try { parsed.push(JSON.parse(v)); } catch { return { ok: false, error: t.problem.notJson(v.slice(0, 40) || t.problem.empty) }; }
   }
   return { ok: true, input: JSON.stringify(parsed) };
 }
 
-function timeAgo(iso: string) {
+function timeAgo(iso: string, t: Dict, dateLocale: string) {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
-  return new Date(iso).toLocaleDateString();
+  if (s < 60) return t.problem.ago.s(s);
+  if (s < 3600) return t.problem.ago.m(Math.round(s / 60));
+  if (s < 86400) return t.problem.ago.h(Math.round(s / 3600));
+  return new Date(iso).toLocaleDateString(dateLocale);
 }
 
 // Draggable split between two panes. Returns [percent, handle props].
@@ -101,6 +96,7 @@ function useSplit(initial: number, axis: "x" | "y") {
 export default function ProblemShell(props: Props) {
   const { problemId, params, samples, starterCode, initialDrafts, signedIn } = props;
   const supabase = useRef(createClient()).current;
+  const { t } = useI18n();
 
   // ---------------------------------------------------------------- editor + autosave
   const [language, setLanguage] = useState(
@@ -171,7 +167,7 @@ export default function ProblemShell(props: Props) {
   }
 
   function resetCode() {
-    if (!confirm("Reset to the default code? Your current code for this language will be replaced.")) return;
+    if (!confirm(t.problem.resetConfirm)) return;
     const s = starterCode[language] ?? "";
     setCode(s);
     save(language, s);
@@ -210,8 +206,8 @@ export default function ProblemShell(props: Props) {
     if (!signedIn) return requireLogin();
     const inputs: string[] = [];
     for (const [i, c] of cases.entries()) {
-      const j = joinInput(c);
-      if (!j.ok) { setConsoleTab("result"); setRunResult({ error: `Case ${i + 1}: ${j.error}` }); return; }
+      const j = joinInput(c, t);
+      if (!j.ok) { setConsoleTab("result"); setRunResult({ error: t.problem.caseError(i + 1, j.error) }); return; }
       inputs.push(j.input);
     }
     flush();
@@ -221,7 +217,7 @@ export default function ProblemShell(props: Props) {
     });
     setRunning(null);
     setResultCase(0);
-    setRunResult(error || !data ? { error: await errorMessage(error) } : data);
+    setRunResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data);
   }
 
   async function submit() {
@@ -233,7 +229,7 @@ export default function ProblemShell(props: Props) {
       body: { problemId, language, code, mode: "submit" },
     });
     setRunning(null);
-    setSubmitResult(error || !data ? { error: await errorMessage(error) } : data);
+    setSubmitResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data);
     if (data?.status === "accepted") setSolved(true);
     setSubsVersion((v) => v + 1);
   }
@@ -258,29 +254,29 @@ export default function ProblemShell(props: Props) {
   // ---------------------------------------------------------------- layout
   const h = useSplit(45, "x");
   const v = useSplit(62, "y");
-  const saveLabel = { saved: "Saved", saving: "Saving…", unsaved: "Unsaved", local: "Saved on this device" }[saveState];
+  const saveLabel = t.problem.save[saveState];
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col bg-zinc-950">
       {/* toolbar */}
       <div className="flex h-11 shrink-0 items-center gap-3 border-b border-zinc-800 px-3 text-sm">
-        <Link href="/" className="text-zinc-400 hover:text-zinc-100">☰ Problems</Link>
+        <Link href="/problems" className="text-zinc-400 hover:text-zinc-100">{t.problem.back}</Link>
         <div className="flex gap-1 text-zinc-500">
-          {props.prevSlug ? <Link href={`/problems/${props.prevSlug}`} className="rounded px-1.5 hover:bg-zinc-800 hover:text-zinc-100" title="Previous">‹</Link> : <span className="px-1.5 opacity-30">‹</span>}
-          {props.nextSlug ? <Link href={`/problems/${props.nextSlug}`} className="rounded px-1.5 hover:bg-zinc-800 hover:text-zinc-100" title="Next">›</Link> : <span className="px-1.5 opacity-30">›</span>}
+          {props.prevSlug ? <Link href={`/problems/${props.prevSlug}`} className="rounded px-1.5 hover:bg-zinc-800 hover:text-zinc-100" title={t.problem.previous}>‹</Link> : <span className="px-1.5 opacity-30">‹</span>}
+          {props.nextSlug ? <Link href={`/problems/${props.nextSlug}`} className="rounded px-1.5 hover:bg-zinc-800 hover:text-zinc-100" title={t.problem.next}>›</Link> : <span className="px-1.5 opacity-30">›</span>}
         </div>
         <div className="mx-auto flex gap-2">
           <button
-            onClick={run} disabled={!!running} title="Run (Ctrl/Cmd + ')"
+            onClick={run} disabled={!!running} title={t.problem.runTitle}
             className="flex items-center gap-1.5 rounded-md bg-zinc-800 px-4 py-1.5 hover:bg-zinc-700 disabled:opacity-50"
           >
-            {running === "run" ? <Spinner /> : "▶"} Run
+            {running === "run" ? <Spinner /> : "▶"} {t.problem.run}
           </button>
           <button
-            onClick={submit} disabled={!!running} title="Submit (Ctrl/Cmd + Enter)"
+            onClick={submit} disabled={!!running} title={t.problem.submitTitle}
             className="flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-1.5 font-medium text-white hover:bg-rose-500 disabled:opacity-50"
           >
-            {running === "submit" ? <Spinner /> : "⇪"} Submit
+            {running === "submit" ? <Spinner /> : "⇪"} {t.problem.submit}
           </button>
         </div>
         <span className="hidden text-xs text-zinc-500 sm:inline">{saveLabel}</span>
@@ -294,15 +290,15 @@ export default function ProblemShell(props: Props) {
             value={leftTab}
             onChange={(t) => setLeftTab(t as typeof leftTab)}
             tabs={[
-              { id: "description", label: "Description" },
-              { id: "submissions", label: "Submissions" },
-              ...(submitResult || running === "submit" ? [{ id: "result", label: "Result" }] : []),
+              { id: "description", label: t.problem.tabs.description },
+              { id: "submissions", label: t.problem.tabs.submissions },
+              ...(submitResult || running === "submit" ? [{ id: "result", label: t.problem.tabs.result }] : []),
             ]}
           />
           <div className="min-h-0 flex-1 overflow-y-auto">
             {leftTab === "description" && (
               <div className="p-5">
-                {solved && <p className="mb-2 text-xs font-medium text-emerald-400">✓ Solved</p>}
+                {solved && <p className="mb-2 text-xs font-medium text-emerald-400">{t.problem.solved}</p>}
                 {props.description}
               </div>
             )}
@@ -322,14 +318,14 @@ export default function ProblemShell(props: Props) {
         <section ref={v.ref} className="flex min-h-[80vh] flex-1 flex-col lg:min-h-0">
           <div className="flex min-h-0 flex-col" style={{ flexBasis: `${v.pct}%` }}>
             <div className="flex h-9 shrink-0 items-center gap-3 border-b border-zinc-800 px-3 text-sm">
-              <span className="text-zinc-400">{"</>"} Code</span>
+              <span className="text-zinc-400">{"</>"} {t.problem.code}</span>
               <select
                 value={language} onChange={(e) => switchLanguage(e.target.value)}
                 className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-zinc-200"
               >
                 {LANGUAGES.filter((l) => starterCode[l.id] !== undefined).map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
-              <button onClick={resetCode} className="ml-auto text-zinc-500 hover:text-zinc-100" title="Reset to default code">↺</button>
+              <button onClick={resetCode} className="ml-auto text-zinc-500 hover:text-zinc-100" title={t.problem.reset}>↺</button>
             </div>
             <div className="min-h-0 flex-1">
               <Editor
@@ -345,7 +341,7 @@ export default function ProblemShell(props: Props) {
             <Tabs
               value={consoleTab}
               onChange={(t) => setConsoleTab(t as typeof consoleTab)}
-              tabs={[{ id: "testcase", label: "Testcase" }, { id: "result", label: "Test Result" }]}
+              tabs={[{ id: "testcase", label: t.problem.tabs.testcase }, { id: "result", label: t.problem.tabs.testResult }]}
             />
             <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
               {consoleTab === "testcase" ? (
@@ -364,13 +360,13 @@ export default function ProblemShell(props: Props) {
   );
 }
 
-async function errorMessage(error: unknown): Promise<string> {
+async function errorMessage(error: unknown, fallback: string): Promise<string> {
   // supabase-js FunctionsHttpError keeps the response in `context`
   const ctx = (error as { context?: Response })?.context;
   if (ctx && typeof ctx.json === "function") {
     try { const body = await ctx.json(); if (body?.error) return body.error; } catch {}
   }
-  return (error as Error)?.message ?? "Something went wrong";
+  return (error as Error)?.message ?? fallback;
 }
 
 // ------------------------------------------------------------------ pieces
@@ -398,6 +394,7 @@ function CaseChips({ count, active, setActive, colors, onRemove, onAdd }: {
   count: number; active: number; setActive: (i: number) => void;
   colors?: (boolean | null)[]; onRemove?: (i: number) => void; onAdd?: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2">
       {Array.from({ length: count }, (_, i) => (
@@ -407,18 +404,18 @@ function CaseChips({ count, active, setActive, colors, onRemove, onAdd }: {
             className={`flex items-center gap-1.5 rounded-md px-3 py-1 ${active === i ? "bg-zinc-800 text-zinc-100" : "text-zinc-400 hover:bg-zinc-900"}`}
           >
             {colors && colors[i] !== null && <span className={`h-1.5 w-1.5 rounded-full ${colors[i] ? "bg-emerald-400" : "bg-red-400"}`} />}
-            Case {i + 1}
+            {t.problem.case(i + 1)}
           </button>
           {onRemove && count > 1 && (
             <button
-              onClick={() => onRemove(i)} title="Remove case"
+              onClick={() => onRemove(i)} title={t.problem.removeCase}
               className="absolute -right-1.5 -top-1.5 hidden h-4 w-4 items-center justify-center rounded-full bg-zinc-700 text-[10px] leading-none text-zinc-200 group-hover:flex"
             >×</button>
           )}
         </div>
       ))}
       {onAdd && count < MAX_CASES && (
-        <button onClick={onAdd} className="rounded-md px-2 py-1 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100" title="Add a case">+</button>
+        <button onClick={onAdd} className="rounded-md px-2 py-1 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100" title={t.problem.addCase}>+</button>
       )}
     </div>
   );
@@ -428,6 +425,7 @@ function TestcaseEditor({ params, cases, active, setActive, onChange, onReset }:
   params: string[]; cases: string[][]; active: number; setActive: (i: number) => void;
   onChange: (c: string[][]) => void; onReset: () => void;
 }) {
+  const { t } = useI18n();
   const a = Math.min(active, cases.length - 1);
   const current = cases[a] ?? [];
   return (
@@ -447,7 +445,7 @@ function TestcaseEditor({ params, cases, active, setActive, onChange, onReset }:
           />
         </label>
       ))}
-      <button onClick={onReset} className="text-xs text-zinc-500 hover:text-zinc-200">Reset to examples</button>
+      <button onClick={onReset} className="text-xs text-zinc-500 hover:text-zinc-200">{t.problem.resetCases}</button>
     </div>
   );
 }
@@ -462,12 +460,13 @@ function Field({ label, value, tone }: { label: string; value: string; tone?: "e
 }
 
 function CaseDetail({ c, params }: { c: Case; params: string[] }) {
+  const { t } = useI18n();
   return (
     <div>
-      <Field label="Input" value={formatArgs(c.input, params).join("\n")} />
-      {c.stdout && <Field label="Stdout" value={c.stdout} />}
-      {c.status !== "invalid_testcase" && <Field label="Output" value={compact(c.output) || "(no output)"} />}
-      {c.expected && <Field label="Expected" value={compact(c.expected)} />}
+      <Field label={t.problem.input} value={formatArgs(c.input, params).join("\n")} />
+      {c.stdout && <Field label={t.problem.stdout} value={c.stdout} />}
+      {c.status !== "invalid_testcase" && <Field label={t.problem.output} value={compact(c.output) || t.problem.noOutput} />}
+      {c.expected && <Field label={t.problem.expected} value={compact(c.expected)} />}
     </div>
   );
 }
@@ -475,8 +474,9 @@ function CaseDetail({ c, params }: { c: Case; params: string[] }) {
 function RunPanel({ result, running, params, active, setActive }: {
   result: RunResult | ApiError | null; running: boolean; params: string[]; active: number; setActive: (i: number) => void;
 }) {
-  if (running) return <p className="flex items-center gap-2 text-zinc-400"><Spinner /> Running…</p>;
-  if (!result) return <p className="text-zinc-500">Run your code (Ctrl/Cmd + &apos;) to see results here.</p>;
+  const { t } = useI18n();
+  if (running) return <p className="flex items-center gap-2 text-zinc-400"><Spinner /> {t.problem.running}</p>;
+  if (!result) return <p className="text-zinc-500">{t.problem.runHint}</p>;
   if ("error" in result) return <p className="text-red-400">{result.error}</p>;
   const crashed = result.cases.find((c) => c.status === "compile_error" || c.status === "runtime_error" || c.status === "time_limit");
   const a = Math.min(active, result.cases.length - 1);
@@ -484,32 +484,33 @@ function RunPanel({ result, running, params, active, setActive }: {
   return (
     <div>
       <p className={`mb-3 text-lg font-semibold ${statusColor(result.status)}`}>
-        {STATUS_LABEL[result.status] ?? result.status}
-        {result.status === "accepted" && c?.timeMs != null && <span className="ml-3 text-sm font-normal text-zinc-500">Runtime: {c.timeMs} ms</span>}
+        {t.problem.status[result.status] ?? result.status}
+        {result.status === "accepted" && c?.timeMs != null && <span className="ml-3 text-sm font-normal text-zinc-500">{t.problem.runtimeMs(c.timeMs)}</span>}
       </p>
       {crashed?.stderr && <Field label="" value={crashed.stderr} tone="error" />}
       <CaseChips count={result.cases.length} active={a} setActive={setActive} colors={result.cases.map((x) => x.passed)} />
-      {c && (c.status === "invalid_testcase" ? <><Field label="Input" value={formatArgs(c.input, params).join("\n")} /><Field label="" value={c.stderr ?? ""} tone="error" /></> : <CaseDetail c={c} params={params} />)}
+      {c && (c.status === "invalid_testcase" ? <><Field label={t.problem.input} value={formatArgs(c.input, params).join("\n")} /><Field label="" value={c.stderr ?? ""} tone="error" /></> : <CaseDetail c={c} params={params} />)}
     </div>
   );
 }
 
 function SubmitPanel({ result, running, params }: { result: SubmitResult | ApiError | null; running: boolean; params: string[] }) {
-  if (running || !result) return <p className="flex items-center gap-2 p-5 text-zinc-400"><Spinner /> Judging against all test cases…</p>;
+  const { t } = useI18n();
+  if (running || !result) return <p className="flex items-center gap-2 p-5 text-zinc-400"><Spinner /> {t.problem.judging}</p>;
   if ("error" in result) return <p className="p-5 text-red-400">{result.error}</p>;
   const ok = result.status === "accepted";
   return (
     <div className="p-5">
-      <p className={`text-2xl font-semibold ${statusColor(result.status)}`}>{STATUS_LABEL[result.status] ?? result.status}</p>
-      <p className="mb-5 mt-1 text-sm text-zinc-400">{result.passed} / {result.total} testcases passed</p>
+      <p className={`text-2xl font-semibold ${statusColor(result.status)}`}>{t.problem.status[result.status] ?? result.status}</p>
+      <p className="mb-5 mt-1 text-sm text-zinc-400">{t.problem.passed(result.passed, result.total)}</p>
       {ok ? (
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border border-zinc-800 p-4">
-            <p className="text-xs text-zinc-500">Runtime</p>
+            <p className="text-xs text-zinc-500">{t.problem.runtime}</p>
             <p className="mt-1 text-xl font-semibold">{result.runtimeMs} <span className="text-sm font-normal text-zinc-400">ms</span></p>
           </div>
           <div className="rounded-lg border border-zinc-800 p-4">
-            <p className="text-xs text-zinc-500">Memory</p>
+            <p className="text-xs text-zinc-500">{t.problem.memory}</p>
             <p className="mt-1 text-xl font-semibold">{result.memoryKb ? (result.memoryKb / 1024).toFixed(1) : "–"} <span className="text-sm font-normal text-zinc-400">MB</span></p>
           </div>
         </div>
@@ -518,7 +519,7 @@ function SubmitPanel({ result, running, params }: { result: SubmitResult | ApiEr
           {result.failedCase.stderr && <Field label="" value={result.failedCase.stderr} tone="error" />}
           {result.status === "wrong_answer"
             ? <CaseDetail c={result.failedCase} params={params} />
-            : <Field label="Last executed input" value={formatArgs(result.failedCase.input, params).join("\n")} />}
+            : <Field label={t.problem.lastInput} value={formatArgs(result.failedCase.input, params).join("\n")} />}
         </div>
       )}
     </div>
@@ -526,6 +527,8 @@ function SubmitPanel({ result, running, params }: { result: SubmitResult | ApiEr
 }
 
 function SubmissionsPanel({ problemId, signedIn, onLoad }: { problemId: number; signedIn: boolean; onLoad: (s: Submission) => void }) {
+  const { locale, t } = useI18n();
+  const dateLocale = DATE_LOCALE[locale];
   const [subs, setSubs] = useState<Submission[] | null>(null);
   const [open, setOpen] = useState<Submission | null>(null);
   useEffect(() => {
@@ -536,19 +539,19 @@ function SubmissionsPanel({ problemId, signedIn, onLoad }: { problemId: number; 
       .then(({ data }) => setSubs((data as Submission[]) ?? []));
   }, [problemId, signedIn]);
 
-  if (!signedIn) return <p className="p-5 text-zinc-500"><Link href="/login" className="text-rose-400">Sign in</Link> to see your submissions.</p>;
-  if (!subs) return <p className="flex items-center gap-2 p-5 text-zinc-400"><Spinner /> Loading…</p>;
-  if (!subs.length) return <p className="p-5 text-zinc-500">No submissions yet. Submit your code (Ctrl/Cmd + Enter) when you are ready.</p>;
+  if (!signedIn) return <p className="p-5 text-zinc-500"><Link href="/login" className="text-rose-400">{t.problem.signInPrefix}</Link>{t.problem.signInSuffix}</p>;
+  if (!subs) return <p className="flex items-center gap-2 p-5 text-zinc-400"><Spinner /> {t.problem.loading}</p>;
+  if (!subs.length) return <p className="p-5 text-zinc-500">{t.problem.noSubmissions}</p>;
 
   if (open) {
     return (
       <div className="p-5">
-        <button onClick={() => setOpen(null)} className="mb-3 text-sm text-zinc-500 hover:text-zinc-200">← All submissions</button>
-        <p className={`text-xl font-semibold ${statusColor(open.status)}`}>{STATUS_LABEL[open.status] ?? open.status}</p>
+        <button onClick={() => setOpen(null)} className="mb-3 text-sm text-zinc-500 hover:text-zinc-200">{t.problem.allSubmissions}</button>
+        <p className={`text-xl font-semibold ${statusColor(open.status)}`}>{t.problem.status[open.status] ?? open.status}</p>
         <p className="mb-3 text-sm text-zinc-500">
-          {open.passed} / {open.total} testcases passed · {LANGUAGES.find((l) => l.id === open.language)?.label} · {new Date(open.created_at).toLocaleString()}
+          {t.problem.passed(open.passed, open.total)} · {LANGUAGES.find((l) => l.id === open.language)?.label} · {new Date(open.created_at).toLocaleString(dateLocale)}
         </p>
-        <button onClick={() => onLoad(open)} className="mb-3 rounded-md bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700">Load into editor</button>
+        <button onClick={() => onLoad(open)} className="mb-3 rounded-md bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700">{t.problem.loadIntoEditor}</button>
         <pre className="overflow-x-auto rounded-md bg-zinc-900 p-3 font-mono text-[13px] text-zinc-200">{open.code}</pre>
       </div>
     );
@@ -557,18 +560,18 @@ function SubmissionsPanel({ problemId, signedIn, onLoad }: { problemId: number; 
   return (
     <table className="w-full text-sm">
       <thead className="text-left text-xs text-zinc-500">
-        <tr><th className="px-4 py-2 font-normal">Status</th><th className="font-normal">Language</th><th className="font-normal">Runtime</th><th className="font-normal">Memory</th></tr>
+        <tr><th className="px-4 py-2 font-normal">{t.board.colStatus}</th><th className="font-normal">{t.problem.language}</th><th className="font-normal">{t.problem.runtime}</th><th className="font-normal">{t.problem.memory}</th></tr>
       </thead>
       <tbody>
         {subs.map((s) => (
           <tr key={s.id} onClick={() => setOpen(s)} className="cursor-pointer border-t border-zinc-900 hover:bg-zinc-900">
             <td className="px-4 py-2.5">
-              <p className={`font-medium ${statusColor(s.status)}`}>{STATUS_LABEL[s.status] ?? s.status}</p>
-              <p className="text-xs text-zinc-500">{timeAgo(s.created_at)}</p>
+              <p className={`font-medium ${statusColor(s.status)}`}>{t.problem.status[s.status] ?? s.status}</p>
+              <p className="text-xs text-zinc-500">{timeAgo(s.created_at, t, dateLocale)}</p>
             </td>
             <td className="text-zinc-300">{LANGUAGES.find((l) => l.id === s.language)?.label ?? s.language}</td>
-            <td className="text-zinc-400">{s.status === "accepted" && s.runtime_ms != null ? `${s.runtime_ms} ms` : "N/A"}</td>
-            <td className="text-zinc-400">{s.status === "accepted" && s.memory_kb ? `${(s.memory_kb / 1024).toFixed(1)} MB` : "N/A"}</td>
+            <td className="text-zinc-400">{s.status === "accepted" && s.runtime_ms != null ? `${s.runtime_ms} ms` : t.problem.na}</td>
+            <td className="text-zinc-400">{s.status === "accepted" && s.memory_kb ? `${(s.memory_kb / 1024).toFixed(1)} MB` : t.problem.na}</td>
           </tr>
         ))}
       </tbody>

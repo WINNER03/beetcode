@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import { createClient } from "@/lib/supabase/server";
 import { compact, formatArgs } from "@/lib/format";
 import ProblemShell from "@/components/ProblemShell";
+import { getI18n } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ const diffColor: Record<string, string> = {
 export default async function ProblemPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
+  const { t } = await getI18n();
   const { data: { user } } = await supabase.auth.getUser();
 
   const { data: problem } = await supabase
@@ -48,20 +50,21 @@ export default async function ProblemPage({ params }: { params: Promise<{ slug: 
     <>
       <h1 className="text-2xl font-semibold">{problem.order_index}. {problem.title}</h1>
       <div className="mb-5 mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className={`rounded-full px-2.5 py-0.5 capitalize ${diffColor[problem.difficulty]}`}>{problem.difficulty}</span>
-        {problem.tags.map((t: string) => (
-          <span key={t} className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-zinc-400">{t}</span>
+        <span className={`rounded-full px-2.5 py-0.5 ${diffColor[problem.difficulty]}`}>{t.difficulty[problem.difficulty as keyof typeof t.difficulty]}</span>
+        {problem.tags.map((tag: string) => (
+          <span key={tag} className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-zinc-400">{t.topic(tag)}</span>
         ))}
       </div>
+      {t.problem.statementNote && <p className="mb-3 text-xs text-zinc-500">{t.problem.statementNote}</p>}
       <div className="prose-beet text-zinc-300">
         <ReactMarkdown>{problem.description}</ReactMarkdown>
       </div>
       {samples?.map((s, i) => (
         <div key={i} className="mt-5">
-          <p className="mb-1.5 font-semibold text-zinc-100">Example {i + 1}</p>
+          <p className="mb-1.5 font-semibold text-zinc-100">{t.problem.example(i + 1)}</p>
           <div className="border-l-2 border-zinc-700 pl-4 font-mono text-sm">
-            <p><span className="text-zinc-500">Input: </span><span className="break-all text-zinc-200">{formatArgs(s.input, problem.params).join(", ")}</span></p>
-            <p className="mt-1"><span className="text-zinc-500">Output: </span><span className="break-all text-zinc-200">{compact(s.expected_output)}</span></p>
+            <p><span className="text-zinc-500">{t.problem.input}: </span><span className="break-all text-zinc-200">{formatArgs(s.input, problem.params).join(", ")}</span></p>
+            <p className="mt-1"><span className="text-zinc-500">{t.problem.output}: </span><span className="break-all text-zinc-200">{compact(s.expected_output)}</span></p>
           </div>
         </div>
       ))}
