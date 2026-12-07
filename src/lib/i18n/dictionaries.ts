@@ -88,6 +88,17 @@ const en = {
     pitfalls: "Common pitfalls", practice: "Practice", practiceLink: (topic: string) => `${topic} problems →`,
     previous: "← Previous", next: "Next →",
     copy: "Copy", copied: "Copied",
+    chart: {
+      title: "How fast each complexity grows",
+      xAxis: "Input size (n)", yAxis: "Operations",
+      excellent: "Excellent", good: "Good", fair: "Fair", bad: "Bad",
+    },
+    sorting: {
+      title: "Sorting algorithms at a glance",
+      algorithm: "Algorithm", time: "Time complexity", space: "Space",
+      best: "Best", average: "Average", worst: "Worst", stable: "Stable", yes: "Yes", no: "No",
+      note: "k is the range of key values (counting, bucket sort) or the number of digits (radix sort). Space is the extra memory used. Stable means equal values keep their original order. In an interview, reach for your language's built-in sort (Timsort in Python, Java objects and modern JavaScript engines) unless asked to implement one.",
+    },
   },
 
   problem: {
@@ -229,6 +240,17 @@ const fr: Dict = {
     pitfalls: "Pièges courants", practice: "S'entraîner", practiceLink: (topic) => `Problèmes : ${topic} →`,
     previous: "← Précédent", next: "Suivant →",
     copy: "Copier", copied: "Copié",
+    chart: {
+      title: "La croissance de chaque complexité",
+      xAxis: "Taille de l'entrée (n)", yAxis: "Opérations",
+      excellent: "Excellent", good: "Bon", fair: "Moyen", bad: "Mauvais",
+    },
+    sorting: {
+      title: "Les algorithmes de tri en un coup d'œil",
+      algorithm: "Algorithme", time: "Complexité en temps", space: "Espace",
+      best: "Meilleur", average: "Moyen", worst: "Pire", stable: "Stable", yes: "Oui", no: "Non",
+      note: "k est l'étendue des valeurs (tri par comptage, par paquets) ou le nombre de chiffres (tri radix). L'espace est la mémoire supplémentaire utilisée. Stable signifie que les valeurs égales gardent leur ordre d'origine. En entretien, utilisez le tri intégré de votre langage (Timsort en Python, pour les objets Java et dans les moteurs JavaScript modernes), sauf si on vous demande d'en écrire un.",
+    },
   },
 
   problem: {
