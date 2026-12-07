@@ -88,6 +88,7 @@ const en = {
     pitfalls: "Common pitfalls", practice: "Practice", practiceLink: (topic: string) => `${topic} problems →`,
     previous: "← Previous", next: "Next →",
     copy: "Copy", copied: "Copied",
+    videoWalkthrough: "Video walkthrough", videoBadge: "Video",
     chart: {
       title: "How fast each complexity grows",
       xAxis: "Input size (n)", yAxis: "Operations",
@@ -253,6 +254,7 @@ const fr: Dict = {
     pitfalls: "Pièges courants", practice: "S'entraîner", practiceLink: (topic) => `Problèmes : ${topic} →`,
     previous: "← Précédent", next: "Suivant →",
     copy: "Copier", copied: "Copié",
+    videoWalkthrough: "Explication en vidéo", videoBadge: "Vidéo",
     chart: {
       title: "La croissance de chaque complexité",
       xAxis: "Taille de l'entrée (n)", yAxis: "Opérations",
