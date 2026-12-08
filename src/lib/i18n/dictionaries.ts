@@ -25,6 +25,7 @@ const FR_TOPICS: Record<string, string> = {
 
 const en = {
   nav: { problems: "Problems", learn: "Learn", systemDesign: "System Design", bootcamp: "Bootcamp", signIn: "Sign in", signOut: "Sign out", language: "Language" },
+  footer: { tagline: "Practice, learn and get interview-ready.", follow: "Follow Beetcode", rights: "All rights reserved." },
   difficulty: { easy: "Easy", medium: "Medium", hard: "Hard" },
   topic: (tag: string) => englishTopic(tag),
   continueTo: (title: string) => `Continue: ${title} →`,
@@ -206,6 +207,7 @@ export type Dict = typeof en;
 
 const fr: Dict = {
   nav: { problems: "Problèmes", learn: "Apprendre", systemDesign: "Conception de systèmes", bootcamp: "Bootcamp", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue" },
+  footer: { tagline: "Pratiquez, apprenez et préparez vos entretiens.", follow: "Suivre Beetcode", rights: "Tous droits réservés." },
   difficulty: { easy: "Facile", medium: "Moyen", hard: "Difficile" },
   topic: (tag: string) => FR_TOPICS[tag] ?? englishTopic(tag),
   continueTo: (title: string) => `Reprendre : ${title} →`,
