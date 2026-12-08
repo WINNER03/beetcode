@@ -24,7 +24,7 @@ const FR_TOPICS: Record<string, string> = {
 };
 
 const en = {
-  nav: { problems: "Problems", learn: "Learn", systemDesign: "System Design", bootcamp: "Bootcamp", signIn: "Sign in", signOut: "Sign out", language: "Language" },
+  nav: { problems: "Problems", roadmap: "Roadmap", learn: "Learn", systemDesign: "System Design", bootcamp: "Bootcamp", signIn: "Sign in", signOut: "Sign out", language: "Language" },
   footer: { tagline: "Practice, learn and get interview-ready.", follow: "Follow Beetcode", rights: "All rights reserved." },
   difficulty: { easy: "Easy", medium: "Medium", hard: "Hard" },
   topic: (tag: string) => englishTopic(tag),
@@ -75,6 +75,56 @@ const en = {
   },
 
   topicMap: { label: "Topic map", solved: (label: string, s: number, t: number) => `${label}: ${s} / ${t} solved` },
+
+  study: {
+    studyLists: "Study lists", companies: "Companies", review: "Review mode", cheatSheets: "Cheat sheets", roadmap: "Roadmap",
+    companyNote: "Companies where candidates commonly report this problem or a close variation. An indication, not official data.",
+    solvedOf: (s: number, t: number) => `${s} / ${t} solved`,
+    problemsCount: (n: number) => `${n} ${plural(n, "problem", "problems")}`,
+    signInToTrack: "Sign in to track your progress",
+    roadmapPage: {
+      eyebrow: "Roadmap",
+      title: "Learn the patterns in the right order",
+      intro: "Each topic builds on the ones above it. Start at the top, open a topic to see its lessons and problems, and work your way down.",
+      learnFirst: "Learn it first", problems: "Problems", close: "Close", start: "Start this topic →",
+      listView: "All topics",
+    },
+    listsPage: {
+      eyebrow: "Study lists",
+      title: "Pick a list and work through it",
+      intro: "Three curated paths through the problem set, from a one-week crash plan to the complete collection. Problems are grouped by roadmap topic, easiest first.",
+      open: "Open list →", next: (title: string) => `Next up: ${title} →`, done: "List complete. Nice work.",
+    },
+    reviewPage: {
+      eyebrow: "Review mode",
+      title: "Revisit what you've solved before you forget it",
+      intro: "Each solved problem comes back for review after 1, 3, 7, 14, 30 and then 60 days. Solve it again (an accepted submission) to push the next review further out.",
+      due: "Due for review", upcoming: "Coming up", allCaught: "You're all caught up. Nothing is due today.",
+      empty: "Solve a problem and it will show up here when it's time to review it.",
+      signIn: "Sign in to use review mode",
+      overdue: (d: number) => (d === 0 ? "Due today" : `Due ${d} ${plural(d, "day", "days")} ago`),
+      inDays: (d: number) => `In ${d} ${plural(d, "day", "days")}`,
+      solvedTimes: (n: number) => `Solved on ${n} ${plural(n, "day", "days")}`,
+      last: "Last solved",
+    },
+    cheatPage: {
+      eyebrow: "Cheat sheets",
+      title: "Everything to review the night before",
+      intro: "Pick the approach from the constraints, spot the pattern from the wording, and keep the templates at your fingertips.",
+      constraints: "Pick the approach from the constraints", inputSize: "Input size n", target: "Target complexity", typical: "Typical approaches",
+      triggers: "Spot the pattern", clue: "If the problem says…", tryThis: "Try",
+      templates: "Templates", builtins: "Built-ins side by side", task: "Task",
+      bigO: "Complexity cheat sheet →",
+    },
+    courses: {
+      title: "Courses", intro: "Guided paths through the lessons. Your progress is saved as you go.",
+      lessons: (n: number) => `${n} ${plural(n, "lesson", "lessons")}`,
+      done: (c: number, t: number) => `${c} / ${t} complete`,
+      start: "Start course →", resume: (title: string) => `Continue: ${title} →`, finished: "Course complete",
+      markComplete: "Mark lesson complete", completed: "Completed ✓", partOf: "Part of",
+      module: (n: number) => `Module ${n}`, allCourses: "All courses",
+    },
+  },
 
   learn: {
     eyebrow: "Crash course",
@@ -206,7 +256,7 @@ const en = {
 export type Dict = typeof en;
 
 const fr: Dict = {
-  nav: { problems: "Problèmes", learn: "Apprendre", systemDesign: "Conception de systèmes", bootcamp: "Bootcamp", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue" },
+  nav: { problems: "Problèmes", roadmap: "Feuille de route", learn: "Apprendre", systemDesign: "Conception de systèmes", bootcamp: "Bootcamp", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue" },
   footer: { tagline: "Pratiquez, apprenez et préparez vos entretiens.", follow: "Suivre Beetcode", rights: "Tous droits réservés." },
   difficulty: { easy: "Facile", medium: "Moyen", hard: "Difficile" },
   topic: (tag: string) => FR_TOPICS[tag] ?? englishTopic(tag),
@@ -257,6 +307,56 @@ const fr: Dict = {
   },
 
   topicMap: { label: "Carte des thèmes", solved: (label, s, t) => `${label} : ${s} / ${t} résolus` },
+
+  study: {
+    studyLists: "Listes d'étude", companies: "Entreprises", review: "Mode révision", cheatSheets: "Aide-mémoire", roadmap: "Feuille de route",
+    companyNote: "Entreprises où des candidats signalent souvent ce problème ou une variante proche. Une indication, pas des données officielles.",
+    solvedOf: (s, t) => `${s} / ${t} résolus`,
+    problemsCount: (n) => `${n} ${plural(n, "problème", "problèmes")}`,
+    signInToTrack: "Connectez-vous pour suivre votre progression",
+    roadmapPage: {
+      eyebrow: "Feuille de route",
+      title: "Apprenez les schémas dans le bon ordre",
+      intro: "Chaque thème s'appuie sur ceux du dessus. Commencez en haut, ouvrez un thème pour voir ses leçons et ses problèmes, puis descendez.",
+      learnFirst: "À apprendre d'abord", problems: "Problèmes", close: "Fermer", start: "Commencer ce thème →",
+      listView: "Tous les thèmes",
+    },
+    listsPage: {
+      eyebrow: "Listes d'étude",
+      title: "Choisissez une liste et avancez",
+      intro: "Trois parcours dans les problèmes, du plan express d'une semaine à la collection complète. Les problèmes sont regroupés par thème de la feuille de route, du plus simple au plus dur.",
+      open: "Ouvrir la liste →", next: (title) => `Suivant : ${title} →`, done: "Liste terminée. Bravo.",
+    },
+    reviewPage: {
+      eyebrow: "Mode révision",
+      title: "Revoyez ce que vous avez résolu avant de l'oublier",
+      intro: "Chaque problème résolu revient en révision après 1, 3, 7, 14, 30 puis 60 jours. Résolvez-le à nouveau (une soumission acceptée) pour repousser la révision suivante.",
+      due: "À réviser", upcoming: "Bientôt", allCaught: "Vous êtes à jour. Rien à réviser aujourd'hui.",
+      empty: "Résolvez un problème et il apparaîtra ici au moment de le réviser.",
+      signIn: "Connectez-vous pour utiliser le mode révision",
+      overdue: (d) => (d === 0 ? "À faire aujourd'hui" : `En retard de ${d} ${plural(d, "jour", "jours")}`),
+      inDays: (d) => `Dans ${d} ${plural(d, "jour", "jours")}`,
+      solvedTimes: (n) => `Résolu sur ${n} ${plural(n, "jour", "jours")}`,
+      last: "Dernière résolution",
+    },
+    cheatPage: {
+      eyebrow: "Aide-mémoire",
+      title: "Tout ce qu'il faut revoir la veille",
+      intro: "Choisissez l'approche d'après les contraintes, repérez le schéma d'après l'énoncé et gardez les modèles sous la main.",
+      constraints: "Choisir l'approche d'après les contraintes", inputSize: "Taille n", target: "Complexité visée", typical: "Approches typiques",
+      triggers: "Repérer le schéma", clue: "Si l'énoncé dit…", tryThis: "Essayez",
+      templates: "Modèles de code", builtins: "Fonctions intégrées côte à côte", task: "Tâche",
+      bigO: "Aide-mémoire de complexité →",
+    },
+    courses: {
+      title: "Cours", intro: "Des parcours guidés à travers les leçons. Votre progression est enregistrée au fur et à mesure.",
+      lessons: (n) => `${n} ${plural(n, "leçon", "leçons")}`,
+      done: (c, t) => `${c} / ${t} terminées`,
+      start: "Commencer le cours →", resume: (title) => `Continuer : ${title} →`, finished: "Cours terminé",
+      markComplete: "Marquer la leçon comme terminée", completed: "Terminée ✓", partOf: "Fait partie de",
+      module: (n) => `Module ${n}`, allCourses: "Tous les cours",
+    },
+  },
 
   learn: {
     eyebrow: "Cours accéléré",

@@ -16,8 +16,8 @@ const DIFFS = [
   { id: "hard", text: "text-red-400" },
 ] as const;
 
-export default async function Problems({ searchParams }: { searchParams: Promise<{ topic?: string; difficulty?: string }> }) {
-  const { topic = "", difficulty = "all" } = await searchParams;
+export default async function Problems({ searchParams }: { searchParams: Promise<{ topic?: string; difficulty?: string; company?: string }> }) {
+  const { topic = "", difficulty = "all", company = "" } = await searchParams;
   const { supabase, user, rows, lastProblem } = await loadProblems();
   const { t } = await getI18n();
 
@@ -44,10 +44,11 @@ export default async function Problems({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto flex max-w-[1800px] flex-col gap-6 px-4 py-6 xl:flex-row">
       <PracticeBoard
-        key={`${topic}|${difficulty}`}
+        key={`${topic}|${difficulty}|${company}`}
         problems={rows}
         signedIn={!!user}
         initialTopic={topic}
+        initialCompany={company}
         initialDifficulty={DIFFS.some((d) => d.id === difficulty) ? difficulty : "all"}
       />
 

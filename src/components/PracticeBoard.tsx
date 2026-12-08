@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
+import { COMPANIES, COMPANY_NAMES } from "@/lib/study/companies";
+import { STUDY_LISTS } from "@/lib/study/lists";
 
 export type ProblemRow = {
   id: number;
@@ -29,14 +31,16 @@ type Props = {
   signedIn: boolean;
   initialTopic?: string;
   initialDifficulty?: string;
+  initialCompany?: string;
 };
 
-export default function PracticeBoard({ problems, signedIn, initialTopic = "", initialDifficulty = "all" }: Props) {
+export default function PracticeBoard({ problems, signedIn, initialTopic = "", initialDifficulty = "all", initialCompany = "" }: Props) {
   const router = useRouter();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const topicLabel = t.topic;
   const [diff, setDiff] = useState(initialDifficulty);
   const [topic, setTopic] = useState(initialTopic);
+  const [company, setCompany] = useState(COMPANY_NAMES.includes(initialCompany) ? initialCompany : "");
   const [q, setQ] = useState("");
   const [view, setView] = useState<"topic" | "order">("topic");
   const [menuOpen, setMenuOpen] = useState(true);
@@ -54,9 +58,10 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
     return problems.filter((p) =>
       (diff === "all" || p.difficulty === diff) &&
       (!topic || p.tags.includes(topic)) &&
+      (!company || COMPANIES[company].includes(p.slug)) &&
       (!term || p.title.toLowerCase().includes(term) || p.tags.some((t) => t.includes(term))),
     );
-  }, [problems, diff, topic, q]);
+  }, [problems, diff, topic, company, q]);
 
   // Sections of the table: one per main topic, or a single flat list
   const sections = useMemo(() => {
@@ -80,7 +85,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
     if (from.length) router.push(`/problems/${from[Math.floor(Math.random() * from.length)].slug}`);
   };
 
-  const heading = topic ? topicLabel(topic) : diff === "all" ? t.board.heading : t.difficulty[diff as ProblemRow["difficulty"]];
+  const heading = topic ? topicLabel(topic) : company ? company : diff === "all" ? t.board.heading : t.difficulty[diff as ProblemRow["difficulty"]];
   const visibleTopics = allTopics ? topics : topics.slice(0, SIDEBAR_TOPICS);
 
   const menuItem = (active: boolean) =>
@@ -101,7 +106,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
           </div>
 
           <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">{t.board.problems}</p>
-          <button className={menuItem(diff === "all" && !topic)} onClick={() => { setDiff("all"); setTopic(""); }}>
+          <button className={menuItem(diff === "all" && !topic && !company)} onClick={() => { setDiff("all"); setTopic(""); setCompany(""); }}>
             <span>{t.board.allProblems}</span><span className="text-xs text-zinc-500">{problems.length}</span>
           </button>
           {DIFFS.map((d) => (
@@ -122,6 +127,25 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
               {allTopics ? t.board.showFewer : t.board.showAllTopics(topics.length)}
             </button>
           )}
+
+          <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500" title={t.study.companyNote}>
+            {t.study.companies} <span aria-hidden className="cursor-help normal-case text-zinc-600">ⓘ</span>
+          </p>
+          {COMPANY_NAMES.map((name) => (
+            <button key={name} className={menuItem(company === name)} onClick={() => setCompany(company === name ? "" : name)}>
+              <span>{name}</span><span className="text-xs text-zinc-500">{COMPANIES[name].length}</span>
+            </button>
+          ))}
+
+          <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">{t.study.studyLists}</p>
+          {STUDY_LISTS.map((l) => (
+            <Link key={l.slug} href={`/lists/${l.slug}`} className={menuItem(false)}>
+              <span>{l.title[locale]}</span><span className="text-xs text-zinc-500">{l.problems.length}</span>
+            </Link>
+          ))}
+          <Link href="/roadmap" className={menuItem(false)}><span>{t.study.roadmap}</span></Link>
+          <Link href="/review" className={menuItem(false)}><span>{t.study.review}</span></Link>
+          <Link href="/cheatsheets" className={menuItem(false)}><span>{t.study.cheatSheets}</span></Link>
         </aside>
       ) : (
         <button
@@ -160,7 +184,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
               {heading}<span className="text-rose-500">.</span>
             </h1>
             <p className="mt-4 max-w-md text-zinc-400">
-              {topic || diff !== "all"
+              {topic || company || diff !== "all"
                 ? t.board.filtered(shown.length, problems.length)
                 : t.board.unfiltered(problems.length)}
             </p>
@@ -184,8 +208,8 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
               </button>
             ))}
           </div>
-          {(topic || diff !== "all") && (
-            <button onClick={() => { setTopic(""); setDiff("all"); }} className="text-sm text-rose-400 hover:text-rose-300">
+          {(topic || company || diff !== "all") && (
+            <button onClick={() => { setTopic(""); setDiff("all"); setCompany(""); }} className="text-sm text-rose-400 hover:text-rose-300">
               {t.board.clearFilters}
             </button>
           )}
