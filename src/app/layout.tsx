@@ -6,6 +6,7 @@ import { I18nProvider } from "@/lib/i18n/client";
 import UserMenu from "@/components/UserMenu";
 import { avatarUrl, avatarInitial } from "@/lib/avatar";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -31,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={locale}>
-      <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
+      <body className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100 antialiased">
         <I18nProvider locale={locale}>
           <header className="border-b border-zinc-800">
             <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-5">
@@ -55,7 +56,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {/* Phones: the section links get their own row instead of pushing the buttons off screen */}
             <div className="flex gap-6 overflow-x-auto whitespace-nowrap border-t border-zinc-900 px-4 py-2.5 md:hidden">{navLinks}</div>
           </header>
-          {children}
+          {/* Grows to fill the screen so the footer stays at the bottom of short pages */}
+          <div className="flex-1">{children}</div>
+          <SiteFooter />
         </I18nProvider>
       </body>
     </html>
