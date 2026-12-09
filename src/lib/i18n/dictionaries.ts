@@ -196,6 +196,27 @@ const en = {
     somethingWrong: "Something went wrong",
   },
 
+  interview: {
+    tab: "Interviewer",
+    title: "Mock interview",
+    intro: "Practise this problem the way it happens in a real interview. An AI interviewer presents it, answers your clarifying questions, asks you to explain your approach and its complexity, and gives hints only when you are stuck. It can see the code in your editor.",
+    tips: ["Think out loud: explain before you code.", "Ask clarifying questions about inputs and edge cases.", "End the interview to get a scorecard."],
+    start: "Start mock interview", end: "End interview", newInterview: "Start a new interview",
+    endConfirm: "End the interview and get your scorecard?",
+    placeholder: "Type your answer… (Enter to send, Shift + Enter for a new line)",
+    send: "Send", you: "You", interviewer: "Interviewer", thinking: "Thinking…", scoring: "Writing your scorecard…",
+    signIn: "Sign in to start a mock interview.",
+    poweredBy: "AI interviewer powered by Muse Spark. It can make mistakes.",
+    errors: {
+      not_configured: "The AI interviewer is not set up on this site yet.",
+      sign_in: "Please sign in again to continue.",
+      daily_limit: "You have reached today's limit of interviewer messages. Come back tomorrow.",
+      model_error: "The interviewer could not answer. Please try again.",
+      network: "Connection problem. Please try again.",
+    } as Record<string, string>,
+    retry: "Try again",
+  },
+
   login: {
     welcome: "Welcome back", create: "Create your account", email: "Email", password: "Password",
     signIn: "Sign in", signUp: "Sign up", github: "Continue with GitHub",
@@ -426,6 +447,27 @@ const fr: Dict = {
     allSubmissions: "← Toutes les soumissions", loadIntoEditor: "Charger dans l'éditeur", na: "N/D",
     ago: { s: (n) => `il y a ${n} s`, m: (n) => `il y a ${n} min`, h: (n) => `il y a ${n} h` },
     somethingWrong: "Une erreur s'est produite",
+  },
+
+  interview: {
+    tab: "Recruteur",
+    title: "Entretien blanc",
+    intro: "Entraînez-vous sur ce problème comme dans un vrai entretien. Un recruteur IA vous le présente, répond à vos questions, vous demande d'expliquer votre approche et sa complexité, et ne donne des indices que si vous bloquez. Il voit le code de votre éditeur.",
+    tips: ["Pensez à voix haute : expliquez avant de coder.", "Posez des questions sur les entrées et les cas limites.", "Terminez l'entretien pour obtenir votre évaluation."],
+    start: "Commencer l'entretien", end: "Terminer l'entretien", newInterview: "Nouvel entretien",
+    endConfirm: "Terminer l'entretien et obtenir votre évaluation ?",
+    placeholder: "Votre réponse… (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)",
+    send: "Envoyer", you: "Vous", interviewer: "Recruteur", thinking: "Réflexion…", scoring: "Rédaction de votre évaluation…",
+    signIn: "Connectez-vous pour commencer un entretien blanc.",
+    poweredBy: "Recruteur IA propulsé par Muse Spark. Il peut se tromper.",
+    errors: {
+      not_configured: "Le recruteur IA n'est pas encore configuré sur ce site.",
+      sign_in: "Veuillez vous reconnecter pour continuer.",
+      daily_limit: "Vous avez atteint la limite de messages du jour. Revenez demain.",
+      model_error: "Le recruteur n'a pas pu répondre. Veuillez réessayer.",
+      network: "Problème de connexion. Veuillez réessayer.",
+    } as Record<string, string>,
+    retry: "Réessayer",
   },
 
   login: {
