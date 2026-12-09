@@ -1,4 +1,4 @@
-// AI mock interviewer: prompt building and the Muse Spark (Meta Model API) call. Server-only.
+// AI mock interviewer: prompt building and the OpenAI chat completions call. Server-only.
 import "server-only";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -73,23 +73,23 @@ export function buildMessages(system: string, history: ChatMessage[], action: In
   return turns;
 }
 
-// Muse Spark through the Meta Model API's OpenAI-compatible chat completions endpoint.
-// Base URL and model are settings so they can follow Meta's docs without a code change.
-export function museConfig() {
+// OpenAI chat completions (any OpenAI-compatible endpoint works).
+// Base URL and model are settings so they can change without a code change.
+export function aiConfig() {
   return {
-    apiKey: process.env.META_MODEL_API_KEY ?? "",
-    baseUrl: (process.env.META_MODEL_BASE_URL ?? "https://api.meta.ai/v1").replace(/\/+$/, ""),
-    model: process.env.META_MODEL_ID ?? "muse-spark-1.1",
+    apiKey: process.env.OPENAI_API_KEY ?? "",
+    baseUrl: (process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, ""),
+    model: process.env.OPENAI_MODEL ?? "gpt-4.1-mini",
   };
 }
 
 // Calls the model with streaming on and returns a stream of plain text chunks.
-export async function streamMuse(messages: ReturnType<typeof buildMessages>, signal: AbortSignal) {
-  const { apiKey, baseUrl, model } = museConfig();
+export async function streamChat(messages: ReturnType<typeof buildMessages>, signal: AbortSignal) {
+  const { apiKey, baseUrl, model } = aiConfig();
   const res = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, messages, stream: true, temperature: 0.6, max_tokens: 900 }),
+    body: JSON.stringify({ model, messages, stream: true, max_completion_tokens: 900 }),
     signal,
   });
   if (!res.ok || !res.body) {

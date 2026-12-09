@@ -11,6 +11,8 @@ import { useI18n } from "@/lib/i18n/client";
 import type { Dict } from "@/lib/i18n/dictionaries";
 import { DATE_LOCALE } from "@/lib/i18n/config";
 import InterviewPanel, { type InterviewContext } from "@/components/InterviewPanel";
+import DiscussionBoard from "@/components/community/DiscussionBoard";
+import DiscussionThread from "@/components/community/DiscussionThread";
 
 const LANGUAGES = [
   { id: "python", label: "Python3" },
@@ -196,7 +198,8 @@ export default function ProblemShell(props: Props) {
   const [runResult, setRunResult] = useState<RunResult | ApiError | null>(null);
   const [resultCase, setResultCase] = useState(0);
   const [submitResult, setSubmitResult] = useState<SubmitResult | ApiError | null>(null);
-  const [leftTab, setLeftTab] = useState<"description" | "interview" | "submissions" | "result">("description");
+  const [leftTab, setLeftTab] = useState<"description" | "interview" | "discuss" | "submissions" | "result">("description");
+  const [thread, setThread] = useState<number | null>(null);
   const [solved, setSolved] = useState(props.initiallySolved);
   const [subsVersion, setSubsVersion] = useState(0);
 
@@ -309,6 +312,7 @@ export default function ProblemShell(props: Props) {
             tabs={[
               { id: "description", label: t.problem.tabs.description },
               { id: "interview", label: t.interview.tab },
+              { id: "discuss", label: t.problem.tabs.discuss },
               { id: "submissions", label: t.problem.tabs.submissions },
               ...(submitResult || running === "submit" ? [{ id: "result", label: t.problem.tabs.result }] : []),
             ]}
@@ -322,6 +326,18 @@ export default function ProblemShell(props: Props) {
               <div className="p-5">
                 {solved && <p className="mb-2 text-xs font-medium text-emerald-400">{t.problem.solved}</p>}
                 {props.description}
+              </div>
+            )}
+            {leftTab === "discuss" && (
+              <div className="p-4">
+                {thread === null ? (
+                  <DiscussionBoard problemId={problemId} onOpen={setThread} loginNext={`/problems/${props.slug}`} />
+                ) : (
+                  <>
+                    <DiscussionThread key={thread} id={thread} onBack={() => setThread(null)} loginNext={`/problems/${props.slug}`} />
+                    <a href={`/community/${thread}`} target="_blank" rel="noopener" className="mt-6 inline-block text-xs text-zinc-500 hover:text-zinc-300">{t.community.openFull} ↗</a>
+                  </>
+                )}
               </div>
             )}
             {leftTab === "submissions" && (
