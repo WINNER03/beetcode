@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CATEGORIES, LESSONS } from "@/lib/learn";
 import { LESSON_VIDEOS } from "@/lib/learn/videos";
 import { getI18n } from "@/lib/i18n/server";
+import { COURSES, courseView } from "@/lib/study/courses";
+import { CourseCards } from "@/components/CourseProgress";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -11,7 +13,7 @@ export async function generateMetadata() {
 const ORDER = ["O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)", "O(n!)"];
 
 export default async function Learn() {
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
   const mustKnow = LESSONS.filter((l) => l.important);
 
   return (
@@ -24,6 +26,15 @@ export default async function Learn() {
         </p>
         {t.learn.contentNote && <p className="mt-2 text-sm text-zinc-500">{t.learn.contentNote}</p>}
       </header>
+
+      <section id="courses" className="mt-8 scroll-mt-20">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="text-xl font-semibold">{t.study.courses.title}</h2>
+          <Link href="/cheatsheets" className="text-sm text-rose-400 hover:text-rose-300">{t.study.cheatSheets} →</Link>
+        </div>
+        <p className="mt-1 text-sm text-zinc-400">{t.study.courses.intro}</p>
+        <CourseCards courses={COURSES.map((c) => courseView(c, locale))} />
+      </section>
 
       <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
         <div className="flex flex-wrap items-center gap-2 font-mono text-sm">

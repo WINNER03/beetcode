@@ -7,9 +7,12 @@ import SortingTable from "@/components/SortingTable";
 import LessonVideo from "@/components/LessonVideo";
 import { LESSON_VIDEOS } from "@/lib/learn/videos";
 
-const SORTING_TABLE_LESSONS = new Set(["big-o", "quick-sort", "merge-sort", "counting-sort"]);
+import LessonCompleteButton from "@/components/LessonCompleteButton";
 import { LESSONS, findLesson } from "@/lib/learn";
 import { getI18n } from "@/lib/i18n/server";
+import { coursesWith } from "@/lib/study/courses";
+
+const SORTING_TABLE_LESSONS = new Set(["big-o", "quick-sort", "merge-sort", "counting-sort"]);
 
 export function generateStaticParams() {
   return LESSONS.map((l) => ({ slug: l.slug }));
@@ -32,7 +35,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const found = findLesson(slug);
   if (!found) notFound();
   const { lesson, category, prev, next } = found;
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-8">
@@ -142,7 +145,16 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         </section>
       )}
 
-      <nav className="mt-12 grid gap-3 border-t border-zinc-800 pt-6 sm:grid-cols-2">
+      <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4">
+        <LessonCompleteButton id={lesson.slug} />
+        {coursesWith(lesson.slug).map((c) => (
+          <Link key={c.slug} href={`/learn/course/${c.slug}`} className="text-sm text-zinc-400 hover:text-zinc-200">
+            {t.study.courses.partOf} <span className="text-rose-400">{c.title[locale]}</span>
+          </Link>
+        ))}
+      </div>
+
+      <nav className="mt-8 grid gap-3 border-t border-zinc-800 pt-6 sm:grid-cols-2">
         {prev ? (
           <Link href={`/learn/${prev.slug}`} className="rounded-xl border border-zinc-800 p-4 hover:border-zinc-600">
             <span className="text-xs text-zinc-500">{t.learn.previous}</span>

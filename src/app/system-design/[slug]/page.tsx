@@ -4,6 +4,8 @@ import ReactMarkdown from "react-markdown";
 import ChatArchitecture from "@/components/ChatArchitecture";
 import { DESIGN_LESSONS, findDesignLesson } from "@/lib/system-design";
 import { getI18n } from "@/lib/i18n/server";
+import LessonCompleteButton from "@/components/LessonCompleteButton";
+import { coursesWith } from "@/lib/study/courses";
 
 export function generateStaticParams() {
   return DESIGN_LESSONS.map((l) => ({ slug: l.slug }));
@@ -67,7 +69,7 @@ export default async function DesignLessonPage({ params }: { params: Promise<{ s
   const found = findDesignLesson(slug);
   if (!found) notFound();
   const { lesson: l, prev, next } = found;
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
   const sd = t.systemDesign;
 
   return (
@@ -206,7 +208,16 @@ export default async function DesignLessonPage({ params }: { params: Promise<{ s
         </Section>
       )}
 
-      <nav className="mt-12 grid gap-3 border-t border-zinc-800 pt-6 sm:grid-cols-2">
+      <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4">
+        <LessonCompleteButton id={`sd:${l.slug}`} />
+        {coursesWith(`sd:${l.slug}`).map((c) => (
+          <Link key={c.slug} href={`/learn/course/${c.slug}`} className="text-sm text-zinc-400 hover:text-zinc-200">
+            {t.study.courses.partOf} <span className="text-rose-400">{c.title[locale]}</span>
+          </Link>
+        ))}
+      </div>
+
+      <nav className="mt-8 grid gap-3 border-t border-zinc-800 pt-6 sm:grid-cols-2">
         {prev ? (
           <Link href={`/system-design/${prev.slug}`} className="rounded-xl border border-zinc-800 p-4 hover:border-zinc-600">
             <span className="text-xs text-zinc-500">{sd.previous}</span>
