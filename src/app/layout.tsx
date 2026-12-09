@@ -23,6 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     { href: "/problems", label: t.nav.problems },
     { href: "/roadmap", label: t.nav.roadmap },
     { href: "/learn", label: t.nav.learn },
+    { href: "/community", label: t.nav.community },
     { href: "/system-design", label: t.nav.systemDesign },
     { href: "/bootcamp", label: t.nav.bootcamp },
   ].map((l) => (

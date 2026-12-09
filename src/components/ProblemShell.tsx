@@ -10,6 +10,9 @@ import { compact, formatArgs } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
 import type { Dict } from "@/lib/i18n/dictionaries";
 import { DATE_LOCALE } from "@/lib/i18n/config";
+import InterviewPanel, { type InterviewContext } from "@/components/InterviewPanel";
+import DiscussionBoard from "@/components/community/DiscussionBoard";
+import DiscussionThread from "@/components/community/DiscussionThread";
 
 const LANGUAGES = [
   { id: "python", label: "Python3" },
@@ -195,7 +198,8 @@ export default function ProblemShell(props: Props) {
   const [runResult, setRunResult] = useState<RunResult | ApiError | null>(null);
   const [resultCase, setResultCase] = useState(0);
   const [submitResult, setSubmitResult] = useState<SubmitResult | ApiError | null>(null);
-  const [leftTab, setLeftTab] = useState<"description" | "submissions" | "result">("description");
+  const [leftTab, setLeftTab] = useState<"description" | "interview" | "discuss" | "submissions" | "result">("description");
+  const [thread, setThread] = useState<number | null>(null);
   const [solved, setSolved] = useState(props.initiallySolved);
   const [subsVersion, setSubsVersion] = useState(0);
 
@@ -251,6 +255,22 @@ export default function ProblemShell(props: Props) {
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => actions.current.submit());
   };
 
+  // ---------------------------------------------------------------- mock interview context
+  // The interviewer sees the latest code and the last run/submit outcome with every message.
+  const latest = useRef({ language, code, runResult, submitResult });
+  latest.current = { language, code, runResult, submitResult };
+  const interviewContext = useCallback((): InterviewContext => {
+    const { language, code, runResult, submitResult } = latest.current;
+    let lastRun: string | null = null;
+    if (submitResult && "mode" in submitResult) {
+      lastRun = `Submitted: ${submitResult.status} (${submitResult.passed}/${submitResult.total} tests passed)`;
+    } else if (runResult && "mode" in runResult) {
+      const passed = runResult.cases.filter((c) => c.passed).length;
+      lastRun = `Ran sample tests: ${runResult.status} (${passed}/${runResult.cases.length} passed)`;
+    }
+    return { language, code, lastRun };
+  }, []);
+
   // ---------------------------------------------------------------- layout
   const h = useSplit(45, "x");
   const v = useSplit(62, "y");
@@ -291,15 +311,33 @@ export default function ProblemShell(props: Props) {
             onChange={(t) => setLeftTab(t as typeof leftTab)}
             tabs={[
               { id: "description", label: t.problem.tabs.description },
+              { id: "interview", label: t.interview.tab },
+              { id: "discuss", label: t.problem.tabs.discuss },
               { id: "submissions", label: t.problem.tabs.submissions },
               ...(submitResult || running === "submit" ? [{ id: "result", label: t.problem.tabs.result }] : []),
             ]}
           />
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          {/* Kept mounted while hidden, so an interview in progress survives tab switches */}
+          <div className={leftTab === "interview" ? "min-h-0 flex-1" : "hidden"}>
+            <InterviewPanel problemId={problemId} slug={props.slug} signedIn={signedIn} getContext={interviewContext} />
+          </div>
+          <div className={leftTab === "interview" ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
             {leftTab === "description" && (
               <div className="p-5">
                 {solved && <p className="mb-2 text-xs font-medium text-emerald-400">{t.problem.solved}</p>}
                 {props.description}
+              </div>
+            )}
+            {leftTab === "discuss" && (
+              <div className="p-4">
+                {thread === null ? (
+                  <DiscussionBoard problemId={problemId} onOpen={setThread} loginNext={`/problems/${props.slug}`} />
+                ) : (
+                  <>
+                    <DiscussionThread key={thread} id={thread} onBack={() => setThread(null)} loginNext={`/problems/${props.slug}`} />
+                    <a href={`/community/${thread}`} target="_blank" rel="noopener" className="mt-6 inline-block text-xs text-zinc-500 hover:text-zinc-300">{t.community.openFull} ↗</a>
+                  </>
+                )}
               </div>
             )}
             {leftTab === "submissions" && (
