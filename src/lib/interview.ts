@@ -73,7 +73,7 @@ export function buildMessages(system: string, history: ChatMessage[], action: In
   return turns;
 }
 
-// OpenAI chat completions (any OpenAI-compatible endpoint works).
+// OpenAI-style chat completions: OpenAI itself, or any compatible API (Meta Muse Spark, Gemini…).
 // Base URL and model are settings so they can change without a code change.
 export function aiConfig() {
   return {
@@ -86,10 +86,12 @@ export function aiConfig() {
 // Calls the model with streaming on and returns a stream of plain text chunks.
 export async function streamChat(messages: ReturnType<typeof buildMessages>, signal: AbortSignal) {
   const { apiKey, baseUrl, model } = aiConfig();
+  // OpenAI's newer models want max_completion_tokens; other compatible APIs expect the classic max_tokens
+  const limit = baseUrl.includes("api.openai.com") ? { max_completion_tokens: 900 } : { max_tokens: 900 };
   const res = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, messages, stream: true, max_completion_tokens: 900 }),
+    body: JSON.stringify({ model, messages, stream: true, ...limit }),
     signal,
   });
   if (!res.ok || !res.body) {
