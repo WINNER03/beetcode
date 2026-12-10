@@ -347,7 +347,7 @@ const en = {
     placeholder: "Type your answer… (Enter to send, Shift + Enter for a new line)",
     send: "Send", you: "You", interviewer: "Interviewer", thinking: "Thinking…", scoring: "Writing your scorecard…",
     signIn: "Sign in to start a mock interview.",
-    poweredBy: "AI interviewer (OpenAI). It can make mistakes.",
+    poweredBy: "AI interviewer. It can make mistakes, and your messages are sent to an AI provider.",
     errors: {
       not_configured: "The AI interviewer is not set up on this site yet.",
       sign_in: "Please sign in again to continue.",
@@ -743,7 +743,7 @@ const fr: Dict = {
     placeholder: "Votre réponse… (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)",
     send: "Envoyer", you: "Vous", interviewer: "Recruteur", thinking: "Réflexion…", scoring: "Rédaction de votre évaluation…",
     signIn: "Connectez-vous pour commencer un entretien blanc.",
-    poweredBy: "Recruteur IA (OpenAI). Il peut se tromper.",
+    poweredBy: "Recruteur IA. Il peut se tromper, et vos messages sont envoyés à un fournisseur d'IA.",
     errors: {
       not_configured: "Le recruteur IA n'est pas encore configuré sur ce site.",
       sign_in: "Veuillez vous reconnecter pour continuer.",
