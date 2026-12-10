@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
 import { avatarUrl, avatarInitial } from "@/lib/avatar";
 import AvatarUploader from "@/components/AvatarUploader";
+import LeaderboardToggle from "@/components/LeaderboardToggle";
 
 export const metadata = { title: "Account settings · Beetcode" };
 
@@ -26,6 +27,11 @@ export default async function SettingsPage() {
           uploaded={typeof user.user_metadata?.beet_avatar_url === "string"}
           initial={avatarInitial(user)}
         />
+      </section>
+
+      <section className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900/50 p-6 text-sm">
+        <h2 className="mb-4 text-sm font-medium uppercase tracking-wide text-zinc-400">{t.account.leaderboard}</h2>
+        <LeaderboardToggle />
       </section>
 
       <section className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900/50 p-6 text-sm">

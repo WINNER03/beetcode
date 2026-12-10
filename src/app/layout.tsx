@@ -23,6 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     { href: "/problems", label: t.nav.problems },
     { href: "/roadmap", label: t.nav.roadmap },
     { href: "/learn", label: t.nav.learn },
+    { href: "/compete", label: t.nav.compete },
     { href: "/community", label: t.nav.community },
     { href: "/system-design", label: t.nav.systemDesign },
     { href: "/bootcamp", label: t.nav.bootcamp },
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/" className="shrink-0 text-lg font-semibold">
                   <span className="text-rose-500">Beet</span>code
                 </Link>
-                <div className="hidden items-center gap-6 md:flex">{navLinks}</div>
+                <div className="hidden items-center gap-5 lg:flex">{navLinks}</div>
               </div>
               <nav className="flex shrink-0 items-center gap-3 text-sm text-zinc-400 sm:gap-4">
                 <LanguageSwitcher />
@@ -56,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </nav>
             </div>
             {/* Phones: the section links get their own row instead of pushing the buttons off screen */}
-            <div className="flex gap-6 overflow-x-auto whitespace-nowrap border-t border-zinc-900 px-4 py-2.5 md:hidden">{navLinks}</div>
+            <div className="flex gap-6 overflow-x-auto whitespace-nowrap border-t border-zinc-900 px-4 py-2.5 lg:hidden">{navLinks}</div>
           </header>
           {/* Grows to fill the screen so the footer stays at the bottom of short pages */}
           <div className="flex-1">{children}</div>
