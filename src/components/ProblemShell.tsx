@@ -13,6 +13,7 @@ import { DATE_LOCALE } from "@/lib/i18n/config";
 import InterviewPanel, { type InterviewContext } from "@/components/InterviewPanel";
 import DiscussionBoard from "@/components/community/DiscussionBoard";
 import DiscussionThread from "@/components/community/DiscussionThread";
+import CompeteBanner from "@/components/compete/CompeteBanner";
 
 const LANGUAGES = [
   { id: "python", label: "Python3" },
@@ -278,6 +279,7 @@ export default function ProblemShell(props: Props) {
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col bg-zinc-950">
+      <CompeteBanner problemId={problemId} />
       {/* toolbar */}
       <div className="flex h-11 shrink-0 items-center gap-3 border-b border-zinc-800 px-3 text-sm">
         <Link href="/problems" className="text-zinc-400 hover:text-zinc-100">{t.problem.back}</Link>
