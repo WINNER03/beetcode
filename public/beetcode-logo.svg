@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 52 420 420">
+  <defs>
+    <radialGradient id="b" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="0.55" stop-color="#e11d48"/>
+      <stop offset="1" stop-color="#9f1239"/>
+    </radialGradient>
+    <linearGradient id="l" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#15803d"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+  <path d="M250 182 C 214 132 160 110 124 120 C 140 168 196 196 250 182 Z" fill="url(#l)"/>
+  <path d="M262 182 C 300 128 356 106 392 116 C 376 166 318 196 262 182 Z" fill="url(#l)"/>
+  <path d="M256 184 C 236 140 240 96 268 64 C 294 104 286 150 260 184 Z" fill="url(#l)"/>
+  <path d="M256 176 C 330 176 376 222 372 290 C 368 350 320 390 280 418 C 270 426 264 440 259 462 Q 256 470 253 462 C 248 440 242 426 232 418 C 192 390 144 350 140 290 C 136 222 182 176 256 176 Z" fill="url(#b)"/>
+  <ellipse cx="212" cy="250" rx="26" ry="40" fill="#fecdd3" opacity="0.25" transform="rotate(-25 212 250)"/>
+  <g fill="none" stroke="#fff1f2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M214 270 L190 298 L214 326"/>
+    <path d="M266 262 L246 334"/>
+    <path d="M298 270 L322 298 L298 326"/>
+  </g>
+</svg>

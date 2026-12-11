@@ -12,6 +12,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Beetcode",
   description: "100 curated coding problems. Pick up right where you left off.",
+  openGraph: { siteName: "Beetcode", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -40,8 +42,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <header className="border-b border-zinc-800">
             <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-5">
               <div className="flex min-w-0 items-center gap-6">
-                <Link href="/" className="shrink-0 text-lg font-semibold">
-                  <span className="text-rose-500">Beet</span>code
+                <Link href="/" className="flex shrink-0 items-center gap-1.5 text-lg font-semibold">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG */}
+                  <img src="/beetcode-logo.svg" alt="" width={26} height={26} className="h-[26px] w-[26px]" />
+                  <span><span className="text-rose-500">Beet</span>code</span>
                 </Link>
                 <div className="hidden items-center gap-5 lg:flex">{navLinks}</div>
               </div>
