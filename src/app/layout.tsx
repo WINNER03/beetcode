@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -7,6 +8,9 @@ import UserMenu from "@/components/UserMenu";
 import { avatarUrl, avatarInitial } from "@/lib/avatar";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SiteFooter from "@/components/SiteFooter";
+import ThemeToggle from "@/components/ThemeToggle";
+import BackgroundFX from "@/components/BackgroundFX";
+import { THEME_COOKIE, isTheme } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,6 +24,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { locale, t } = await getI18n();
+  const saved = (await cookies()).get(THEME_COOKIE)?.value;
+  const theme = isTheme(saved) ? saved : "dark";
 
   const navLinks = [
     { href: "/problems", label: t.nav.problems },
@@ -30,16 +36,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     { href: "/system-design", label: t.nav.systemDesign },
     { href: "/bootcamp", label: t.nav.bootcamp },
   ].map((l) => (
-    <Link key={l.href} href={l.href} className="text-sm font-medium text-zinc-400 hover:text-zinc-100">
+    <Link key={l.href} href={l.href} className="beet-navlink text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-100">
       {l.label}
     </Link>
   ));
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={theme} style={{ colorScheme: theme }}>
       <body className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100 antialiased">
+        <BackgroundFX />
         <I18nProvider locale={locale}>
-          <header className="border-b border-zinc-800">
+          <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md">
             <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-5">
               <div className="flex min-w-0 items-center gap-6">
                 <Link href="/" className="flex shrink-0 items-center gap-1.5 text-lg font-semibold">
@@ -50,11 +57,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <div className="hidden items-center gap-5 lg:flex">{navLinks}</div>
               </div>
               <nav className="flex shrink-0 items-center gap-3 text-sm text-zinc-400 sm:gap-4">
+                <ThemeToggle initial={theme} />
                 <LanguageSwitcher />
                 {user ? (
                   <UserMenu email={user.email ?? ""} avatar={avatarUrl(user)} initial={avatarInitial(user)} />
                 ) : (
-                  <Link href="/login" className="whitespace-nowrap rounded-md bg-rose-600 px-3 py-1.5 text-white hover:bg-rose-500">
+                  <Link href="/login" className="whitespace-nowrap rounded-md bg-rose-600 px-3 py-1.5 text-white transition-colors hover:bg-rose-500">
                     {t.nav.signIn}
                   </Link>
                 )}

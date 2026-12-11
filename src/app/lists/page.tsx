@@ -30,7 +30,7 @@ export default async function ListsPage() {
             <Link
               key={l.slug}
               href={`/lists/${l.slug}`}
-              className="group flex flex-col rounded-2xl border border-zinc-800 bg-zinc-900 p-6 transition-colors hover:border-rose-500/50"
+              className="beet-lift group flex flex-col rounded-2xl border border-zinc-800 bg-zinc-900 p-6 transition-colors hover:border-rose-500/50"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-2xl font-bold group-hover:text-rose-300">{l.title[locale]}</h2>

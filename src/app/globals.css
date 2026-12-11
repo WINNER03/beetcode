@@ -6,26 +6,149 @@ body {
 
 .prose-beet h1, .prose-beet h2, .prose-beet h3 { font-weight: 600; margin: 1rem 0 0.5rem; }
 .prose-beet p { margin: 0.6rem 0; line-height: 1.65; }
-.prose-beet code { background: #27272a; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
-.prose-beet pre { background: #18181b; border: 1px solid #27272a; padding: 0.75rem; border-radius: 8px; overflow-x: auto; margin: 0.75rem 0; }
+.prose-beet code { background: var(--color-zinc-800, #27272a); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+.prose-beet pre { background: var(--color-zinc-900, #18181b); border: 1px solid var(--color-zinc-800, #27272a); padding: 0.75rem; border-radius: 8px; overflow-x: auto; margin: 0.75rem 0; }
 .prose-beet pre code { background: none; padding: 0; }
-.prose-beet strong { color: #fafafa; }
+.prose-beet strong { color: var(--color-zinc-50, #fafafa); }
 
 /* AI interviewer messages (Markdown, including the scorecard table) */
 .interview-md h2 { font-weight: 600; font-size: 1rem; margin: 0.75rem 0 0.25rem; }
-.interview-md code { background: #27272a; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
-.interview-md pre { background: #18181b; border: 1px solid #27272a; padding: 0.6rem; border-radius: 6px; overflow-x: auto; }
+.interview-md code { background: var(--color-zinc-800, #27272a); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+.interview-md pre { background: var(--color-zinc-900, #18181b); border: 1px solid var(--color-zinc-800, #27272a); padding: 0.6rem; border-radius: 6px; overflow-x: auto; }
 .interview-md pre code { background: none; padding: 0; }
 .interview-md ul { list-style: disc; padding-left: 1.25rem; }
 .interview-md ol { list-style: decimal; padding-left: 1.25rem; }
 .interview-md table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.interview-md th, .interview-md td { border: 1px solid #3f3f46; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
-.interview-md th { background: #18181b; color: #a1a1aa; font-weight: 500; }
+.interview-md th, .interview-md td { border: 1px solid var(--color-zinc-700, #3f3f46); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+.interview-md th { background: var(--color-zinc-900, #18181b); color: var(--color-zinc-400, #a1a1aa); font-weight: 500; }
 
 /* Community posts (user Markdown) */
 .post-md p { margin: 0.5rem 0; }
 .post-md ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
 .post-md ol { list-style: decimal; padding-left: 1.25rem; margin: 0.5rem 0; }
-.post-md blockquote { border-left: 2px solid #3f3f46; padding-left: 0.75rem; color: #a1a1aa; }
+.post-md blockquote { border-left: 2px solid var(--color-zinc-700, #3f3f46); padding-left: 0.75rem; color: var(--color-zinc-400, #a1a1aa); }
 .post-md table { border-collapse: collapse; font-size: 0.85rem; }
-.post-md th, .post-md td { border: 1px solid #3f3f46; padding: 0.3rem 0.5rem; }
+.post-md th, .post-md td { border: 1px solid var(--color-zinc-700, #3f3f46); padding: 0.3rem 0.5rem; }
+
+/* ---------------------------------------------------------------------------------------------
+   Light mode. The app is written dark-first with Tailwind's zinc scale; in light mode the scale is
+   mirrored (zinc-950 page -> white, zinc-100 text -> near black) and bright accent tints get their
+   deeper counterparts, so every page flips without per-component changes.
+   --------------------------------------------------------------------------------------------- */
+html.dark { color-scheme: dark; }
+html.light {
+  color-scheme: light;
+  --color-zinc-950: oklch(100% 0 0);
+  --color-zinc-900: oklch(96.7% 0.001 286.375);
+  --color-zinc-800: oklch(92% 0.004 286.32);
+  --color-zinc-700: oklch(87.1% 0.006 286.286);
+  --color-zinc-600: oklch(70.5% 0.015 286.067);
+  --color-zinc-400: oklch(44.2% 0.017 285.786);
+  --color-zinc-300: oklch(37% 0.013 285.805);
+  --color-zinc-200: oklch(27.4% 0.006 286.033);
+  --color-zinc-100: oklch(21% 0.006 285.885);
+  --color-zinc-50: oklch(14.1% 0.005 285.823);
+  --color-red-950: oklch(93.6% 0.032 17.717);
+  --color-red-900: oklch(88.5% 0.062 18.334);
+  --color-red-800: oklch(80.8% 0.114 19.571);
+  --color-red-400: oklch(57.7% 0.245 27.325);
+  --color-red-300: oklch(50.5% 0.213 27.518);
+  --color-red-200: oklch(44.4% 0.177 26.899);
+  --color-orange-950: oklch(95.4% 0.038 75.164);
+  --color-orange-900: oklch(90.1% 0.076 70.697);
+  --color-orange-800: oklch(83.7% 0.128 66.29);
+  --color-orange-400: oklch(64.6% 0.222 41.116);
+  --color-orange-300: oklch(55.3% 0.195 38.402);
+  --color-orange-200: oklch(47% 0.157 37.304);
+  --color-amber-950: oklch(96.2% 0.059 95.617);
+  --color-amber-900: oklch(92.4% 0.12 95.746);
+  --color-amber-800: oklch(87.9% 0.169 91.605);
+  --color-amber-400: oklch(66.6% 0.179 58.318);
+  --color-amber-300: oklch(55.5% 0.163 48.998);
+  --color-amber-200: oklch(47.3% 0.137 46.201);
+  --color-lime-950: oklch(96.7% 0.067 122.328);
+  --color-lime-900: oklch(93.8% 0.127 124.321);
+  --color-lime-800: oklch(89.7% 0.196 126.665);
+  --color-lime-400: oklch(64.8% 0.2 131.684);
+  --color-lime-300: oklch(53.2% 0.157 131.589);
+  --color-lime-200: oklch(45.3% 0.124 130.933);
+  --color-emerald-950: oklch(95% 0.052 163.051);
+  --color-emerald-900: oklch(90.5% 0.093 164.15);
+  --color-emerald-800: oklch(84.5% 0.143 164.978);
+  --color-emerald-400: oklch(59.6% 0.145 163.225);
+  --color-emerald-300: oklch(50.8% 0.118 165.612);
+  --color-emerald-200: oklch(43.2% 0.095 166.913);
+  --color-rose-950: oklch(94.1% 0.03 12.58);
+  --color-rose-900: oklch(89.2% 0.058 10.001);
+  --color-rose-800: oklch(81% 0.117 11.638);
+  --color-rose-400: oklch(58.6% 0.253 17.585);
+  --color-rose-300: oklch(51.4% 0.222 16.935);
+  --color-rose-200: oklch(45.5% 0.188 13.697);
+}
+/* Topic map progress track: a light rail in both themes */
+html.light .beet-track { fill: var(--color-zinc-700); }
+
+/* Solid beet buttons keep white text in both themes */
+html.light .bg-rose-600, html.light .bg-rose-500 { color: #fff; }
+
+/* Smooth colour changes on hover, but not while the whole theme flips */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+
+/* ---------------------------------------------------------------------------------------------
+   Ambient background: drifting beet glows over a faint grid that fades out toward the edges
+   --------------------------------------------------------------------------------------------- */
+.beet-bg { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; }
+.beet-bg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-zinc-500, #71717a) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-zinc-500, #71717a) 9%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+.beet-blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.22; will-change: transform; }
+.beet-blob-1 { width: 42rem; height: 42rem; left: -12rem; top: -14rem; background: #e11d48; animation: beet-drift-1 26s ease-in-out infinite alternate; }
+.beet-blob-2 { width: 34rem; height: 34rem; right: -10rem; top: 18%; background: #c026d3; opacity: 0.16; animation: beet-drift-2 32s ease-in-out infinite alternate; }
+.beet-blob-3 { width: 30rem; height: 30rem; left: 30%; bottom: -16rem; background: #f97316; opacity: 0.12; animation: beet-drift-3 38s ease-in-out infinite alternate; }
+html.light .beet-blob { opacity: 0.14; }
+html.light .beet-blob-2, html.light .beet-blob-3 { opacity: 0.1; }
+@keyframes beet-drift-1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(14rem, 8rem) scale(1.15); } }
+@keyframes beet-drift-2 { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-12rem, 10rem) scale(0.9); } }
+@keyframes beet-drift-3 { from { transform: translate(0, 0) scale(0.95); } to { transform: translate(-10rem, -12rem) scale(1.2); } }
+
+/* ---------------------------------------------------------------------------------------------
+   Motion: pages slide in on navigation, content rises in, greeting text shimmers
+   --------------------------------------------------------------------------------------------- */
+.beet-page { animation: beet-page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes beet-page-in { from { opacity: 0; transform: translateY(14px); } }
+.beet-rise { animation: beet-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.beet-rise-2 { animation: beet-rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.beet-rise-3 { animation: beet-rise 0.7s 0.16s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.beet-rise-4 { animation: beet-rise 0.7s 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes beet-rise { from { opacity: 0; transform: translateY(18px); } }
+.beet-gradient-text {
+  background: linear-gradient(90deg, var(--color-rose-400, #fb7185), #e879f9, #fb923c, var(--color-rose-400, #fb7185));
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: beet-shimmer 8s linear infinite;
+}
+html.light .beet-gradient-text { background-image: linear-gradient(90deg, #e11d48, #a21caf, #ea580c, #e11d48); }
+@keyframes beet-shimmer { to { background-position: 300% 0; } }
+.beet-wave { transform-origin: 70% 70%; animation: beet-wave 2.4s ease-in-out 0.6s 1 backwards; }
+@keyframes beet-wave { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } }
+/* Nav links: underline slides in from the left */
+.beet-navlink { position: relative; }
+.beet-navlink::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px;
+  background: var(--color-rose-500, #f43f5e); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;
+}
+.beet-navlink:hover::after { transform: scaleX(1); }
+/* Cards lift a little on hover */
+.beet-lift { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+.beet-lift:hover { transform: translateY(-3px); box-shadow: 0 12px 30px -12px color-mix(in oklab, #e11d48 35%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .beet-blob, .beet-page, .beet-rise, .beet-rise-2, .beet-rise-3, .beet-rise-4, .beet-gradient-text, .beet-wave { animation: none !important; }
+  .beet-lift:hover { transform: none; }
+}

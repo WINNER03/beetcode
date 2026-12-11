@@ -166,7 +166,7 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
               <button
                 key={d.id}
                 onClick={() => setDiff(active ? "all" : d.id)}
-                className={`flex items-center gap-4 rounded-2xl border bg-zinc-900 p-4 text-left transition-colors hover:border-zinc-600 ${active ? "border-rose-500" : "border-zinc-800"}`}
+                className={`beet-lift flex items-center gap-4 rounded-2xl border bg-zinc-900 p-4 text-left transition-colors hover:border-zinc-600 ${active ? "border-rose-500" : "border-zinc-800"}`}
               >
                 <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl text-2xl font-bold ${d.tile}`}>{count}</span>
                 <span>

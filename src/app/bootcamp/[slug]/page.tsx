@@ -214,7 +214,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
                   ? <img src={p.logo} alt={p.name} className="h-12 w-auto object-contain" />
                   : <span className="text-zinc-300">{p.name}</span>;
                 return p.href ? (
-                  <a key={p.name} href={p.href} target="_blank" rel="noopener noreferrer" className="flex h-20 items-center rounded-xl border border-zinc-800 px-6 hover:border-zinc-600">{body}</a>
+                  <a key={p.name} href={p.href} target="_blank" rel="noopener noreferrer" className="beet-lift flex h-20 items-center rounded-xl border border-zinc-800 px-6 hover:border-zinc-600">{body}</a>
                 ) : (
                   <span key={p.name} className="flex h-20 items-center rounded-xl border border-zinc-800 px-6">{body}</span>
                 );

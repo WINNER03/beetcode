@@ -36,7 +36,7 @@ export function CourseCards({ courses }: { courses: CourseView[] }) {
           <Link
             key={c.slug}
             href={`/learn/course/${c.slug}`}
-            className="group flex flex-col rounded-2xl border border-zinc-800 bg-zinc-900 p-5 transition-colors hover:border-rose-500/50"
+            className="beet-lift group flex flex-col rounded-2xl border border-zinc-800 bg-zinc-900 p-5 transition-colors hover:border-rose-500/50"
           >
             <span className="w-fit rounded bg-zinc-800 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-300">{c.level}</span>
             <h3 className="mt-3 text-lg font-semibold group-hover:text-rose-300">{c.title}</h3>

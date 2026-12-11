@@ -24,7 +24,7 @@ const FR_TOPICS: Record<string, string> = {
 };
 
 const en = {
-  nav: { problems: "Problems", roadmap: "Roadmap", community: "Community", compete: "Compete", learn: "Learn", systemDesign: "System Design", bootcamp: "Bootcamp", signIn: "Sign in", signOut: "Sign out", language: "Language" },
+  nav: { problems: "Problems", roadmap: "Roadmap", community: "Community", compete: "Compete", learn: "Learn", systemDesign: "System Design", bootcamp: "Bootcamp", signIn: "Sign in", signOut: "Sign out", language: "Language", lightMode: "Switch to light mode", darkMode: "Switch to dark mode" },
   compete: {
     eyebrow: "Compete",
     title: "Test yourself under pressure",
@@ -181,6 +181,17 @@ const en = {
     introSignedOut: "Sign in and your code saves as you type.",
     allProblems: "All problems",
     start: "Start solving →",
+    greeting: (period: "morning" | "afternoon" | "evening", name: string) =>
+      `Good ${period}${name ? `, ${name}` : ""}`,
+    quotes: [
+      "Making progress every day brings you closer to success.",
+      "Small steps every day add up to big results.",
+      "Every bug you fix makes you a better engineer.",
+      "Consistency beats intensity. Keep showing up.",
+      "One more problem today is one less surprise in the interview.",
+      "You are closer than you think. Keep going.",
+      "Hard problems are just easy problems you haven't met yet.",
+    ],
   },
 
   board: {
@@ -420,7 +431,7 @@ const en = {
 export type Dict = typeof en;
 
 const fr: Dict = {
-  nav: { problems: "Problèmes", roadmap: "Feuille de route", community: "Communauté", compete: "Compétition", learn: "Apprendre", systemDesign: "Conception de systèmes", bootcamp: "Bootcamp", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue" },
+  nav: { problems: "Problèmes", roadmap: "Feuille de route", community: "Communauté", compete: "Compétition", learn: "Apprendre", systemDesign: "Conception de systèmes", bootcamp: "Bootcamp", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue", lightMode: "Passer en mode clair", darkMode: "Passer en mode sombre" },
   compete: {
     eyebrow: "Compétition",
     title: "Testez-vous sous pression",
@@ -577,6 +588,17 @@ const fr: Dict = {
     introSignedOut: "Connectez-vous et votre code s'enregistre pendant que vous tapez.",
     allProblems: "Tous les problèmes",
     start: "Commencer →",
+    greeting: (period, name) =>
+      `${period === "evening" ? "Bonsoir" : period === "afternoon" ? "Bon après-midi" : "Bonjour"}${name ? `, ${name}` : ""}`,
+    quotes: [
+      "Progresser chaque jour vous rapproche du succès.",
+      "De petits pas chaque jour mènent à de grands résultats.",
+      "Chaque bug corrigé fait de vous un meilleur ingénieur.",
+      "La régularité bat l'intensité. Continuez à venir.",
+      "Un problème de plus aujourd'hui, c'est une surprise de moins en entretien.",
+      "Vous êtes plus proche que vous ne le pensez. Continuez.",
+      "Les problèmes difficiles sont des problèmes faciles que vous n'avez pas encore rencontrés.",
+    ],
   },
 
   board: {

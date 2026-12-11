@@ -23,7 +23,7 @@ export default async function Bootcamps() {
           <Link
             key={p.slug}
             href={`/bootcamp/${p.slug}`}
-            className="group rounded-2xl border border-zinc-800 bg-zinc-900 p-6 transition-colors hover:border-rose-500/50 hover:bg-zinc-900/60"
+            className="beet-lift group rounded-2xl border border-zinc-800 bg-zinc-900 p-6 transition-colors hover:border-rose-500/50 hover:bg-zinc-900/60"
           >
             <h2 className="text-xl font-semibold group-hover:text-rose-300">{p.title[locale]}</h2>
             <p className="mt-2 leading-relaxed text-zinc-400">{p.tagline[locale]}</p>

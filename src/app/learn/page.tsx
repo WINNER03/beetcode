@@ -75,7 +75,7 @@ export default async function Learn() {
               <Link
                 key={l.slug}
                 href={`/learn/${l.slug}`}
-                className="group rounded-xl border border-zinc-800 bg-zinc-900 p-4 transition-colors hover:border-rose-500/50 hover:bg-zinc-900/60"
+                className="beet-lift group rounded-xl border border-zinc-800 bg-zinc-900 p-4 transition-colors hover:border-rose-500/50 hover:bg-zinc-900/60"
               >
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold group-hover:text-rose-300">{l.title}</h3>
