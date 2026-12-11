@@ -55,6 +55,41 @@ var minWindow = function(s, t) {
     }
     return best;
 };
+--- java
+class Solution {
+    public String minWindow(String s, String t) {
+        int[] need = new int[128];
+        for (char c : t.toCharArray()) need[c]++;
+        int missing = t.length(), i = 0, bi = 0, bj = -1;
+        for (int j = 0; j < s.length(); j++) {
+            if (need[s.charAt(j)]-- > 0) missing--;
+            if (missing == 0) {
+                while (need[s.charAt(i)] < 0) need[s.charAt(i++)]++;
+                if (bj < 0 || j + 1 - i < bj - bi) { bi = i; bj = j + 1; }
+                need[s.charAt(i++)]++; missing++;
+            }
+        }
+        return bj < 0 ? "" : s.substring(bi, bj);
+    }
+}
+--- cpp
+class Solution {
+public:
+    string minWindow(string s, string t) {
+        vector<int> need(128, 0);
+        for (char c : t) need[c]++;
+        int missing = t.size(), i = 0, bi = 0, bj = -1;
+        for (int j = 0; j < (int)s.size(); j++) {
+            if (need[s[j]]-- > 0) missing--;
+            if (missing == 0) {
+                while (need[s[i]] < 0) need[s[i++]]++;
+                if (bj < 0 || j + 1 - i < bj - bi) { bi = i; bj = j + 1; }
+                need[s[i++]]++; missing++;
+            }
+        }
+        return bj < 0 ? "" : s.substr(bi, bj - bi);
+    }
+};
 
 === binary-tree-maximum-path-sum
 title: Binary Tree Maximum Path Sum
@@ -103,6 +138,7 @@ title: Word Search II
 difficulty: hard
 tags: trie, backtracking, matrix
 sig: findWords(board: str[][], words: str[]) -> str[]
+java-lists: return
 compare: unordered
 --- description
 Given an `m x n` grid of letters and a list of `words`, return every word that can be spelled in the grid by moving between **horizontally or vertically** adjacent cells, using each cell at most once per word. Each found word appears once, and the result can be in any order.
@@ -388,6 +424,104 @@ var deserialize = function(data) {
     }
     return root;
 };
+--- starter.java
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) { val = x; }
+ * }
+ */
+public class Codec {
+
+    // Encodes a tree to a single string.
+    public String serialize(TreeNode root) {
+
+    }
+
+    // Decodes your encoded data to tree.
+    public TreeNode deserialize(String data) {
+
+    }
+}
+--- starter.cpp
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode(int x) : val(x), left(NULL), right(NULL) {}
+ * };
+ */
+class Codec {
+public:
+
+    // Encodes a tree to a single string.
+    string serialize(TreeNode* root) {
+
+    }
+
+    // Decodes your encoded data to tree.
+    TreeNode* deserialize(string data) {
+
+    }
+};
+--- harness.java
+String __s = new Codec().serialize(__B.tree(__args.get(0)));
+if (__s == null) __B.print("serialize must return a string");
+else __B.print(__B.fromTree(new Codec().deserialize(__s)));
+--- harness.cpp
+Codec __ser, __deser;
+string __s = __ser.serialize(__C<TreeNode*>::go(__args.a[0]));
+__print(__deser.deserialize(__s));
+--- java
+public class Codec {
+    public String serialize(TreeNode root) {
+        StringBuilder sb = new StringBuilder();
+        write(root, sb);
+        return sb.toString();
+    }
+    private void write(TreeNode n, StringBuilder sb) {
+        if (n == null) { sb.append("# "); return; }
+        sb.append(n.val).append(' ');
+        write(n.left, sb); write(n.right, sb);
+    }
+    private int at;
+    public TreeNode deserialize(String data) {
+        String[] t = data.trim().split("\\s+");
+        at = 0;
+        return build(t);
+    }
+    private TreeNode build(String[] t) {
+        String v = t[at++];
+        if (v.equals("#")) return null;
+        TreeNode n = new TreeNode(Integer.parseInt(v));
+        n.left = build(t); n.right = build(t);
+        return n;
+    }
+}
+--- cpp
+class Codec {
+public:
+    string serialize(TreeNode* root) { string s; write(root, s); return s; }
+    TreeNode* deserialize(string data) { istringstream in(data); return build(in); }
+private:
+    void write(TreeNode* n, string& s) {
+        if (!n) { s += "# "; return; }
+        s += to_string(n->val) + " ";
+        write(n->left, s); write(n->right, s);
+    }
+    TreeNode* build(istringstream& in) {
+        string v; in >> v;
+        if (v == "#") return nullptr;
+        TreeNode* n = new TreeNode(stoi(v));
+        n->left = build(in); n->right = build(in);
+        return n;
+    }
+};
 
 === n-queens
 title: N-Queens
@@ -646,6 +780,34 @@ var mergeKLists = function(lists) {
     c.next = null;
     return d.next;
 };
+--- java
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        PriorityQueue<ListNode> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.val, b.val));
+        for (ListNode l : lists) if (l != null) pq.add(l);
+        ListNode dummy = new ListNode(), tail = dummy;
+        while (!pq.isEmpty()) {
+            ListNode n = pq.poll(); tail.next = n; tail = n;
+            if (n.next != null) pq.add(n.next);
+        }
+        return dummy.next;
+    }
+}
+--- cpp
+class Solution {
+public:
+    ListNode* mergeKLists(vector<ListNode*>& lists) {
+        auto cmp = [](ListNode* a, ListNode* b) { return a->val > b->val; };
+        priority_queue<ListNode*, vector<ListNode*>, decltype(cmp)> pq(cmp);
+        for (auto l : lists) if (l) pq.push(l);
+        ListNode dummy; ListNode* tail = &dummy;
+        while (!pq.empty()) {
+            ListNode* n = pq.top(); pq.pop(); tail->next = n; tail = n;
+            if (n->next) pq.push(n->next);
+        }
+        return dummy.next;
+    }
+};
 
 === find-median-from-data-stream
 title: Find Median from Data Stream
@@ -698,6 +860,32 @@ class MedianFinder {
     addNum(num) { let i = 0; while (i < this.a.length && this.a[i] < num) i++; this.a.splice(i, 0, num); }
     findMedian() { const n = this.a.length; return n % 2 ? this.a[(n - 1) / 2] : (this.a[n / 2 - 1] + this.a[n / 2]) / 2; }
 }
+--- java
+class MedianFinder {
+    private PriorityQueue<Integer> lo = new PriorityQueue<>(Collections.reverseOrder()), hi = new PriorityQueue<>();
+    public MedianFinder() {}
+    public void addNum(int num) {
+        lo.add(num); hi.add(lo.poll());
+        if (hi.size() > lo.size()) lo.add(hi.poll());
+    }
+    public double findMedian() {
+        return lo.size() > hi.size() ? lo.peek() : (lo.peek() + (double) hi.peek()) / 2;
+    }
+}
+--- cpp
+class MedianFinder {
+    priority_queue<int> lo;
+    priority_queue<int, vector<int>, greater<int>> hi;
+public:
+    MedianFinder() {}
+    void addNum(int num) {
+        lo.push(num); hi.push(lo.top()); lo.pop();
+        if (hi.size() > lo.size()) { lo.push(hi.top()); hi.pop(); }
+    }
+    double findMedian() {
+        return lo.size() > hi.size() ? lo.top() : (lo.top() + (double)hi.top()) / 2;
+    }
+};
 
 === making-a-large-island
 title: Making A Large Island
@@ -763,6 +951,7 @@ title: Word Ladder
 difficulty: hard
 tags: graph, bfs, string, hash-set
 sig: ladderLength(beginWord: str, endWord: str, wordList: str[]) -> int
+java-lists: wordList
 --- description
 A **transformation sequence** goes from `beginWord` to `endWord`, changing exactly one letter per step, where every intermediate word and `endWord` must be in `wordList`. `beginWord` itself does not need to be in the list.
 
@@ -812,6 +1001,57 @@ var ladderLength = function(beginWord, endWord, wordList) {
     }
     return 0;
 };
+--- java
+class Solution {
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+        Set<String> words = new HashSet<>(wordList);
+        if (!words.contains(endWord)) return 0;
+        Deque<String> q = new ArrayDeque<>(); q.add(beginWord);
+        Set<String> seen = new HashSet<>(); seen.add(beginWord);
+        for (int d = 1; !q.isEmpty(); d++) {
+            for (int s = q.size(); s > 0; s--) {
+                String w = q.poll();
+                if (w.equals(endWord)) return d;
+                char[] cs = w.toCharArray();
+                for (int i = 0; i < cs.length; i++) {
+                    char old = cs[i];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        cs[i] = c;
+                        String nw = new String(cs);
+                        if (words.contains(nw) && seen.add(nw)) q.add(nw);
+                    }
+                    cs[i] = old;
+                }
+            }
+        }
+        return 0;
+    }
+}
+--- cpp
+class Solution {
+public:
+    int ladderLength(string beginWord, string endWord, vector<string>& wordList) {
+        unordered_set<string> words(wordList.begin(), wordList.end());
+        if (!words.count(endWord)) return 0;
+        queue<string> q; q.push(beginWord);
+        unordered_set<string> seen{beginWord};
+        for (int d = 1; !q.empty(); d++) {
+            for (int s = q.size(); s > 0; s--) {
+                string w = q.front(); q.pop();
+                if (w == endWord) return d;
+                for (size_t i = 0; i < w.size(); i++) {
+                    char old = w[i];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        w[i] = c;
+                        if (words.count(w) && seen.insert(w).second) q.push(w);
+                    }
+                    w[i] = old;
+                }
+            }
+        }
+        return 0;
+    }
+};
 
 === median-of-two-sorted-arrays
 title: Median of Two Sorted Arrays
@@ -857,4 +1097,26 @@ class Solution:
 var findMedianSortedArrays = function(nums1, nums2) {
     const a = nums1.concat(nums2).sort((x, y) => x - y), n = a.length;
     return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+};
+--- java
+class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        int[] all = new int[nums1.length + nums2.length];
+        System.arraycopy(nums1, 0, all, 0, nums1.length);
+        System.arraycopy(nums2, 0, all, nums1.length, nums2.length);
+        Arrays.sort(all);
+        int n = all.length;
+        return n % 2 == 1 ? all[n / 2] : (all[n / 2 - 1] + (double) all[n / 2]) / 2;
+    }
+}
+--- cpp
+class Solution {
+public:
+    double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
+        vector<int> all(nums1);
+        all.insert(all.end(), nums2.begin(), nums2.end());
+        sort(all.begin(), all.end());
+        int n = all.size();
+        return n % 2 ? all[n / 2] : (all[n / 2 - 1] + (double)all[n / 2]) / 2;
+    }
 };

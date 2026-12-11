@@ -56,6 +56,8 @@ Output is checked by `supabase/functions/run-code/compare.ts`, which understands
 
 Error messages are remapped so line numbers match **your** code.
 
+**Languages:** Python3, JavaScript, Java and C++, with LeetCode's signatures (Java `int[]` or `List<Integer>` where LeetCode uses them, C++ `vector<int>&`). In Java you can write your own `import` lines; `ListNode` and `TreeNode` are predefined in every language.
+
 **JavaScript note:** `PriorityQueue`, `MinPriorityQueue` and `MaxPriorityQueue` are built in (`enqueue`, `dequeue`, `front`, `size`, `isEmpty`), just like on LeetCode. Example: `new MinPriorityQueue(node => node.val)`.
 
 ## How "resume where you left off" works
@@ -108,7 +110,7 @@ supabase/
 ```bash
 npx supabase functions deploy run-code
 npx supabase secrets set JUDGE0_URL=https://judge0-ce.p.rapidapi.com JUDGE0_KEY=your-rapidapi-key
-# optional: newer runtimes if your Judge0 has them (default 71 = Python 3.8, 63 = Node 12)
+# optional: other runtimes if your Judge0 has them (defaults 71 = Python 3.8, 63 = Node 12, 62 = Java 13, 54 = C++ GCC 9.2)
 npx supabase secrets set JUDGE0_PYTHON_ID=92 JUDGE0_JS_ID=93
 ```
 
@@ -122,7 +124,7 @@ Then open http://localhost:3000.
 
 ## Adding or editing problems
 
-Edit `problems/*.txt`. Each problem has a header (`title`, `difficulty`, `tags`, `sig` or `design`, `compare`), a markdown description, tests (one JSON array of arguments per line), and **reference solutions in Python and JavaScript**. The full format is documented at the top of `scripts/beet.py`.
+Edit `problems/*.txt`. Each problem has a header (`title`, `difficulty`, `tags`, `sig` or `design`, `compare`), a markdown description, tests (one JSON array of arguments per line), and **reference solutions in Python and JavaScript** (optionally Java and C++ too). Java and C++ starters and harnesses are generated; problems with a custom harness also need `harness.java` / `harness.cpp` sections. The full format is documented at the top of `scripts/beet.py`.
 
 ```bash
 npm run problems:verify   # runs both reference solutions on every test and cross-checks them

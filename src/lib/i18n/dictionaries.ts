@@ -174,8 +174,8 @@ const en = {
   home: {
     stats: (total: number, easy: number, medium: number, hard: number) =>
       `${total} problems · ${easy} easy · ${medium} medium · ${hard} hard`,
-    heroTop: "My own",
-    heroBottom: "Battle",
+    heroTop: "Every problem makes you",
+    heroBottom: "Stronger",
     intro: "A hand-picked set of interview problems, grouped by topic.",
     introSignedIn: "Your code saves as you type, so you can pick up right where you left off.",
     introSignedOut: "Sign in and your code saves as you type.",
@@ -570,8 +570,8 @@ const fr: Dict = {
   home: {
     stats: (total, easy, medium, hard) =>
       `${total} problèmes · ${easy} faciles · ${medium} moyens · ${hard} difficiles`,
-    heroTop: "Mon propre",
-    heroBottom: "Combat",
+    heroTop: "Chaque problème vous rend",
+    heroBottom: "Plus fort",
     intro: "Une sélection de problèmes d'entretien, classés par thème.",
     introSignedIn: "Votre code s'enregistre pendant que vous tapez : reprenez exactement là où vous en étiez.",
     introSignedOut: "Connectez-vous et votre code s'enregistre pendant que vous tapez.",

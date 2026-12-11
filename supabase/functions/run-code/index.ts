@@ -14,6 +14,7 @@
 // output first, then a marker line, then the judged JSON result.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { RUNTIME } from "./runtime.ts";
+import { assemble, COMPILER_OPTIONS, dec, enc, fixLineNumbers, type Runtime } from "./program.ts";
 import { check, splitOutput } from "./compare.ts";
 
 const JUDGE0_URL = Deno.env.get("JUDGE0_URL") ?? "https://judge0-ce.p.rapidapi.com";
@@ -22,11 +23,13 @@ const SUBMITS_PER_MINUTE = 5;
 const MAX_CUSTOM_TESTS = 8;
 const MAX_TEST_CHARS = 20_000;
 
-// Judge0 CE ids. Defaults: 71 = Python 3.8, 63 = Node 12 (available everywhere).
-// Newer Judge0 builds offer 92 = Python 3.11 and 93 = Node 18; set the env vars to use them.
+// Judge0 CE ids. Defaults: 71 = Python 3.8, 63 = Node 12, 62 = Java (OpenJDK 13), 54 = C++ (GCC 9.2),
+// available everywhere. Newer Judge0 builds offer 92 = Python 3.11 and 93 = Node 18; set the env vars to use them.
 const LANGUAGE_IDS: Record<string, number> = {
   python: Number(Deno.env.get("JUDGE0_PYTHON_ID") ?? 71),
   javascript: Number(Deno.env.get("JUDGE0_JS_ID") ?? 63),
+  java: Number(Deno.env.get("JUDGE0_JAVA_ID") ?? 62),
+  cpp: Number(Deno.env.get("JUDGE0_CPP_ID") ?? 54),
 };
 
 const cors = {
@@ -42,40 +45,25 @@ type Judge0Result = {
   status: { id: number; description: string }; time: string | null; memory: number | null;
 };
 
-type Runtime = { prelude: string; harness: string; reference: string };
-
-async function judge(source: string, languageId: number, stdin: string): Promise<Judge0Result> {
+async function judge(source: string, language: string, stdin: string): Promise<Judge0Result> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (JUDGE0_KEY) {
     headers["X-RapidAPI-Key"] = JUDGE0_KEY;
     headers["X-RapidAPI-Host"] = new URL(JUDGE0_URL).host;
   }
-  const res = await fetch(`${JUDGE0_URL}/submissions?base64_encoded=false&wait=true`, {
+  const body: Record<string, unknown> = {
+    source_code: enc(source), language_id: LANGUAGE_IDS[language], stdin: enc(stdin),
+    cpu_time_limit: 3, memory_limit: 256000,
+  };
+  if (COMPILER_OPTIONS[language]) body.compiler_options = COMPILER_OPTIONS[language];
+  const res = await fetch(`${JUDGE0_URL}/submissions?base64_encoded=true&wait=true`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ source_code: source, language_id: languageId, stdin, cpu_time_limit: 3, memory_limit: 256000 }),
+    body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`Judge0 error ${res.status}`);
-  return await res.json();
-}
-
-function assemble(language: string, rt: Runtime, code: string) {
-  const base = RUNTIME[language];
-  const head = base.prelude + (rt.prelude ? rt.prelude + "\n" : "");
-  return { source: head + code + "\n" + base.helpers + rt.harness, offset: head.split("\n").length - 1 };
-}
-
-// Error messages should point at the user's own line numbers, not the assembled file's.
-function fixLineNumbers(text: string | null, offset: number, userLines: number): string | null {
-  if (!text) return text;
-  const map = (n: number, fmt: (k: number) => string, orig: string) => {
-    const k = n - offset;
-    if (k < 1) return orig;
-    return k <= userLines ? fmt(k) : "(judge harness)";
-  };
-  return text
-    .replace(/line (\d+)/g, (m, n) => map(Number(n), (k) => `line ${k}`, m))
-    .replace(/\/?[\w/.-]*script\.js:(\d+)(:\d+)?/g, (m, n, col) => map(Number(n), (k) => `solution.js:${k}${col ?? ""}`, m));
+  const r = await res.json();
+  return { ...r, stdout: dec(r.stdout), stderr: dec(r.stderr), compile_output: dec(r.compile_output) };
 }
 
 const STATUS_KEY = (id: number, ranOk: boolean, passed: boolean) =>
@@ -95,8 +83,7 @@ Deno.serve(async (req) => {
 
   const body = await req.json();
   const { problemId, language, code, mode } = body;
-  const languageId = LANGUAGE_IDS[language];
-  if (!languageId || !RUNTIME[language]) return json({ error: "Unsupported language" }, 400);
+  if (!LANGUAGE_IDS[language] || !RUNTIME[language]) return json({ error: "Unsupported language" }, 400);
   if (typeof code !== "string" || code.length > 50_000) return json({ error: "Invalid code" }, 400);
   if (mode !== "run" && mode !== "submit") return json({ error: "Invalid mode" }, 400);
 
@@ -131,12 +118,13 @@ Deno.serve(async (req) => {
       input, expected,
       output: result,
       stdout,
-      stderr: fixLineNumbers(r.stderr ?? r.compile_output, user_.offset, userLines),
+      // Compiler warnings from a successful build are not shown
+      stderr: fixLineNumbers(r.status.id === 6 ? r.compile_output : r.stderr, user_.offset, userLines, language),
       timeMs: r.time ? Math.round(parseFloat(r.time) * 1000) : null,
       memoryKb: r.memory,
     };
   };
-  const runOne = async (input: string, expected: string) => grade(await judge(user_.source, languageId, input), input, expected);
+  const runOne = async (input: string, expected: string) => grade(await judge(user_.source, language, input), input, expected);
 
   try {
     // ------------------------------------------------------------------ RUN
@@ -162,7 +150,7 @@ Deno.serve(async (req) => {
       // Expected output comes from the hidden reference solution (Python), run alongside the user's code
       const ref = assemble("python", pyRt, pyRt.reference);
       const cases = await Promise.all(inputs.map(async (inp) => {
-        const [e, u] = await Promise.all([judge(ref.source, LANGUAGE_IDS.python, inp), judge(user_.source, languageId, inp)]);
+        const [e, u] = await Promise.all([judge(ref.source, "python", inp), judge(user_.source, language, inp)]);
         const expected = splitOutput(e.stdout)[1];
         if (!(e.status.id === 3 || e.status.id === 4) || !expected) {
           return { passed: false, status: "invalid_testcase", input: inp, expected: "", output: "", stdout: "",

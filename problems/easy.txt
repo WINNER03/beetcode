@@ -38,6 +38,31 @@ var twoSum = function(nums, target) {
         seen.set(nums[i], i);
     }
 };
+--- java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            Integer j = seen.get(target - nums[i]);
+            if (j != null) return new int[]{j, i};
+            seen.put(nums[i], i);
+        }
+        return new int[0];
+    }
+}
+--- cpp
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        unordered_map<int, int> seen;
+        for (int i = 0; i < (int)nums.size(); i++) {
+            auto it = seen.find(target - nums[i]);
+            if (it != seen.end()) return {it->second, i};
+            seen[nums[i]] = i;
+        }
+        return {};
+    }
+};
 
 === contains-duplicate
 title: Contains Duplicate
@@ -213,6 +238,25 @@ var removeDuplicates = function(nums) {
     for (let i = 1; i < nums.length; i++) if (nums[i] !== nums[k - 1]) nums[k++] = nums[i];
     return k;
 };
+--- java
+import java.util.Arrays;
+
+public class Solution {
+    public int removeDuplicates(int[] nums) {
+        int k = 0;
+        for (int x : nums) if (k == 0 || nums[k - 1] != x) nums[k++] = x;
+        return k;
+    }
+}
+--- cpp
+class Solution {
+public:
+    int removeDuplicates(vector<int>& nums) {
+        int k = 0;
+        for (int x : nums) if (k == 0 || nums[k - 1] != x) nums[k++] = x;
+        return k;
+    }
+};
 
 === linked-list-cycle
 title: Linked List Cycle
@@ -266,6 +310,44 @@ var hasCycle = function(head) {
         if (slow === fast) return true;
     }
     return false;
+};
+--- harness.java
+List<Object> __a = __B.L(__args.get(0)); int __pos = __B.i(__args.get(1));
+ListNode[] __nodes = new ListNode[__a.size()];
+for (int i = 0; i < __nodes.length; i++) __nodes[i] = new ListNode(__B.i(__a.get(i)));
+for (int i = 0; i + 1 < __nodes.length; i++) __nodes[i].next = __nodes[i + 1];
+if (__nodes.length > 0 && __pos >= 0) __nodes[__nodes.length - 1].next = __nodes[__pos];
+__B.print(new Solution().hasCycle(__nodes.length > 0 ? __nodes[0] : null));
+--- harness.cpp
+const vector<__J>& __a = __args.a[0].a; int __pos = (int)__args.a[1].i;
+vector<ListNode*> __nodes;
+for (const auto& x : __a) __nodes.push_back(new ListNode((int)x.i));
+for (size_t i = 0; i + 1 < __nodes.size(); i++) __nodes[i]->next = __nodes[i + 1];
+if (!__nodes.empty() && __pos >= 0) __nodes.back()->next = __nodes[__pos];
+Solution __sol;
+__print(__sol.hasCycle(__nodes.empty() ? nullptr : __nodes[0]));
+--- java
+public class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next; fast = fast.next.next;
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+}
+--- cpp
+class Solution {
+public:
+    bool hasCycle(ListNode *head) {
+        ListNode *slow = head, *fast = head;
+        while (fast && fast->next) {
+            slow = slow->next; fast = fast->next->next;
+            if (slow == fast) return true;
+        }
+        return false;
+    }
 };
 
 === palindrome-linked-list
@@ -337,6 +419,23 @@ var reverseList = function(head) {
     while (head) { const nx = head.next; head.next = prev; prev = head; head = nx; }
     return prev;
 };
+--- java
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode prev = null;
+        while (head != null) { ListNode nx = head.next; head.next = prev; prev = head; head = nx; }
+        return prev;
+    }
+}
+--- cpp
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        ListNode* prev = nullptr;
+        while (head) { ListNode* nx = head->next; head->next = prev; prev = head; head = nx; }
+        return prev;
+    }
+};
 
 === invert-binary-tree
 title: Invert Binary Tree
@@ -372,6 +471,26 @@ var invertTree = function(root) {
     root.left = invertTree(root.right);
     root.right = l;
     return root;
+};
+--- java
+class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        if (root == null) return null;
+        TreeNode l = invertTree(root.left);
+        root.left = invertTree(root.right);
+        root.right = l;
+        return root;
+    }
+}
+--- cpp
+class Solution {
+public:
+    TreeNode* invertTree(TreeNode* root) {
+        if (!root) return nullptr;
+        swap(root->left, root->right);
+        invertTree(root->left); invertTree(root->right);
+        return root;
+    }
 };
 
 === maximum-depth-of-binary-tree
@@ -818,6 +937,25 @@ class MyStack {
     top() { return this.q[0]; }
     empty() { return this.q.length === 0; }
 }
+--- java
+class MyStack {
+    private Deque<Integer> q = new ArrayDeque<>();
+    public MyStack() {}
+    public void push(int x) { q.add(x); for (int i = 0; i < q.size() - 1; i++) q.add(q.poll()); }
+    public int pop() { return q.poll(); }
+    public int top() { return q.peek(); }
+    public boolean empty() { return q.isEmpty(); }
+}
+--- cpp
+class MyStack {
+    queue<int> q;
+public:
+    MyStack() {}
+    void push(int x) { q.push(x); for (size_t i = 0; i + 1 < q.size(); i++) { q.push(q.front()); q.pop(); } }
+    int pop() { int x = q.front(); q.pop(); return x; }
+    int top() { return q.front(); }
+    bool empty() { return q.empty(); }
+};
 
 === implement-queue-using-stacks
 title: Implement Queue using Stacks
@@ -955,6 +1093,21 @@ var merge = function(nums1, m, nums2, n) {
     let i = m - 1, j = n - 1, k = m + n - 1;
     while (j >= 0) nums1[k--] = (i >= 0 && nums1[i] > nums2[j]) ? nums1[i--] : nums2[j--];
 };
+--- java
+class Solution {
+    public void merge(int[] nums1, int m, int[] nums2, int n) {
+        int i = m - 1, j = n - 1, k = m + n - 1;
+        while (j >= 0) nums1[k--] = (i >= 0 && nums1[i] > nums2[j]) ? nums1[i--] : nums2[j--];
+    }
+}
+--- cpp
+class Solution {
+public:
+    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {
+        int i = m - 1, j = n - 1, k = m + n - 1;
+        while (j >= 0) nums1[k--] = (i >= 0 && nums1[i] > nums2[j]) ? nums1[i--] : nums2[j--];
+    }
+};
 
 === closest-binary-search-tree-value
 title: Closest Binary Search Tree Value
@@ -997,6 +1150,31 @@ var closestValue = function(root, target) {
     }
     return best;
 };
+--- java
+class Solution {
+    public int closestValue(TreeNode root, double target) {
+        int best = root.val;
+        while (root != null) {
+            double d = Math.abs(root.val - target), bd = Math.abs(best - target);
+            if (d < bd || (d == bd && root.val < best)) best = root.val;
+            root = target < root.val ? root.left : root.right;
+        }
+        return best;
+    }
+}
+--- cpp
+class Solution {
+public:
+    int closestValue(TreeNode* root, double target) {
+        int best = root->val;
+        while (root) {
+            double d = fabs(root->val - target), bd = fabs(best - target);
+            if (d < bd || (d == bd && root->val < best)) best = root->val;
+            root = target < root->val ? root->left : root->right;
+        }
+        return best;
+    }
+};
 
 === verifying-an-alien-dictionary
 title: Verifying an Alien Dictionary
@@ -1038,4 +1216,35 @@ var isAlienSorted = function(words, order) {
         if (j < a.length && rank[a[j]] > rank[b[j]]) return false;
     }
     return true;
+};
+--- java
+class Solution {
+    public boolean isAlienSorted(String[] words, String order) {
+        int[] rank = new int[26];
+        for (int i = 0; i < order.length(); i++) rank[order.charAt(i) - 'a'] = i;
+        for (int i = 0; i + 1 < words.length; i++) {
+            String a = words[i], b = words[i + 1];
+            int j = 0;
+            while (j < a.length() && j < b.length() && a.charAt(j) == b.charAt(j)) j++;
+            if (j == a.length() || j == b.length()) { if (a.length() > b.length()) return false; continue; }
+            if (rank[a.charAt(j) - 'a'] > rank[b.charAt(j) - 'a']) return false;
+        }
+        return true;
+    }
+}
+--- cpp
+class Solution {
+public:
+    bool isAlienSorted(vector<string>& words, string order) {
+        int rank[26];
+        for (int i = 0; i < (int)order.size(); i++) rank[order[i] - 'a'] = i;
+        for (size_t i = 0; i + 1 < words.size(); i++) {
+            const string &a = words[i], &b = words[i + 1];
+            size_t j = 0;
+            while (j < a.size() && j < b.size() && a[j] == b[j]) j++;
+            if (j == a.size() || j == b.size()) { if (a.size() > b.size()) return false; continue; }
+            if (rank[a[j] - 'a'] > rank[b[j] - 'a']) return false;
+        }
+        return true;
+    }
 };

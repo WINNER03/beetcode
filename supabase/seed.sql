@@ -13,7 +13,7 @@ Each input has exactly one valid pair, and you may not use the same element twic
 - `2 <= nums.length <= 10^4`
 - `-10^9 <= nums[i], target <= 10^9`
 
-**Follow-up:** can you beat O(n²)?$b$, $b${"python": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number[]}\n */\nvar twoSum = function(nums, target) {\n    \n};\n"}$b$::jsonb, '{array,hash-map}', 1, array[$b$nums$b$, $b$target$b$]::text[], 'unordered')
+**Follow-up:** can you beat O(n²)?$b$, $b${"python": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number[]}\n */\nvar twoSum = function(nums, target) {\n    \n};\n", "java": "class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        \n    }\n};\n"}$b$::jsonb, '{array,hash-map}', 1, array[$b$nums$b$, $b$target$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'two-sum');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -49,13 +49,57 @@ $b$, $b$var twoSum = function(nums, target) {
     }
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'two-sum'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int[] __res = new Solution().twoSum(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            Integer j = seen.get(target - nums[i]);
+            if (j != null) return new int[]{j, i};
+            seen.put(nums[i], i);
+        }
+        return new int[0];
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'two-sum'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    vector<int> __res = __sol.twoSum(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        unordered_map<int, int> seen;
+        for (int i = 0; i < (int)nums.size(); i++) {
+            auto it = seen.find(target - nums[i]);
+            if (it != seen.end()) return {it->second, i};
+            seen[nums[i]] = i;
+        }
+        return {};
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 2. Contains Duplicate
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$contains-duplicate$b$, $b$Contains Duplicate$b$, 'easy', $b$Given an integer array `nums`, return `true` if any value shows up **two or more times**, and `false` if every value is distinct.
 
 **Constraints**
 - `1 <= nums.length <= 10^5`
-- `-10^9 <= nums[i] <= 10^9`$b$, $b${"python": "class Solution:\n    def containsDuplicate(self, nums: List[int]) -> bool:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {boolean}\n */\nvar containsDuplicate = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,hash-set}', 2, array[$b$nums$b$]::text[], 'exact')
+- `-10^9 <= nums[i] <= 10^9`$b$, $b${"python": "class Solution:\n    def containsDuplicate(self, nums: List[int]) -> bool:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {boolean}\n */\nvar containsDuplicate = function(nums) {\n    \n};\n", "java": "class Solution {\n    public boolean containsDuplicate(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool containsDuplicate(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,hash-set}', 2, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'contains-duplicate');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -81,6 +125,27 @@ $b$, $b$var containsDuplicate = function(nums) {
     return new Set(nums).size !== nums.length;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'contains-duplicate'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        boolean __res = new Solution().containsDuplicate(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'contains-duplicate'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.containsDuplicate(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 3. Valid Anagram
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$valid-anagram$b$, $b$Valid Anagram$b$, 'easy', $b$Given two strings `s` and `t`, return `true` if `t` uses exactly the same letters as `s` with the same counts (just rearranged), otherwise return `false`.
@@ -89,7 +154,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `1 <= s.length, t.length <= 5 * 10^4`
 - `s` and `t` contain lowercase English letters only.
 
-**Follow-up:** how would you adapt it if the strings could contain any Unicode characters?$b$, $b${"python": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {boolean}\n */\nvar isAnagram = function(s, t) {\n    \n};\n"}$b$::jsonb, '{string,hash-map,sorting}', 3, array[$b$s$b$, $b$t$b$]::text[], 'exact')
+**Follow-up:** how would you adapt it if the strings could contain any Unicode characters?$b$, $b${"python": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {boolean}\n */\nvar isAnagram = function(s, t) {\n    \n};\n", "java": "class Solution {\n    public boolean isAnagram(String s, String t) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool isAnagram(string s, string t) {\n        \n    }\n};\n"}$b$::jsonb, '{string,hash-map,sorting}', 3, array[$b$s$b$, $b$t$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'valid-anagram');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -117,6 +182,29 @@ $b$, $b$var isAnagram = function(s, t) {
     return s.split('').sort().join('') === t.split('').sort().join('');
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-anagram'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __a1 = __B.s(__args.get(1));
+        boolean __res = new Solution().isAnagram(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-anagram'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    string __a1 = __C<string>::go(__args.a[1]);
+    Solution __sol;
+    bool __res = __sol.isAnagram(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 4. Valid Palindrome
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$valid-palindrome$b$, $b$Valid Palindrome$b$, 'easy', $b$A phrase counts as a palindrome if, after lowercasing everything and throwing away every character that is not a letter or digit, it reads the same forwards and backwards.
@@ -125,7 +213,7 @@ Given a string `s`, return `true` if it is a palindrome under that rule, otherwi
 
 **Constraints**
 - `1 <= s.length <= 2 * 10^5`
-- `s` contains printable ASCII characters.$b$, $b${"python": "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar isPalindrome = function(s) {\n    \n};\n"}$b$::jsonb, '{string,two-pointers}', 4, array[$b$s$b$]::text[], 'exact')
+- `s` contains printable ASCII characters.$b$, $b${"python": "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar isPalindrome = function(s) {\n    \n};\n", "java": "class Solution {\n    public boolean isPalindrome(String s) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool isPalindrome(string s) {\n        \n    }\n};\n"}$b$::jsonb, '{string,two-pointers}', 4, array[$b$s$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'valid-palindrome');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -154,13 +242,34 @@ $b$, $b$var isPalindrome = function(s) {
     return t === t.split('').reverse().join('');
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-palindrome'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        boolean __res = new Solution().isPalindrome(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-palindrome'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.isPalindrome(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 5. Valid Palindrome II
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$valid-palindrome-ii$b$, $b$Valid Palindrome II$b$, 'easy', $b$Given a string `s`, return `true` if it is already a palindrome or can become one by deleting **at most one** character. Otherwise return `false`.
 
 **Constraints**
 - `1 <= s.length <= 10^5`
-- `s` contains lowercase English letters only.$b$, $b${"python": "class Solution:\n    def validPalindrome(self, s: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar validPalindrome = function(s) {\n    \n};\n"}$b$::jsonb, '{string,two-pointers,greedy}', 5, array[$b$s$b$]::text[], 'exact')
+- `s` contains lowercase English letters only.$b$, $b${"python": "class Solution:\n    def validPalindrome(self, s: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar validPalindrome = function(s) {\n    \n};\n", "java": "class Solution {\n    public boolean validPalindrome(String s) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool validPalindrome(string s) {\n        \n    }\n};\n"}$b$::jsonb, '{string,two-pointers,greedy}', 5, array[$b$s$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'valid-palindrome-ii');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -205,6 +314,27 @@ $b$, $b$var validPalindrome = function(s) {
     return true;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-palindrome-ii'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        boolean __res = new Solution().validPalindrome(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-palindrome-ii'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.validPalindrome(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 6. Remove Duplicates from Sorted Array
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$remove-duplicates-from-sorted-array$b$, $b$Remove Duplicates from Sorted Array$b$, 'easy', $b$You get an integer array `nums` sorted in non-decreasing order. Remove the repeated values **in place** so each distinct value appears once, keeping their original relative order. Return `k`, the number of distinct values.
@@ -215,7 +345,7 @@ Use O(1) extra memory.
 
 **Constraints**
 - `1 <= nums.length <= 3 * 10^4`
-- `-100 <= nums[i] <= 100`$b$, $b${"python": "class Solution:\n    def removeDuplicates(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar removeDuplicates = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,two-pointers}', 6, array[$b$nums$b$]::text[], 'exact')
+- `-100 <= nums[i] <= 100`$b$, $b${"python": "class Solution:\n    def removeDuplicates(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar removeDuplicates = function(nums) {\n    \n};\n", "java": "class Solution {\n    public int removeDuplicates(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int removeDuplicates(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,two-pointers}', 6, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'remove-duplicates-from-sorted-array');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -246,6 +376,42 @@ $b$, $b$var removeDuplicates = function(nums) {
     return k;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'remove-duplicates-from-sorted-array'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __res = new Solution().removeDuplicates(__a0);
+        __B.print(Arrays.copyOf(__a0, Math.max(0, Math.min(__res, __a0.length))));
+    }
+}
+$b$, $b$import java.util.Arrays;
+
+public class Solution {
+    public int removeDuplicates(int[] nums) {
+        int k = 0;
+        for (int x : nums) if (k == 0 || nums[k - 1] != x) nums[k++] = x;
+        return k;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'remove-duplicates-from-sorted-array'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.removeDuplicates(__a0);
+    __print(vector<int>(__a0.begin(), __a0.begin() + max(0, min(__res, (int)__a0.size()))));
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    int removeDuplicates(vector<int>& nums) {
+        int k = 0;
+        for (int x : nums) if (k == 0 || nums[k - 1] != x) nums[k++] = x;
+        return k;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 7. Linked List Cycle
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$linked-list-cycle$b$, $b$Linked List Cycle$b$, 'easy', $b$Given the `head` of a singly linked list, return `true` if following `next` pointers ever brings you back to a node you already visited (a cycle), otherwise `false`.
@@ -256,7 +422,7 @@ In the tests, `pos` is the index the tail's `next` points back to (`-1` means no
 - `0 <= number of nodes <= 10^4`
 - `-10^5 <= Node.val <= 10^5`
 
-**Follow-up:** can you do it with O(1) memory?$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def hasCycle(self, head: Optional[ListNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @return {boolean}\n */\nvar hasCycle = function(head) {\n    \n};\n"}$b$::jsonb, '{linked-list,two-pointers}', 7, array[$b$head$b$, $b$pos$b$]::text[], 'exact')
+**Follow-up:** can you do it with O(1) memory?$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def hasCycle(self, head: Optional[ListNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @return {boolean}\n */\nvar hasCycle = function(head) {\n    \n};\n", "java": "/**\n * Definition for singly-linked list.\n * public class ListNode {\n *     int val;\n *     ListNode next;\n *     ListNode() {}\n *     ListNode(int val) { this.val = val; }\n *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n * }\n */\nclass Solution {\n    public boolean hasCycle(ListNode head) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for singly-linked list.\n * struct ListNode {\n *     int val;\n *     ListNode *next;\n *     ListNode() : val(0), next(nullptr) {}\n *     ListNode(int x) : val(x), next(nullptr) {}\n *     ListNode(int x, ListNode *next) : val(x), next(next) {}\n * };\n */\nclass Solution {\npublic:\n    bool hasCycle(ListNode* head) {\n        \n    }\n};\n"}$b$::jsonb, '{linked-list,two-pointers}', 7, array[$b$head$b$, $b$pos$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'linked-list-cycle');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -294,6 +460,52 @@ $b$, $b$var hasCycle = function(head) {
     return false;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'linked-list-cycle'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __a = __B.L(__args.get(0)); int __pos = __B.i(__args.get(1));
+        ListNode[] __nodes = new ListNode[__a.size()];
+        for (int i = 0; i < __nodes.length; i++) __nodes[i] = new ListNode(__B.i(__a.get(i)));
+        for (int i = 0; i + 1 < __nodes.length; i++) __nodes[i].next = __nodes[i + 1];
+        if (__nodes.length > 0 && __pos >= 0) __nodes[__nodes.length - 1].next = __nodes[__pos];
+        __B.print(new Solution().hasCycle(__nodes.length > 0 ? __nodes[0] : null));
+    }
+}
+$b$, $b$public class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next; fast = fast.next.next;
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'linked-list-cycle'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __a = __args.a[0].a; int __pos = (int)__args.a[1].i;
+    vector<ListNode*> __nodes;
+    for (const auto& x : __a) __nodes.push_back(new ListNode((int)x.i));
+    for (size_t i = 0; i + 1 < __nodes.size(); i++) __nodes[i]->next = __nodes[i + 1];
+    if (!__nodes.empty() && __pos >= 0) __nodes.back()->next = __nodes[__pos];
+    Solution __sol;
+    __print(__sol.hasCycle(__nodes.empty() ? nullptr : __nodes[0]));
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    bool hasCycle(ListNode *head) {
+        ListNode *slow = head, *fast = head;
+        while (fast && fast->next) {
+            slow = slow->next; fast = fast->next->next;
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 8. Palindrome Linked List
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$palindrome-linked-list$b$, $b$Palindrome Linked List$b$, 'easy', $b$Given the `head` of a singly linked list, return `true` if the sequence of values reads the same from front to back as from back to front.
@@ -302,7 +514,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `1 <= number of nodes <= 10^5`
 - `0 <= Node.val <= 9`
 
-**Follow-up:** O(n) time and O(1) extra space?$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def isPalindrome(self, head: Optional[ListNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @return {boolean}\n */\nvar isPalindrome = function(head) {\n    \n};\n"}$b$::jsonb, '{linked-list,two-pointers}', 8, array[$b$head$b$]::text[], 'exact')
+**Follow-up:** O(n) time and O(1) extra space?$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def isPalindrome(self, head: Optional[ListNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @return {boolean}\n */\nvar isPalindrome = function(head) {\n    \n};\n", "java": "/**\n * Definition for singly-linked list.\n * public class ListNode {\n *     int val;\n *     ListNode next;\n *     ListNode() {}\n *     ListNode(int val) { this.val = val; }\n *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n * }\n */\nclass Solution {\n    public boolean isPalindrome(ListNode head) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for singly-linked list.\n * struct ListNode {\n *     int val;\n *     ListNode *next;\n *     ListNode() : val(0), next(nullptr) {}\n *     ListNode(int x) : val(x), next(nullptr) {}\n *     ListNode(int x, ListNode *next) : val(x), next(next) {}\n * };\n */\nclass Solution {\npublic:\n    bool isPalindrome(ListNode* head) {\n        \n    }\n};\n"}$b$::jsonb, '{linked-list,two-pointers}', 8, array[$b$head$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'palindrome-linked-list');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -334,6 +546,27 @@ $b$, $b$var isPalindrome = function(head) {
     return true;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'palindrome-linked-list'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        ListNode __a0 = __B.list(__args.get(0));
+        boolean __res = new Solution().isPalindrome(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'palindrome-linked-list'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    ListNode* __a0 = __C<ListNode*>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.isPalindrome(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 9. Reverse Linked List
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$reverse-linked-list$b$, $b$Reverse Linked List$b$, 'easy', $b$Given the `head` of a singly linked list, reverse the direction of every link and return the new head.
@@ -342,7 +575,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `0 <= number of nodes <= 5000`
 - `-5000 <= Node.val <= 5000`
 
-**Follow-up:** write it both iteratively and recursively.$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @return {ListNode}\n */\nvar reverseList = function(head) {\n    \n};\n"}$b$::jsonb, '{linked-list,recursion}', 9, array[$b$head$b$]::text[], 'exact')
+**Follow-up:** write it both iteratively and recursively.$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @return {ListNode}\n */\nvar reverseList = function(head) {\n    \n};\n", "java": "/**\n * Definition for singly-linked list.\n * public class ListNode {\n *     int val;\n *     ListNode next;\n *     ListNode() {}\n *     ListNode(int val) { this.val = val; }\n *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n * }\n */\nclass Solution {\n    public ListNode reverseList(ListNode head) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for singly-linked list.\n * struct ListNode {\n *     int val;\n *     ListNode *next;\n *     ListNode() : val(0), next(nullptr) {}\n *     ListNode(int x) : val(x), next(nullptr) {}\n *     ListNode(int x, ListNode *next) : val(x), next(next) {}\n * };\n */\nclass Solution {\npublic:\n    ListNode* reverseList(ListNode* head) {\n        \n    }\n};\n"}$b$::jsonb, '{linked-list,recursion}', 9, array[$b$head$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'reverse-linked-list');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -372,6 +605,40 @@ $b$, $b$var reverseList = function(head) {
     return prev;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'reverse-linked-list'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        ListNode __a0 = __B.list(__args.get(0));
+        ListNode __res = new Solution().reverseList(__a0);
+        __B.print(__B.fromList(__res));
+    }
+}
+$b$, $b$class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode prev = null;
+        while (head != null) { ListNode nx = head.next; head.next = prev; prev = head; head = nx; }
+        return prev;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'reverse-linked-list'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    ListNode* __a0 = __C<ListNode*>::go(__args.a[0]);
+    Solution __sol;
+    ListNode* __res = __sol.reverseList(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        ListNode* prev = nullptr;
+        while (head) { ListNode* nx = head->next; head->next = prev; prev = head; head = nx; }
+        return prev;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 10. Invert Binary Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$invert-binary-tree$b$, $b$Invert Binary Tree$b$, 'easy', $b$Given the `root` of a binary tree, mirror it: swap the left and right child of **every** node. Return the root.
@@ -380,7 +647,7 @@ Trees are written in level order, with `null` marking a missing child.
 
 **Constraints**
 - `0 <= number of nodes <= 100`
-- `-100 <= Node.val <= 100`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {TreeNode}\n */\nvar invertTree = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,dfs,bfs}', 10, array[$b$root$b$]::text[], 'exact')
+- `-100 <= Node.val <= 100`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {TreeNode}\n */\nvar invertTree = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public TreeNode invertTree(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    TreeNode* invertTree(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs,bfs}', 10, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'invert-binary-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -412,13 +679,50 @@ $b$, $b$var invertTree = function(root) {
     return root;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'invert-binary-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        TreeNode __res = new Solution().invertTree(__a0);
+        __B.print(__B.fromTree(__res));
+    }
+}
+$b$, $b$class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        if (root == null) return null;
+        TreeNode l = invertTree(root.left);
+        root.left = invertTree(root.right);
+        root.right = l;
+        return root;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'invert-binary-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    TreeNode* __res = __sol.invertTree(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    TreeNode* invertTree(TreeNode* root) {
+        if (!root) return nullptr;
+        swap(root->left, root->right);
+        invertTree(root->left); invertTree(root->right);
+        return root;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 11. Maximum Depth of Binary Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$maximum-depth-of-binary-tree$b$, $b$Maximum Depth of Binary Tree$b$, 'easy', $b$Given the `root` of a binary tree, return its depth: the number of nodes on the longest path from the root down to a leaf. An empty tree has depth `0`.
 
 **Constraints**
 - `0 <= number of nodes <= 10^4`
-- `-100 <= Node.val <= 100`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def maxDepth(self, root: Optional[TreeNode]) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar maxDepth = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,dfs,bfs}', 11, array[$b$root$b$]::text[], 'exact')
+- `-100 <= Node.val <= 100`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def maxDepth(self, root: Optional[TreeNode]) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar maxDepth = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public int maxDepth(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    int maxDepth(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs,bfs}', 11, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'maximum-depth-of-binary-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -443,6 +747,27 @@ $b$, $b$var maxDepth = function(root) {
     return root ? 1 + Math.max(maxDepth(root.left), maxDepth(root.right)) : 0;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'maximum-depth-of-binary-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        int __res = new Solution().maxDepth(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'maximum-depth-of-binary-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.maxDepth(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 12. Diameter of Binary Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$diameter-of-binary-tree$b$, $b$Diameter of Binary Tree$b$, 'easy', $b$The diameter of a binary tree is the number of **edges** on the longest path between any two nodes. That path does not have to pass through the root.
@@ -451,7 +776,7 @@ Given the `root`, return the diameter.
 
 **Constraints**
 - `1 <= number of nodes <= 10^4`
-- `-100 <= Node.val <= 100`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar diameterOfBinaryTree = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,dfs}', 12, array[$b$root$b$]::text[], 'exact')
+- `-100 <= Node.val <= 100`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar diameterOfBinaryTree = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public int diameterOfBinaryTree(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    int diameterOfBinaryTree(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs}', 12, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'diameter-of-binary-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -488,6 +813,27 @@ $b$, $b$var diameterOfBinaryTree = function(root) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'diameter-of-binary-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        int __res = new Solution().diameterOfBinaryTree(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'diameter-of-binary-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.diameterOfBinaryTree(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 13. Balanced Binary Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$balanced-binary-tree$b$, $b$Balanced Binary Tree$b$, 'easy', $b$A binary tree is **height-balanced** when, at every node, the heights of the left and right subtrees differ by at most 1.
@@ -496,7 +842,7 @@ Given the `root`, return `true` if the tree is height-balanced.
 
 **Constraints**
 - `0 <= number of nodes <= 5000`
-- `-10^4 <= Node.val <= 10^4`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isBalanced(self, root: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nvar isBalanced = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,dfs}', 13, array[$b$root$b$]::text[], 'exact')
+- `-10^4 <= Node.val <= 10^4`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isBalanced(self, root: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nvar isBalanced = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public boolean isBalanced(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    bool isBalanced(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs}', 13, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'balanced-binary-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -530,13 +876,34 @@ $b$, $b$var isBalanced = function(root) {
     return h(root) >= 0;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'balanced-binary-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        boolean __res = new Solution().isBalanced(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'balanced-binary-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.isBalanced(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 14. Same Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$same-tree$b$, $b$Same Tree$b$, 'easy', $b$Given the roots `p` and `q` of two binary trees, return `true` if they have exactly the same shape and every matching node has the same value.
 
 **Constraints**
 - `0 <= number of nodes in each tree <= 100`
-- `-10^4 <= Node.val <= 10^4`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} p\n * @param {TreeNode} q\n * @return {boolean}\n */\nvar isSameTree = function(p, q) {\n    \n};\n"}$b$::jsonb, '{tree,dfs}', 14, array[$b$p$b$, $b$q$b$]::text[], 'exact')
+- `-10^4 <= Node.val <= 10^4`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} p\n * @param {TreeNode} q\n * @return {boolean}\n */\nvar isSameTree = function(p, q) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public boolean isSameTree(TreeNode p, TreeNode q) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    bool isSameTree(TreeNode* p, TreeNode* q) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs}', 14, array[$b$p$b$, $b$q$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'same-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -566,6 +933,29 @@ $b$, $b$var isSameTree = function(p, q) {
     return p.val === q.val && isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'same-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        TreeNode __a1 = __B.tree(__args.get(1));
+        boolean __res = new Solution().isSameTree(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'same-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    TreeNode* __a1 = __C<TreeNode*>::go(__args.a[1]);
+    Solution __sol;
+    bool __res = __sol.isSameTree(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 15. Subtree of Another Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$subtree-of-another-tree$b$, $b$Subtree of Another Tree$b$, 'easy', $b$Given the roots of two binary trees `root` and `subRoot`, return `true` if some node in `root` has a subtree that is **identical** to `subRoot` (same shape and values, all the way down to the leaves).
@@ -575,7 +965,7 @@ A tree counts as a subtree of itself.
 **Constraints**
 - `1 <= number of nodes in root <= 2000`
 - `1 <= number of nodes in subRoot <= 1000`
-- `-10^4 <= Node.val <= 10^4`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {TreeNode} subRoot\n * @return {boolean}\n */\nvar isSubtree = function(root, subRoot) {\n    \n};\n"}$b$::jsonb, '{tree,dfs}', 15, array[$b$root$b$, $b$subRoot$b$]::text[], 'exact')
+- `-10^4 <= Node.val <= 10^4`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {TreeNode} subRoot\n * @return {boolean}\n */\nvar isSubtree = function(root, subRoot) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public boolean isSubtree(TreeNode root, TreeNode subRoot) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    bool isSubtree(TreeNode* root, TreeNode* subRoot) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs}', 15, array[$b$root$b$, $b$subRoot$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'subtree-of-another-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -611,6 +1001,29 @@ $b$, $b$var isSubtree = function(root, subRoot) {
     return same(root, subRoot) || isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'subtree-of-another-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        TreeNode __a1 = __B.tree(__args.get(1));
+        boolean __res = new Solution().isSubtree(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'subtree-of-another-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    TreeNode* __a1 = __C<TreeNode*>::go(__args.a[1]);
+    Solution __sol;
+    bool __res = __sol.isSubtree(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 16. Symmetric Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$symmetric-tree$b$, $b$Symmetric Tree$b$, 'easy', $b$Given the `root` of a binary tree, return `true` if the tree is a mirror image of itself around its center.
@@ -619,7 +1032,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `1 <= number of nodes <= 1000`
 - `-100 <= Node.val <= 100`
 
-**Follow-up:** solve it both recursively and iteratively.$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSymmetric(self, root: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nvar isSymmetric = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,dfs,bfs}', 16, array[$b$root$b$]::text[], 'exact')
+**Follow-up:** solve it both recursively and iteratively.$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSymmetric(self, root: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nvar isSymmetric = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public boolean isSymmetric(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    bool isSymmetric(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs,bfs}', 16, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'symmetric-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -649,6 +1062,27 @@ $b$, $b$var isSymmetric = function(root) {
     return m(root.left, root.right);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'symmetric-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        boolean __res = new Solution().isSymmetric(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'symmetric-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.isSymmetric(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 17. Binary Search
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$binary-search$b$, $b$Binary Search$b$, 'easy', $b$Given a strictly increasing integer array `nums` and a `target`, return the index of `target`, or `-1` if it is not present.
@@ -657,7 +1091,7 @@ Your solution must run in O(log n) time.
 
 **Constraints**
 - `1 <= nums.length <= 10^4`
-- All values are distinct and sorted ascending.$b$, $b${"python": "class Solution:\n    def search(self, nums: List[int], target: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number}\n */\nvar search = function(nums, target) {\n    \n};\n"}$b$::jsonb, '{array,binary-search}', 17, array[$b$nums$b$, $b$target$b$]::text[], 'exact')
+- All values are distinct and sorted ascending.$b$, $b${"python": "class Solution:\n    def search(self, nums: List[int], target: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number}\n */\nvar search = function(nums, target) {\n    \n};\n", "java": "class Solution {\n    public int search(int[] nums, int target) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int search(vector<int>& nums, int target) {\n        \n    }\n};\n"}$b$::jsonb, '{array,binary-search}', 17, array[$b$nums$b$, $b$target$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'binary-search');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -700,6 +1134,29 @@ $b$, $b$var search = function(nums, target) {
     return -1;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'binary-search'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int __res = new Solution().search(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'binary-search'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.search(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 18. Valid Parentheses
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$valid-parentheses$b$, $b$Valid Parentheses$b$, 'easy', $b$Given a string `s` made only of the characters `( ) [ ] { }`, return `true` if it is well formed:
@@ -709,7 +1166,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - every closing bracket has a matching opener.
 
 **Constraints**
-- `1 <= s.length <= 10^4`$b$, $b${"python": "class Solution:\n    def isValid(self, s: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar isValid = function(s) {\n    \n};\n"}$b$::jsonb, '{string,stack}', 18, array[$b$s$b$]::text[], 'exact')
+- `1 <= s.length <= 10^4`$b$, $b${"python": "class Solution:\n    def isValid(self, s: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar isValid = function(s) {\n    \n};\n", "java": "class Solution {\n    public boolean isValid(String s) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool isValid(string s) {\n        \n    }\n};\n"}$b$::jsonb, '{string,stack}', 18, array[$b$s$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'valid-parentheses');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -750,6 +1207,27 @@ $b$, $b$var isValid = function(s) {
     return st.length === 0;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-parentheses'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        boolean __res = new Solution().isValid(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-parentheses'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.isValid(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 19. Valid Word Abbreviation
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$valid-word-abbreviation$b$, $b$Valid Word Abbreviation$b$, 'easy', $b$A word can be abbreviated by replacing any number of **non-adjacent, non-empty** runs of letters with their lengths. For example, `"substitution"` can become `"s10n"`, `"sub4u4"`, `"12"` or `"substitution"`. The replaced runs must not touch, and the numbers must not have leading zeros (so `"s010n"` and `"s0ubstitution"` are invalid).
@@ -759,7 +1237,7 @@ Given a `word` and an abbreviation `abbr`, return `true` if `abbr` is a valid ab
 **Constraints**
 - `1 <= word.length <= 20`, lowercase letters only
 - `1 <= abbr.length <= 10`, lowercase letters and digits
-- Every number in `abbr` fits in a 32-bit integer.$b$, $b${"python": "class Solution:\n    def validWordAbbreviation(self, word: str, abbr: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} word\n * @param {string} abbr\n * @return {boolean}\n */\nvar validWordAbbreviation = function(word, abbr) {\n    \n};\n"}$b$::jsonb, '{string,two-pointers}', 19, array[$b$word$b$, $b$abbr$b$]::text[], 'exact')
+- Every number in `abbr` fits in a 32-bit integer.$b$, $b${"python": "class Solution:\n    def validWordAbbreviation(self, word: str, abbr: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} word\n * @param {string} abbr\n * @return {boolean}\n */\nvar validWordAbbreviation = function(word, abbr) {\n    \n};\n", "java": "class Solution {\n    public boolean validWordAbbreviation(String word, String abbr) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool validWordAbbreviation(string word, string abbr) {\n        \n    }\n};\n"}$b$::jsonb, '{string,two-pointers}', 19, array[$b$word$b$, $b$abbr$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'valid-word-abbreviation');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -815,6 +1293,29 @@ $b$, $b$var validWordAbbreviation = function(word, abbr) {
     return i === word.length && j === abbr.length;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-word-abbreviation'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __a1 = __B.s(__args.get(1));
+        boolean __res = new Solution().validWordAbbreviation(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-word-abbreviation'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    string __a1 = __C<string>::go(__args.a[1]);
+    Solution __sol;
+    bool __res = __sol.validWordAbbreviation(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 20. Meeting Rooms
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$meeting-rooms$b$, $b$Meeting Rooms$b$, 'easy', $b$You are given a list of meetings `intervals[i] = [start, end]`. Return `true` if one person could attend **all** of them, meaning no two meetings overlap.
@@ -823,7 +1324,7 @@ A meeting that ends at time `t` does not clash with one that starts at `t`.
 
 **Constraints**
 - `0 <= intervals.length <= 10^4`
-- `0 <= start < end <= 10^6`$b$, $b${"python": "class Solution:\n    def canAttendMeetings(self, intervals: List[List[int]]) -> bool:\n        pass\n", "javascript": "/**\n * @param {number[][]} intervals\n * @return {boolean}\n */\nvar canAttendMeetings = function(intervals) {\n    \n};\n"}$b$::jsonb, '{array,sorting,intervals}', 20, array[$b$intervals$b$]::text[], 'exact')
+- `0 <= start < end <= 10^6`$b$, $b${"python": "class Solution:\n    def canAttendMeetings(self, intervals: List[List[int]]) -> bool:\n        pass\n", "javascript": "/**\n * @param {number[][]} intervals\n * @return {boolean}\n */\nvar canAttendMeetings = function(intervals) {\n    \n};\n", "java": "class Solution {\n    public boolean canAttendMeetings(int[][] intervals) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool canAttendMeetings(vector<vector<int>>& intervals) {\n        \n    }\n};\n"}$b$::jsonb, '{array,sorting,intervals}', 20, array[$b$intervals$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'meeting-rooms');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -852,6 +1353,27 @@ $b$, $b$var canAttendMeetings = function(intervals) {
     return true;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'meeting-rooms'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        boolean __res = new Solution().canAttendMeetings(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'meeting-rooms'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.canAttendMeetings(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 21. Implement Stack using Queues
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$implement-stack-using-queues$b$, $b$Implement Stack using Queues$b$, 'easy', $b$Build a last-in-first-out **stack** using only queue operations: add to the back, look at or remove from the front, size, and is-empty. In Python, treat `collections.deque` as a queue (only `append`, `popleft`, `[0]`, `len`). In JavaScript, use arrays only with `push` and `shift`.
@@ -866,7 +1388,7 @@ Every `pop` and `top` call is made on a non-empty stack.
 
 **How the tests work:** `operations` lists the method names called in order, and `arguments` gives each call's arguments. The expected output lists each call's return value, with `null` for methods that return nothing.
 
-**Follow-up:** can you do it with just one queue?$b$, $b${"python": "class MyStack:\n\n    def __init__(self):\n        pass\n\n    def push(self, x: int) -> None:\n        pass\n\n    def pop(self) -> int:\n        pass\n\n    def top(self) -> int:\n        pass\n\n    def empty(self) -> bool:\n        pass\n", "javascript": "class MyStack {\n    constructor() {\n        \n    }\n\n    /**\n     * @param {number} x\n     * @return {void}\n     */\n    push(x) {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    pop() {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    top() {\n        \n    }\n\n    /**\n     * @return {boolean}\n     */\n    empty() {\n        \n    }\n}\n"}$b$::jsonb, '{stack,queue,design}', 21, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
+**Follow-up:** can you do it with just one queue?$b$, $b${"python": "class MyStack:\n\n    def __init__(self):\n        pass\n\n    def push(self, x: int) -> None:\n        pass\n\n    def pop(self) -> int:\n        pass\n\n    def top(self) -> int:\n        pass\n\n    def empty(self) -> bool:\n        pass\n", "javascript": "class MyStack {\n    constructor() {\n        \n    }\n\n    /**\n     * @param {number} x\n     * @return {void}\n     */\n    push(x) {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    pop() {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    top() {\n        \n    }\n\n    /**\n     * @return {boolean}\n     */\n    empty() {\n        \n    }\n}\n", "java": "class MyStack {\n\n    public MyStack() {\n        \n    }\n    \n    public void push(int x) {\n        \n    }\n    \n    public int pop() {\n        \n    }\n    \n    public int top() {\n        \n    }\n    \n    public boolean empty() {\n        \n    }\n}\n", "cpp": "class MyStack {\npublic:\n    MyStack() {\n        \n    }\n    \n    void push(int x) {\n        \n    }\n    \n    int pop() {\n        \n    }\n    \n    int top() {\n        \n    }\n    \n    bool empty() {\n        \n    }\n};\n"}$b$::jsonb, '{stack,queue,design}', 21, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'implement-stack-using-queues');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -906,6 +1428,61 @@ $b$, $b$class MyStack {
     empty() { return this.q.length === 0; }
 }$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'implement-stack-using-queues'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __ops = __B.L(__args.get(0)), __vals = __B.L(__args.get(1));
+        MyStack __obj = new MyStack();
+        List<Object> __out = new ArrayList<>(); __out.add(null);
+        for (int __i = 1; __i < __ops.size(); __i++) {
+            List<Object> __v = __B.L(__vals.get(__i));
+            switch (__B.s(__ops.get(__i))) {
+                case "push": { int __m0 = __B.i(__v.get(0)); __obj.push(__m0); __out.add(null); break; }
+                case "pop": { __out.add(__obj.pop()); break; }
+                case "top": { __out.add(__obj.top()); break; }
+                case "empty": { __out.add(__obj.empty()); break; }
+                default: throw new RuntimeException("unknown operation");
+            }
+        }
+        __B.print(__out);
+    }
+}
+$b$, $b$class MyStack {
+    private Deque<Integer> q = new ArrayDeque<>();
+    public MyStack() {}
+    public void push(int x) { q.add(x); for (int i = 0; i < q.size() - 1; i++) q.add(q.poll()); }
+    public int pop() { return q.poll(); }
+    public int top() { return q.peek(); }
+    public boolean empty() { return q.isEmpty(); }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'implement-stack-using-queues'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __ops = __args.a[0].a; const vector<__J>& __vals = __args.a[1].a;
+    MyStack* __obj = new MyStack();
+    vector<string> __out{"null"};
+    for (size_t __i = 1; __i < __ops.size(); __i++) {
+        const string& __op = __ops[__i].s; const vector<__J>& __v = __vals[__i].a;
+        if (__op == "push") { int __m0 = __C<int>::go(__v[0]); __obj->push(__m0); __out.push_back("null"); }
+        else if (__op == "pop") { __out.push_back(__json(__obj->pop())); }
+        else if (__op == "top") { __out.push_back(__json(__obj->top())); }
+        else if (__op == "empty") { __out.push_back(__json(__obj->empty())); }
+    }
+    string __o = "["; for (size_t __i = 0; __i < __out.size(); __i++) { if (__i) __o += ','; __o += __out[__i]; } __o += ']';
+    __print_raw(__o);
+    return 0;
+}
+$b$, $b$class MyStack {
+    queue<int> q;
+public:
+    MyStack() {}
+    void push(int x) { q.push(x); for (size_t i = 0; i + 1 < q.size(); i++) { q.push(q.front()); q.pop(); } }
+    int pop() { int x = q.front(); q.pop(); return x; }
+    int top() { return q.front(); }
+    bool empty() { return q.empty(); }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 22. Implement Queue using Stacks
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$implement-queue-using-stacks$b$, $b$Implement Queue using Stacks$b$, 'easy', $b$Build a first-in-first-out **queue** using only stack operations: push to the top, look at or pop from the top, size, and is-empty. Use Python lists or JavaScript arrays only with `append`/`push` and `pop`.
@@ -920,7 +1497,7 @@ Every `pop` and `peek` call is made on a non-empty queue.
 
 **How the tests work:** `operations` lists the method names called in order, and `arguments` gives each call's arguments. The expected output lists each return value, with `null` for methods that return nothing.
 
-**Follow-up:** make each operation **amortized** O(1).$b$, $b${"python": "class MyQueue:\n\n    def __init__(self):\n        pass\n\n    def push(self, x: int) -> None:\n        pass\n\n    def pop(self) -> int:\n        pass\n\n    def peek(self) -> int:\n        pass\n\n    def empty(self) -> bool:\n        pass\n", "javascript": "class MyQueue {\n    constructor() {\n        \n    }\n\n    /**\n     * @param {number} x\n     * @return {void}\n     */\n    push(x) {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    pop() {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    peek() {\n        \n    }\n\n    /**\n     * @return {boolean}\n     */\n    empty() {\n        \n    }\n}\n"}$b$::jsonb, '{stack,queue,design}', 22, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
+**Follow-up:** make each operation **amortized** O(1).$b$, $b${"python": "class MyQueue:\n\n    def __init__(self):\n        pass\n\n    def push(self, x: int) -> None:\n        pass\n\n    def pop(self) -> int:\n        pass\n\n    def peek(self) -> int:\n        pass\n\n    def empty(self) -> bool:\n        pass\n", "javascript": "class MyQueue {\n    constructor() {\n        \n    }\n\n    /**\n     * @param {number} x\n     * @return {void}\n     */\n    push(x) {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    pop() {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    peek() {\n        \n    }\n\n    /**\n     * @return {boolean}\n     */\n    empty() {\n        \n    }\n}\n", "java": "class MyQueue {\n\n    public MyQueue() {\n        \n    }\n    \n    public void push(int x) {\n        \n    }\n    \n    public int pop() {\n        \n    }\n    \n    public int peek() {\n        \n    }\n    \n    public boolean empty() {\n        \n    }\n}\n", "cpp": "class MyQueue {\npublic:\n    MyQueue() {\n        \n    }\n    \n    void push(int x) {\n        \n    }\n    \n    int pop() {\n        \n    }\n    \n    int peek() {\n        \n    }\n    \n    bool empty() {\n        \n    }\n};\n"}$b$::jsonb, '{stack,queue,design}', 22, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'implement-queue-using-stacks');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -963,6 +1540,46 @@ $b$, $b$class MyQueue {
     empty() { return !this.a.length && !this.b.length; }
 }$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'implement-queue-using-stacks'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __ops = __B.L(__args.get(0)), __vals = __B.L(__args.get(1));
+        MyQueue __obj = new MyQueue();
+        List<Object> __out = new ArrayList<>(); __out.add(null);
+        for (int __i = 1; __i < __ops.size(); __i++) {
+            List<Object> __v = __B.L(__vals.get(__i));
+            switch (__B.s(__ops.get(__i))) {
+                case "push": { int __m0 = __B.i(__v.get(0)); __obj.push(__m0); __out.add(null); break; }
+                case "pop": { __out.add(__obj.pop()); break; }
+                case "peek": { __out.add(__obj.peek()); break; }
+                case "empty": { __out.add(__obj.empty()); break; }
+                default: throw new RuntimeException("unknown operation");
+            }
+        }
+        __B.print(__out);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'implement-queue-using-stacks'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __ops = __args.a[0].a; const vector<__J>& __vals = __args.a[1].a;
+    MyQueue* __obj = new MyQueue();
+    vector<string> __out{"null"};
+    for (size_t __i = 1; __i < __ops.size(); __i++) {
+        const string& __op = __ops[__i].s; const vector<__J>& __v = __vals[__i].a;
+        if (__op == "push") { int __m0 = __C<int>::go(__v[0]); __obj->push(__m0); __out.push_back("null"); }
+        else if (__op == "pop") { __out.push_back(__json(__obj->pop())); }
+        else if (__op == "peek") { __out.push_back(__json(__obj->peek())); }
+        else if (__op == "empty") { __out.push_back(__json(__obj->empty())); }
+    }
+    string __o = "["; for (size_t __i = 0; __i < __out.size(); __i++) { if (__i) __o += ','; __o += __out[__i]; } __o += ']';
+    __print_raw(__o);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 23. Valid Word
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$valid-word$b$, $b$Valid Word$b$, 'easy', $b$A word is **valid** if all of these hold:
@@ -976,7 +1593,7 @@ Given a string `word`, return `true` if it is valid.
 
 **Constraints**
 - `1 <= word.length <= 20`
-- `word` contains English letters, digits, `'@'`, `'#'` and `'$'`.$b$, $b${"python": "class Solution:\n    def isValid(self, word: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} word\n * @return {boolean}\n */\nvar isValid = function(word) {\n    \n};\n"}$b$::jsonb, '{string}', 23, array[$b$word$b$]::text[], 'exact')
+- `word` contains English letters, digits, `'@'`, `'#'` and `'$'`.$b$, $b${"python": "class Solution:\n    def isValid(self, word: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} word\n * @return {boolean}\n */\nvar isValid = function(word) {\n    \n};\n", "java": "class Solution {\n    public boolean isValid(String word) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool isValid(string word) {\n        \n    }\n};\n"}$b$::jsonb, '{string}', 23, array[$b$word$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'valid-word');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1009,6 +1626,27 @@ $b$, $b$var isValid = function(word) {
     return /[aeiouAEIOU]/.test(word) && /[b-df-hj-np-tv-zB-DF-HJ-NP-TV-Z]/.test(word);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-word'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        boolean __res = new Solution().isValid(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'valid-word'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.isValid(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 24. Merge Sorted Array
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$merge-sorted-array$b$, $b$Merge Sorted Array$b$, 'easy', $b$You get two arrays sorted in non-decreasing order: `nums1` with `m` real values followed by `n` placeholder zeros, and `nums2` with `n` values.
@@ -1020,7 +1658,7 @@ Merge `nums2` into `nums1` **in place** so `nums1` becomes one sorted array of l
 - `0 <= m, n <= 200`, `1 <= m + n`
 - `-10^9 <= values <= 10^9`
 
-**Follow-up:** O(m + n) time with no extra array?$b$, $b${"python": "class Solution:\n    def merge(self, nums1: List[int], m: int, nums2: List[int], n: int) -> None:\n        \"\"\"\n        Do not return anything, modify nums1 in-place instead.\n        \"\"\"\n", "javascript": "/**\n * @param {number[]} nums1\n * @param {number} m\n * @param {number[]} nums2\n * @param {number} n\n * @return {void} Do not return anything, modify nums1 in-place instead.\n */\nvar merge = function(nums1, m, nums2, n) {\n    \n};\n"}$b$::jsonb, '{array,two-pointers,sorting}', 24, array[$b$nums1$b$, $b$m$b$, $b$nums2$b$, $b$n$b$]::text[], 'exact')
+**Follow-up:** O(m + n) time with no extra array?$b$, $b${"python": "class Solution:\n    def merge(self, nums1: List[int], m: int, nums2: List[int], n: int) -> None:\n        \"\"\"\n        Do not return anything, modify nums1 in-place instead.\n        \"\"\"\n", "javascript": "/**\n * @param {number[]} nums1\n * @param {number} m\n * @param {number[]} nums2\n * @param {number} n\n * @return {void} Do not return anything, modify nums1 in-place instead.\n */\nvar merge = function(nums1, m, nums2, n) {\n    \n};\n", "java": "class Solution {\n    public void merge(int[] nums1, int m, int[] nums2, int n) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n        \n    }\n};\n"}$b$::jsonb, '{array,two-pointers,sorting}', 24, array[$b$nums1$b$, $b$m$b$, $b$nums2$b$, $b$n$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'merge-sorted-array');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1058,6 +1696,44 @@ $b$, $b$var merge = function(nums1, m, nums2, n) {
     while (j >= 0) nums1[k--] = (i >= 0 && nums1[i] > nums2[j]) ? nums1[i--] : nums2[j--];
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'merge-sorted-array'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int[] __a2 = __B.ia(__args.get(2));
+        int __a3 = __B.i(__args.get(3));
+        new Solution().merge(__a0, __a1, __a2, __a3);
+        __B.print(__a0);
+    }
+}
+$b$, $b$class Solution {
+    public void merge(int[] nums1, int m, int[] nums2, int n) {
+        int i = m - 1, j = n - 1, k = m + n - 1;
+        while (j >= 0) nums1[k--] = (i >= 0 && nums1[i] > nums2[j]) ? nums1[i--] : nums2[j--];
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'merge-sorted-array'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    vector<int> __a2 = __C<vector<int>>::go(__args.a[2]);
+    int __a3 = __C<int>::go(__args.a[3]);
+    Solution __sol;
+    __sol.merge(__a0, __a1, __a2, __a3);
+    __print(__a0);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {
+        int i = m - 1, j = n - 1, k = m + n - 1;
+        while (j >= 0) nums1[k--] = (i >= 0 && nums1[i] > nums2[j]) ? nums1[i--] : nums2[j--];
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 25. Closest Binary Search Tree Value
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$closest-binary-search-tree-value$b$, $b$Closest Binary Search Tree Value$b$, 'easy', $b$Given the `root` of a binary search tree and a (possibly fractional) `target`, return the node value closest to `target`. If two values are equally close, return the **smaller** one.
@@ -1067,7 +1743,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `0 <= Node.val <= 10^9`
 - `-10^9 <= target <= 10^9`
 
-**Hint:** use the BST ordering to walk a single path instead of visiting every node.$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def closestValue(self, root: Optional[TreeNode], target: float) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} target\n * @return {number}\n */\nvar closestValue = function(root, target) {\n    \n};\n"}$b$::jsonb, '{tree,binary-search-tree,binary-search}', 25, array[$b$root$b$, $b$target$b$]::text[], 'exact')
+**Hint:** use the BST ordering to walk a single path instead of visiting every node.$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def closestValue(self, root: Optional[TreeNode], target: float) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} target\n * @return {number}\n */\nvar closestValue = function(root, target) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public int closestValue(TreeNode root, double target) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    int closestValue(TreeNode* root, double target) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,binary-search-tree,binary-search}', 25, array[$b$root$b$, $b$target$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'closest-binary-search-tree-value');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1106,6 +1782,50 @@ $b$, $b$var closestValue = function(root, target) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'closest-binary-search-tree-value'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        double __a1 = __B.d(__args.get(1));
+        int __res = new Solution().closestValue(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public int closestValue(TreeNode root, double target) {
+        int best = root.val;
+        while (root != null) {
+            double d = Math.abs(root.val - target), bd = Math.abs(best - target);
+            if (d < bd || (d == bd && root.val < best)) best = root.val;
+            root = target < root.val ? root.left : root.right;
+        }
+        return best;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'closest-binary-search-tree-value'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    double __a1 = __C<double>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.closestValue(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    int closestValue(TreeNode* root, double target) {
+        int best = root->val;
+        while (root) {
+            double d = fabs(root->val - target), bd = fabs(best - target);
+            if (d < bd || (d == bd && root->val < best)) best = root->val;
+            root = target < root->val ? root->left : root->right;
+        }
+        return best;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 26. Verifying an Alien Dictionary
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$verifying-an-alien-dictionary$b$, $b$Verifying an Alien Dictionary$b$, 'easy', $b$An alien language uses the same lowercase letters as English but in a different order. `order` is a permutation of the 26 letters giving that alphabet.
@@ -1115,7 +1835,7 @@ Given a list of `words`, return `true` if they are sorted lexicographically unde
 **Constraints**
 - `1 <= words.length <= 100`
 - `1 <= words[i].length <= 20`
-- `order.length == 26`$b$, $b${"python": "class Solution:\n    def isAlienSorted(self, words: List[str], order: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string[]} words\n * @param {string} order\n * @return {boolean}\n */\nvar isAlienSorted = function(words, order) {\n    \n};\n"}$b$::jsonb, '{array,string,hash-map}', 26, array[$b$words$b$, $b$order$b$]::text[], 'exact')
+- `order.length == 26`$b$, $b${"python": "class Solution:\n    def isAlienSorted(self, words: List[str], order: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string[]} words\n * @param {string} order\n * @return {boolean}\n */\nvar isAlienSorted = function(words, order) {\n    \n};\n", "java": "class Solution {\n    public boolean isAlienSorted(String[] words, String order) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool isAlienSorted(vector<string>& words, string order) {\n        \n    }\n};\n"}$b$::jsonb, '{array,string,hash-map}', 26, array[$b$words$b$, $b$order$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'verifying-an-alien-dictionary');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1154,13 +1874,63 @@ $b$, $b$var isAlienSorted = function(words, order) {
     return true;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'verifying-an-alien-dictionary'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String[] __a0 = __B.sa(__args.get(0));
+        String __a1 = __B.s(__args.get(1));
+        boolean __res = new Solution().isAlienSorted(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public boolean isAlienSorted(String[] words, String order) {
+        int[] rank = new int[26];
+        for (int i = 0; i < order.length(); i++) rank[order.charAt(i) - 'a'] = i;
+        for (int i = 0; i + 1 < words.length; i++) {
+            String a = words[i], b = words[i + 1];
+            int j = 0;
+            while (j < a.length() && j < b.length() && a.charAt(j) == b.charAt(j)) j++;
+            if (j == a.length() || j == b.length()) { if (a.length() > b.length()) return false; continue; }
+            if (rank[a.charAt(j) - 'a'] > rank[b.charAt(j) - 'a']) return false;
+        }
+        return true;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'verifying-an-alien-dictionary'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<string> __a0 = __C<vector<string>>::go(__args.a[0]);
+    string __a1 = __C<string>::go(__args.a[1]);
+    Solution __sol;
+    bool __res = __sol.isAlienSorted(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    bool isAlienSorted(vector<string>& words, string order) {
+        int rank[26];
+        for (int i = 0; i < (int)order.size(); i++) rank[order[i] - 'a'] = i;
+        for (size_t i = 0; i + 1 < words.size(); i++) {
+            const string &a = words[i], &b = words[i + 1];
+            size_t j = 0;
+            while (j < a.size() && j < b.size() && a[j] == b[j]) j++;
+            if (j == a.size() || j == b.size()) { if (a.size() > b.size()) return false; continue; }
+            if (rank[a[j] - 'a'] > rank[b[j] - 'a']) return false;
+        }
+        return true;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 27. Group Anagrams
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$group-anagrams$b$, $b$Group Anagrams$b$, 'medium', $b$Given an array of strings `strs`, group together the words that are anagrams of each other (same letters, same counts, any order). Return the groups in any order, and the words inside each group in any order.
 
 **Constraints**
 - `1 <= strs.length <= 10^4`
-- `0 <= strs[i].length <= 100`, lowercase English letters$b$, $b${"python": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:\n        pass\n", "javascript": "/**\n * @param {string[]} strs\n * @return {character[][]}\n */\nvar groupAnagrams = function(strs) {\n    \n};\n"}$b$::jsonb, '{array,string,hash-map}', 27, array[$b$strs$b$]::text[], 'unordered_nested')
+- `0 <= strs[i].length <= 100`, lowercase English letters$b$, $b${"python": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:\n        pass\n", "javascript": "/**\n * @param {string[]} strs\n * @return {character[][]}\n */\nvar groupAnagrams = function(strs) {\n    \n};\n", "java": "class Solution {\n    public List<List<String>> groupAnagrams(String[] strs) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<string>> groupAnagrams(vector<string>& strs) {\n        \n    }\n};\n"}$b$::jsonb, '{array,string,hash-map}', 27, array[$b$strs$b$]::text[], 'unordered_nested')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'group-anagrams');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1194,6 +1964,45 @@ $b$, $b$var groupAnagrams = function(strs) {
     return [...g.values()];
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'group-anagrams'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String[] __a0 = __B.sa(__args.get(0));
+        List<List<String>> __res = new Solution().groupAnagrams(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> g = new LinkedHashMap<>();
+        for (String s : strs) {
+            char[] c = s.toCharArray(); Arrays.sort(c);
+            g.computeIfAbsent(new String(c), k -> new ArrayList<>()).add(s);
+        }
+        return new ArrayList<>(g.values());
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'group-anagrams'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<string> __a0 = __C<vector<string>>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<string>> __res = __sol.groupAnagrams(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    vector<vector<string>> groupAnagrams(vector<string>& strs) {
+        map<string, vector<string>> g;
+        for (auto& s : strs) { string k = s; sort(k.begin(), k.end()); g[k].push_back(s); }
+        vector<vector<string>> out;
+        for (auto& kv : g) out.push_back(kv.second);
+        return out;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 28. Find the Duplicate Number
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$find-the-duplicate-number$b$, $b$Find the Duplicate Number$b$, 'medium', $b$`nums` holds `n + 1` integers, each in the range `[1, n]`. Exactly one value is repeated (possibly many times). Return that value.
@@ -1204,7 +2013,7 @@ Do it **without modifying** `nums` and using only O(1) extra space.
 - `1 <= n <= 10^5`
 - `nums.length == n + 1`
 
-**Hint:** think of `i -> nums[i]` as a linked list.$b$, $b${"python": "class Solution:\n    def findDuplicate(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar findDuplicate = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,two-pointers,binary-search}', 28, array[$b$nums$b$]::text[], 'exact')
+**Hint:** think of `i -> nums[i]` as a linked list.$b$, $b${"python": "class Solution:\n    def findDuplicate(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar findDuplicate = function(nums) {\n    \n};\n", "java": "class Solution {\n    public int findDuplicate(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int findDuplicate(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,two-pointers,binary-search}', 28, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'find-the-duplicate-number');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1238,6 +2047,27 @@ $b$, $b$var findDuplicate = function(nums) {
     for (const x of nums) { if (seen.has(x)) return x; seen.add(x); }
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'find-the-duplicate-number'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __res = new Solution().findDuplicate(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'find-the-duplicate-number'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.findDuplicate(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 29. Top K Frequent Elements
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$top-k-frequent-elements$b$, $b$Top K Frequent Elements$b$, 'medium', $b$Given an integer array `nums` and an integer `k`, return the `k` values that occur most often. The answer is guaranteed to be unique, and it can be returned in any order.
@@ -1246,7 +2076,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `1 <= nums.length <= 10^5`
 - `1 <= k <=` number of distinct values
 
-**Follow-up:** better than O(n log n)?$b$, $b${"python": "class Solution:\n    def topKFrequent(self, nums: List[int], k: int) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number[]}\n */\nvar topKFrequent = function(nums, k) {\n    \n};\n"}$b$::jsonb, '{array,hash-map,heap,bucket-sort}', 29, array[$b$nums$b$, $b$k$b$]::text[], 'unordered')
+**Follow-up:** better than O(n log n)?$b$, $b${"python": "class Solution:\n    def topKFrequent(self, nums: List[int], k: int) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number[]}\n */\nvar topKFrequent = function(nums, k) {\n    \n};\n", "java": "class Solution {\n    public int[] topKFrequent(int[] nums, int k) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<int> topKFrequent(vector<int>& nums, int k) {\n        \n    }\n};\n"}$b$::jsonb, '{array,hash-map,heap,bucket-sort}', 29, array[$b$nums$b$, $b$k$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'top-k-frequent-elements');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1275,13 +2105,36 @@ $b$, $b$var topKFrequent = function(nums, k) {
     return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, k).map(e => e[0]);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'top-k-frequent-elements'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int[] __res = new Solution().topKFrequent(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'top-k-frequent-elements'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    vector<int> __res = __sol.topKFrequent(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 30. Longest Substring Without Repeating Characters
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$longest-substring-without-repeating-characters$b$, $b$Longest Substring Without Repeating Characters$b$, 'medium', $b$Given a string `s`, return the length of the longest **contiguous** substring in which no character appears twice.
 
 **Constraints**
 - `0 <= s.length <= 5 * 10^4`
-- `s` may contain letters, digits, symbols and spaces.$b$, $b${"python": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {number}\n */\nvar lengthOfLongestSubstring = function(s) {\n    \n};\n"}$b$::jsonb, '{string,sliding-window,hash-map}', 30, array[$b$s$b$]::text[], 'exact')
+- `s` may contain letters, digits, symbols and spaces.$b$, $b${"python": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {number}\n */\nvar lengthOfLongestSubstring = function(s) {\n    \n};\n", "java": "class Solution {\n    public int lengthOfLongestSubstring(String s) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int lengthOfLongestSubstring(string s) {\n        \n    }\n};\n"}$b$::jsonb, '{string,sliding-window,hash-map}', 30, array[$b$s$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'longest-substring-without-repeating-characters');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1321,13 +2174,34 @@ $b$, $b$var lengthOfLongestSubstring = function(s) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'longest-substring-without-repeating-characters'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        int __res = new Solution().lengthOfLongestSubstring(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'longest-substring-without-repeating-characters'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.lengthOfLongestSubstring(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 31. Find All Anagrams in a String
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$find-all-anagrams-in-a-string$b$, $b$Find All Anagrams in a String$b$, 'medium', $b$Given strings `s` and `p`, return every start index `i` such that the substring of `s` starting at `i` with length `p.length` is an anagram of `p`. Indices may be returned in any order.
 
 **Constraints**
 - `1 <= s.length, p.length <= 3 * 10^4`
-- lowercase English letters only$b$, $b${"python": "class Solution:\n    def findAnagrams(self, s: str, p: str) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @param {string} p\n * @return {number[]}\n */\nvar findAnagrams = function(s, p) {\n    \n};\n"}$b$::jsonb, '{string,sliding-window,hash-map}', 31, array[$b$s$b$, $b$p$b$]::text[], 'unordered')
+- lowercase English letters only$b$, $b${"python": "class Solution:\n    def findAnagrams(self, s: str, p: str) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @param {string} p\n * @return {number[]}\n */\nvar findAnagrams = function(s, p) {\n    \n};\n", "java": "class Solution {\n    public List<Integer> findAnagrams(String s, String p) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<int> findAnagrams(string s, string p) {\n        \n    }\n};\n"}$b$::jsonb, '{string,sliding-window,hash-map}', 31, array[$b$s$b$, $b$p$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'find-all-anagrams-in-a-string');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1368,6 +2242,29 @@ $b$, $b$var findAnagrams = function(s, p) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'find-all-anagrams-in-a-string'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __a1 = __B.s(__args.get(1));
+        List<Integer> __res = new Solution().findAnagrams(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'find-all-anagrams-in-a-string'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    string __a1 = __C<string>::go(__args.a[1]);
+    Solution __sol;
+    vector<int> __res = __sol.findAnagrams(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 32. Longest Consecutive Sequence
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$longest-consecutive-sequence$b$, $b$Longest Consecutive Sequence$b$, 'medium', $b$Given an unsorted integer array `nums`, return the length of the longest run of consecutive integers (like `4, 5, 6, 7`) whose values all appear in `nums`. The order they appear in the array does not matter.
@@ -1376,7 +2273,7 @@ Aim for O(n) time.
 
 **Constraints**
 - `0 <= nums.length <= 10^5`
-- `-10^9 <= nums[i] <= 10^9`$b$, $b${"python": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar longestConsecutive = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,hash-set}', 32, array[$b$nums$b$]::text[], 'exact')
+- `-10^9 <= nums[i] <= 10^9`$b$, $b${"python": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar longestConsecutive = function(nums) {\n    \n};\n", "java": "class Solution {\n    public int longestConsecutive(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int longestConsecutive(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,hash-set}', 32, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'longest-consecutive-sequence');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1413,6 +2310,27 @@ $b$, $b$var longestConsecutive = function(nums) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'longest-consecutive-sequence'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __res = new Solution().longestConsecutive(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'longest-consecutive-sequence'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.longestConsecutive(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 33. 3Sum
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$3sum$b$, $b$3Sum$b$, 'medium', $b$Given an integer array `nums`, return every **distinct** triplet of values `[a, b, c]` taken from three different positions such that `a + b + c == 0`.
@@ -1421,7 +2339,7 @@ No triplet may appear twice in the answer (as a set of values). The triplets, an
 
 **Constraints**
 - `3 <= nums.length <= 3000`
-- `-10^5 <= nums[i] <= 10^5`$b$, $b${"python": "class Solution:\n    def threeSum(self, nums: List[int]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number[][]}\n */\nvar threeSum = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,two-pointers,sorting}', 33, array[$b$nums$b$]::text[], 'unordered_nested')
+- `-10^5 <= nums[i] <= 10^5`$b$, $b${"python": "class Solution:\n    def threeSum(self, nums: List[int]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number[][]}\n */\nvar threeSum = function(nums) {\n    \n};\n", "java": "class Solution {\n    public List<List<Integer>> threeSum(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<int>> threeSum(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,two-pointers,sorting}', 33, array[$b$nums$b$]::text[], 'unordered_nested')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = '3sum');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1471,13 +2389,76 @@ $b$, $b$var threeSum = function(nums) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = '3sum'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        List<List<Integer>> __res = new Solution().threeSum(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> out = new ArrayList<>();
+        for (int i = 0; i < nums.length - 2; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+            int l = i + 1, r = nums.length - 1;
+            while (l < r) {
+                int s = nums[i] + nums[l] + nums[r];
+                if (s < 0) l++;
+                else if (s > 0) r--;
+                else {
+                    out.add(Arrays.asList(nums[i], nums[l], nums[r]));
+                    while (l < r && nums[l] == nums[l + 1]) l++;
+                    l++; r--;
+                }
+            }
+        }
+        return out;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = '3sum'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<int>> __res = __sol.threeSum(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    vector<vector<int>> threeSum(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+        vector<vector<int>> out;
+        int n = nums.size();
+        for (int i = 0; i < n - 2; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+            int l = i + 1, r = n - 1;
+            while (l < r) {
+                int s = nums[i] + nums[l] + nums[r];
+                if (s < 0) l++;
+                else if (s > 0) r--;
+                else {
+                    out.push_back({nums[i], nums[l], nums[r]});
+                    while (l < r && nums[l] == nums[l + 1]) l++;
+                    l++; r--;
+                }
+            }
+        }
+        return out;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 34. Longest Palindromic Substring
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$longest-palindromic-substring$b$, $b$Longest Palindromic Substring$b$, 'medium', $b$Given a string `s`, return its longest substring that reads the same forwards and backwards. If several have the maximum length, any of them is accepted.
 
 **Constraints**
 - `1 <= s.length <= 1000`
-- `s` contains only letters and digits.$b$, $b${"python": "class Solution:\n    def longestPalindrome(self, s: str) -> str:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar longestPalindrome = function(s) {\n    \n};\n"}$b$::jsonb, '{string,dynamic-programming,two-pointers}', 34, array[$b$s$b$]::text[], 'palindrome_substring')
+- `s` contains only letters and digits.$b$, $b${"python": "class Solution:\n    def longestPalindrome(self, s: str) -> str:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar longestPalindrome = function(s) {\n    \n};\n", "java": "class Solution {\n    public String longestPalindrome(String s) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    string longestPalindrome(string s) {\n        \n    }\n};\n"}$b$::jsonb, '{string,dynamic-programming,two-pointers}', 34, array[$b$s$b$]::text[], 'palindrome_substring')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'longest-palindromic-substring');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1516,6 +2497,27 @@ $b$, $b$var longestPalindrome = function(s) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'longest-palindromic-substring'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __res = new Solution().longestPalindrome(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'longest-palindromic-substring'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    string __res = __sol.longestPalindrome(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 35. Linked List Cycle II
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$linked-list-cycle-ii$b$, $b$Linked List Cycle II$b$, 'medium', $b$Given the `head` of a linked list, return the **node where the cycle begins**. If there is no cycle, return `null`/`None`. Do not modify the list.
@@ -1525,7 +2527,7 @@ In the tests, `pos` is the index the tail's `next` points back to (`-1` means no
 **Constraints**
 - `0 <= number of nodes <= 10^4`
 
-**Follow-up:** O(1) memory?$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def detectCycle(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @return {ListNode}\n */\nvar detectCycle = function(head) {\n    \n};\n"}$b$::jsonb, '{linked-list,two-pointers}', 35, array[$b$head$b$, $b$pos$b$]::text[], 'exact')
+**Follow-up:** O(1) memory?$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def detectCycle(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @return {ListNode}\n */\nvar detectCycle = function(head) {\n    \n};\n", "java": "/**\n * Definition for singly-linked list.\n * public class ListNode {\n *     int val;\n *     ListNode next;\n *     ListNode() {}\n *     ListNode(int val) { this.val = val; }\n *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n * }\n */\nclass Solution {\n    public ListNode detectCycle(ListNode head) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for singly-linked list.\n * struct ListNode {\n *     int val;\n *     ListNode *next;\n *     ListNode() : val(0), next(nullptr) {}\n *     ListNode(int x) : val(x), next(nullptr) {}\n *     ListNode(int x, ListNode *next) : val(x), next(next) {}\n * };\n */\nclass Solution {\npublic:\n    ListNode* detectCycle(ListNode* head) {\n        \n    }\n};\n"}$b$::jsonb, '{linked-list,two-pointers}', 35, array[$b$head$b$, $b$pos$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'linked-list-cycle-ii');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1565,6 +2567,66 @@ $b$, $b$var detectCycle = function(head) {
     return null;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'linked-list-cycle-ii'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __a = __B.L(__args.get(0)); int __pos = __B.i(__args.get(1));
+        ListNode[] __nodes = new ListNode[__a.size()];
+        for (int i = 0; i < __nodes.length; i++) __nodes[i] = new ListNode(__B.i(__a.get(i)));
+        for (int i = 0; i + 1 < __nodes.length; i++) __nodes[i].next = __nodes[i + 1];
+        if (__nodes.length > 0 && __pos >= 0) __nodes[__nodes.length - 1].next = __nodes[__pos];
+        ListNode __res = new Solution().detectCycle(__nodes.length > 0 ? __nodes[0] : null);
+        int __idx = -1;
+        for (int i = 0; i < __nodes.length; i++) if (__nodes[i] == __res) { __idx = i; break; }
+        __B.print(__idx);
+    }
+}
+$b$, $b$public class Solution {
+    public ListNode detectCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next; fast = fast.next.next;
+            if (slow == fast) {
+                slow = head;
+                while (slow != fast) { slow = slow.next; fast = fast.next; }
+                return slow;
+            }
+        }
+        return null;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'linked-list-cycle-ii'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __a = __args.a[0].a; int __pos = (int)__args.a[1].i;
+    vector<ListNode*> __nodes;
+    for (const auto& x : __a) __nodes.push_back(new ListNode((int)x.i));
+    for (size_t i = 0; i + 1 < __nodes.size(); i++) __nodes[i]->next = __nodes[i + 1];
+    if (!__nodes.empty() && __pos >= 0) __nodes.back()->next = __nodes[__pos];
+    Solution __sol;
+    ListNode* __res = __sol.detectCycle(__nodes.empty() ? nullptr : __nodes[0]);
+    int __idx = -1;
+    for (size_t i = 0; i < __nodes.size(); i++) if (__nodes[i] == __res) { __idx = (int)i; break; }
+    __print(__idx);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    ListNode *detectCycle(ListNode *head) {
+        ListNode *slow = head, *fast = head;
+        while (fast && fast->next) {
+            slow = slow->next; fast = fast->next->next;
+            if (slow == fast) {
+                slow = head;
+                while (slow != fast) { slow = slow->next; fast = fast->next; }
+                return slow;
+            }
+        }
+        return nullptr;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 36. Remove Nth Node From End of List
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$remove-nth-node-from-end-of-list$b$, $b$Remove Nth Node From End of List$b$, 'medium', $b$Given the `head` of a linked list, remove the `n`-th node counting from the **end** and return the head of the resulting list.
@@ -1573,7 +2635,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `1 <= number of nodes <= 30`
 - `1 <= n <=` number of nodes
 
-**Follow-up:** do it in one pass.$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @param {number} n\n * @return {ListNode}\n */\nvar removeNthFromEnd = function(head, n) {\n    \n};\n"}$b$::jsonb, '{linked-list,two-pointers}', 36, array[$b$head$b$, $b$n$b$]::text[], 'exact')
+**Follow-up:** do it in one pass.$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} head\n * @param {number} n\n * @return {ListNode}\n */\nvar removeNthFromEnd = function(head, n) {\n    \n};\n", "java": "/**\n * Definition for singly-linked list.\n * public class ListNode {\n *     int val;\n *     ListNode next;\n *     ListNode() {}\n *     ListNode(int val) { this.val = val; }\n *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n * }\n */\nclass Solution {\n    public ListNode removeNthFromEnd(ListNode head, int n) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for singly-linked list.\n * struct ListNode {\n *     int val;\n *     ListNode *next;\n *     ListNode() : val(0), next(nullptr) {}\n *     ListNode(int x) : val(x), next(nullptr) {}\n *     ListNode(int x, ListNode *next) : val(x), next(next) {}\n * };\n */\nclass Solution {\npublic:\n    ListNode* removeNthFromEnd(ListNode* head, int n) {\n        \n    }\n};\n"}$b$::jsonb, '{linked-list,two-pointers}', 36, array[$b$head$b$, $b$n$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'remove-nth-node-from-end-of-list');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1611,13 +2673,36 @@ $b$, $b$var removeNthFromEnd = function(head, n) {
     return head;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'remove-nth-node-from-end-of-list'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        ListNode __a0 = __B.list(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        ListNode __res = new Solution().removeNthFromEnd(__a0, __a1);
+        __B.print(__B.fromList(__res));
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'remove-nth-node-from-end-of-list'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    ListNode* __a0 = __C<ListNode*>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    ListNode* __res = __sol.removeNthFromEnd(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 37. Binary Tree Level Order Traversal
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$binary-tree-level-order-traversal$b$, $b$Binary Tree Level Order Traversal$b$, 'medium', $b$Given the `root` of a binary tree, return its values level by level: a list of levels from top to bottom, each listing its values from left to right.
 
 **Constraints**
 - `0 <= number of nodes <= 2000`
-- `-1000 <= Node.val <= 1000`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number[][]}\n */\nvar levelOrder = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,bfs}', 37, array[$b$root$b$]::text[], 'exact')
+- `-1000 <= Node.val <= 1000`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number[][]}\n */\nvar levelOrder = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public List<List<Integer>> levelOrder(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    vector<vector<int>> levelOrder(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,bfs}', 37, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'binary-tree-level-order-traversal');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1649,13 +2734,34 @@ $b$, $b$var levelOrder = function(root) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'binary-tree-level-order-traversal'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        List<List<Integer>> __res = new Solution().levelOrder(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'binary-tree-level-order-traversal'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<int>> __res = __sol.levelOrder(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 38. Binary Tree Right Side View
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$binary-tree-right-side-view$b$, $b$Binary Tree Right Side View$b$, 'medium', $b$Imagine standing to the right of a binary tree. Return the values you can see, from top to bottom: for each level, the rightmost node.
 
 **Constraints**
 - `0 <= number of nodes <= 100`
-- `-100 <= Node.val <= 100`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def rightSideView(self, root: Optional[TreeNode]) -> List[int]:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number[]}\n */\nvar rightSideView = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,bfs,dfs}', 38, array[$b$root$b$]::text[], 'exact')
+- `-100 <= Node.val <= 100`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def rightSideView(self, root: Optional[TreeNode]) -> List[int]:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number[]}\n */\nvar rightSideView = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public List<Integer> rightSideView(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    vector<int> rightSideView(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,bfs,dfs}', 38, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'binary-tree-right-side-view');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1687,6 +2793,60 @@ $b$, $b$var rightSideView = function(root) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'binary-tree-right-side-view'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        List<Integer> __res = new Solution().rightSideView(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public List<Integer> rightSideView(TreeNode root) {
+        List<Integer> out = new ArrayList<>();
+        if (root == null) return out;
+        Queue<TreeNode> q = new LinkedList<>(); q.add(root);
+        while (!q.isEmpty()) {
+            int n = q.size();
+            for (int i = 0; i < n; i++) {
+                TreeNode t = q.poll();
+                if (i == n - 1) out.add(t.val);
+                if (t.left != null) q.add(t.left);
+                if (t.right != null) q.add(t.right);
+            }
+        }
+        return out;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'binary-tree-right-side-view'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    vector<int> __res = __sol.rightSideView(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    vector<int> rightSideView(TreeNode* root) {
+        vector<int> out;
+        if (!root) return out;
+        queue<TreeNode*> q; q.push(root);
+        while (!q.empty()) {
+            int n = q.size();
+            for (int i = 0; i < n; i++) {
+                TreeNode* t = q.front(); q.pop();
+                if (i == n - 1) out.push_back(t->val);
+                if (t->left) q.push(t->left);
+                if (t->right) q.push(t->right);
+            }
+        }
+        return out;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 39. Path Sum III
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$path-sum-iii$b$, $b$Path Sum III$b$, 'medium', $b$Given the `root` of a binary tree and an integer `targetSum`, count the downward paths whose node values add up to `targetSum`.
@@ -1696,7 +2856,7 @@ A path can start and end at **any** nodes, but it must only travel downwards (fr
 **Constraints**
 - `0 <= number of nodes <= 1000`
 - `-10^9 <= Node.val <= 10^9`
-- `-1000 <= targetSum <= 1000`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def pathSum(self, root: Optional[TreeNode], targetSum: int) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} targetSum\n * @return {number}\n */\nvar pathSum = function(root, targetSum) {\n    \n};\n"}$b$::jsonb, '{tree,dfs,prefix-sum}', 39, array[$b$root$b$, $b$targetSum$b$]::text[], 'exact')
+- `-1000 <= targetSum <= 1000`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def pathSum(self, root: Optional[TreeNode], targetSum: int) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} targetSum\n * @return {number}\n */\nvar pathSum = function(root, targetSum) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public int pathSum(TreeNode root, int targetSum) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    int pathSum(TreeNode* root, int targetSum) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs,prefix-sum}', 39, array[$b$root$b$, $b$targetSum$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'path-sum-iii');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1736,6 +2896,29 @@ $b$, $b$var pathSum = function(root, targetSum) {
     return all(root);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'path-sum-iii'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int __res = new Solution().pathSum(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'path-sum-iii'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.pathSum(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 40. Kth Smallest Element in a BST
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$kth-smallest-element-in-a-bst$b$, $b$Kth Smallest Element in a BST$b$, 'medium', $b$Given the `root` of a binary search tree and an integer `k`, return the `k`-th smallest value in the tree (counting from 1).
@@ -1743,7 +2926,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 **Constraints**
 - `1 <= k <= number of nodes <= 10^4`
 
-**Follow-up:** if the tree changes often and you query k-th smallest frequently, how would you optimize?$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} k\n * @return {number}\n */\nvar kthSmallest = function(root, k) {\n    \n};\n"}$b$::jsonb, '{tree,binary-search-tree,dfs}', 40, array[$b$root$b$, $b$k$b$]::text[], 'exact')
+**Follow-up:** if the tree changes often and you query k-th smallest frequently, how would you optimize?$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} k\n * @return {number}\n */\nvar kthSmallest = function(root, k) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public int kthSmallest(TreeNode root, int k) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    int kthSmallest(TreeNode* root, int k) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,binary-search-tree,dfs}', 40, array[$b$root$b$, $b$k$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'kth-smallest-element-in-a-bst');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1780,6 +2963,29 @@ $b$, $b$var kthSmallest = function(root, k) {
     return vals[k - 1];
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'kth-smallest-element-in-a-bst'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int __res = new Solution().kthSmallest(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'kth-smallest-element-in-a-bst'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.kthSmallest(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 41. Number of Islands
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$number-of-islands$b$, $b$Number of Islands$b$, 'medium', $b$You get an `m x n` grid of characters where `"1"` is land and `"0"` is water. An island is a group of land cells connected **horizontally or vertically**. Everything outside the grid is water.
@@ -1787,7 +2993,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 Return the number of islands.
 
 **Constraints**
-- `1 <= m, n <= 300`$b$, $b${"python": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        pass\n", "javascript": "/**\n * @param {character[][]} grid\n * @return {number}\n */\nvar numIslands = function(grid) {\n    \n};\n"}$b$::jsonb, '{matrix,dfs,bfs,union-find}', 41, array[$b$grid$b$]::text[], 'exact')
+- `1 <= m, n <= 300`$b$, $b${"python": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        pass\n", "javascript": "/**\n * @param {character[][]} grid\n * @return {number}\n */\nvar numIslands = function(grid) {\n    \n};\n", "java": "class Solution {\n    public int numIslands(char[][] grid) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int numIslands(vector<vector<char>>& grid) {\n        \n    }\n};\n"}$b$::jsonb, '{matrix,dfs,bfs,union-find}', 41, array[$b$grid$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'number-of-islands');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1828,6 +3034,54 @@ $b$, $b$var numIslands = function(grid) {
     return c;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'number-of-islands'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        char[][] __a0 = __B.caa(__args.get(0));
+        int __res = new Solution().numIslands(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public int numIslands(char[][] grid) {
+        int count = 0;
+        for (int i = 0; i < grid.length; i++)
+            for (int j = 0; j < grid[0].length; j++)
+                if (grid[i][j] == '1') { count++; sink(grid, i, j); }
+        return count;
+    }
+    private void sink(char[][] g, int i, int j) {
+        if (i < 0 || j < 0 || i >= g.length || j >= g[0].length || g[i][j] != '1') return;
+        g[i][j] = '0';
+        sink(g, i + 1, j); sink(g, i - 1, j); sink(g, i, j + 1); sink(g, i, j - 1);
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'number-of-islands'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<char>> __a0 = __C<vector<vector<char>>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.numIslands(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    int numIslands(vector<vector<char>>& grid) {
+        int count = 0;
+        for (int i = 0; i < (int)grid.size(); i++)
+            for (int j = 0; j < (int)grid[0].size(); j++)
+                if (grid[i][j] == '1') { count++; sink(grid, i, j); }
+        return count;
+    }
+    void sink(vector<vector<char>>& g, int i, int j) {
+        if (i < 0 || j < 0 || i >= (int)g.size() || j >= (int)g[0].size() || g[i][j] != '1') return;
+        g[i][j] = '0';
+        sink(g, i + 1, j); sink(g, i - 1, j); sink(g, i, j + 1); sink(g, i, j - 1);
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 42. Clone Graph
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$clone-graph$b$, $b$Clone Graph$b$, 'medium', $b$You are given a reference to one node of a connected, undirected graph. Each node has an integer `val` and a list of `neighbors`. Return a **deep copy** of the whole graph: brand-new nodes with the same values and the same connections. None of the original nodes may appear in your copy.
@@ -1836,7 +3090,7 @@ In the tests, the graph is written as an adjacency list: node `i` (1-indexed) ha
 
 **Constraints**
 - `0 <= number of nodes <= 100`
-- Values are unique, there are no repeated edges or self-loops, and the graph is connected.$b$, $b${"python": "\"\"\"\n# Definition for a Node.\nclass Node:\n    def __init__(self, val = 0, neighbors = None):\n        self.val = val\n        self.neighbors = neighbors if neighbors is not None else []\n\"\"\"\n\nclass Solution:\n    def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:\n        pass\n", "javascript": "/**\n * // Definition for a _Node.\n * function _Node(val, neighbors) {\n *    this.val = val === undefined ? 0 : val;\n *    this.neighbors = neighbors === undefined ? [] : neighbors;\n * };\n */\n\n/**\n * @param {_Node} node\n * @return {_Node}\n */\nvar cloneGraph = function(node) {\n\n};\n"}$b$::jsonb, '{graph,dfs,bfs,hash-map}', 42, array[$b$adjList$b$]::text[], 'exact')
+- Values are unique, there are no repeated edges or self-loops, and the graph is connected.$b$, $b${"python": "\"\"\"\n# Definition for a Node.\nclass Node:\n    def __init__(self, val = 0, neighbors = None):\n        self.val = val\n        self.neighbors = neighbors if neighbors is not None else []\n\"\"\"\n\nclass Solution:\n    def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:\n        pass\n", "javascript": "/**\n * // Definition for a _Node.\n * function _Node(val, neighbors) {\n *    this.val = val === undefined ? 0 : val;\n *    this.neighbors = neighbors === undefined ? [] : neighbors;\n * };\n */\n\n/**\n * @param {_Node} node\n * @return {_Node}\n */\nvar cloneGraph = function(node) {\n\n};\n", "java": "/*\n// Definition for a Node.\nclass Node {\n    public int val;\n    public List<Node> neighbors;\n    public Node() {\n        val = 0;\n        neighbors = new ArrayList<Node>();\n    }\n    public Node(int _val) {\n        val = _val;\n        neighbors = new ArrayList<Node>();\n    }\n    public Node(int _val, ArrayList<Node> _neighbors) {\n        val = _val;\n        neighbors = _neighbors;\n    }\n}\n*/\n\nclass Solution {\n    public Node cloneGraph(Node node) {\n\n    }\n}\n", "cpp": "/*\n// Definition for a Node.\nclass Node {\npublic:\n    int val;\n    vector<Node*> neighbors;\n    Node() {\n        val = 0;\n        neighbors = vector<Node*>();\n    }\n    Node(int _val) {\n        val = _val;\n        neighbors = vector<Node*>();\n    }\n    Node(int _val, vector<Node*> _neighbors) {\n        val = _val;\n        neighbors = _neighbors;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    Node* cloneGraph(Node* node) {\n\n    }\n};\n"}$b$::jsonb, '{graph,dfs,bfs,hash-map}', 42, array[$b$adjList$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'clone-graph');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1902,6 +3156,85 @@ $b$, $b$var cloneGraph = function(node) {
     return copies.get(node);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'clone-graph'), 'java', $b$class Node {
+    public int val;
+    public List<Node> neighbors;
+    public Node() { val = 0; neighbors = new ArrayList<Node>(); }
+    public Node(int _val) { val = _val; neighbors = new ArrayList<Node>(); }
+    public Node(int _val, ArrayList<Node> _neighbors) { val = _val; neighbors = _neighbors; }
+}$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __adj = __B.L(__args.get(0));
+        Node[] __orig = new Node[__adj.size()];
+        for (int i = 0; i < __orig.length; i++) __orig[i] = new Node(i + 1);
+        for (int i = 0; i < __orig.length; i++) for (Object j : __B.L(__adj.get(i))) __orig[i].neighbors.add(__orig[__B.i(j) - 1]);
+        Node __res = new Solution().cloneGraph(__orig.length > 0 ? __orig[0] : null);
+        Set<Node> __ids = Collections.newSetFromMap(new IdentityHashMap<>()); __ids.addAll(Arrays.asList(__orig));
+        Set<Node> __seen = Collections.newSetFromMap(new IdentityHashMap<>()); ArrayDeque<Node> __st = new ArrayDeque<>();
+        if (__res != null) __st.push(__res);
+        boolean __shared = false;
+        while (!__st.isEmpty()) { Node n = __st.pop(); if (!__seen.add(n)) continue; if (__ids.contains(n)) __shared = true; for (Node x : n.neighbors) __st.push(x); }
+        if (__shared) __B.print("not a deep copy: your graph reuses original nodes");
+        else {
+            Object[] __out = new Object[__seen.size()];
+            for (Node n : __seen) { List<Integer> nb = new ArrayList<>(); for (Node x : n.neighbors) nb.add(x.val); __out[n.val - 1] = nb; }
+            __B.print(__out);
+        }
+    }
+}
+$b$, $b$class Solution {
+    private Map<Node, Node> copies = new HashMap<>();
+    public Node cloneGraph(Node node) {
+        if (node == null) return null;
+        if (copies.containsKey(node)) return copies.get(node);
+        Node c = new Node(node.val);
+        copies.put(node, c);
+        for (Node x : node.neighbors) c.neighbors.add(cloneGraph(x));
+        return c;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'clone-graph'), 'cpp', $b$class Node {
+public:
+    int val;
+    vector<Node*> neighbors;
+    Node() { val = 0; neighbors = vector<Node*>(); }
+    Node(int _val) { val = _val; neighbors = vector<Node*>(); }
+    Node(int _val, vector<Node*> _neighbors) { val = _val; neighbors = _neighbors; }
+};$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __adj = __args.a[0].a;
+    vector<Node*> __orig;
+    for (size_t i = 0; i < __adj.size(); i++) __orig.push_back(new Node((int)i + 1));
+    for (size_t i = 0; i < __adj.size(); i++) for (const auto& j : __adj[i].a) __orig[i]->neighbors.push_back(__orig[j.i - 1]);
+    Solution __sol;
+    Node* __res = __sol.cloneGraph(__orig.empty() ? nullptr : __orig[0]);
+    set<Node*> __ids(__orig.begin(), __orig.end()), __seen;
+    vector<Node*> __st; if (__res) __st.push_back(__res);
+    bool __shared = false;
+    while (!__st.empty()) { Node* n = __st.back(); __st.pop_back(); if (!__seen.insert(n).second) continue; if (__ids.count(n)) __shared = true; for (Node* x : n->neighbors) __st.push_back(x); }
+    if (__shared) __print(string("not a deep copy: your graph reuses original nodes"));
+    else {
+        vector<vector<int>> __out(__seen.size());
+        for (Node* n : __seen) { vector<int> nb; for (Node* x : n->neighbors) nb.push_back(x->val); __out[n->val - 1] = nb; }
+        __print(__out);
+    }
+    return 0;
+}
+$b$, $b$class Solution {
+    unordered_map<Node*, Node*> copies;
+public:
+    Node* cloneGraph(Node* node) {
+        if (!node) return nullptr;
+        if (copies.count(node)) return copies[node];
+        Node* c = copies[node] = new Node(node->val);
+        for (Node* x : node->neighbors) c->neighbors.push_back(cloneGraph(x));
+        return c;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 43. Rotting Oranges
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$rotting-oranges$b$, $b$Rotting Oranges$b$, 'medium', $b$Each cell of an `m x n` grid is `0` (empty), `1` (fresh orange) or `2` (rotten orange). Every minute, any fresh orange next to a rotten one (up, down, left or right) becomes rotten.
@@ -1909,7 +3242,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 Return the number of minutes until no fresh orange remains, or `-1` if some orange can never rot.
 
 **Constraints**
-- `1 <= m, n <= 10`$b$, $b${"python": "class Solution:\n    def orangesRotting(self, grid: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar orangesRotting = function(grid) {\n    \n};\n"}$b$::jsonb, '{matrix,bfs}', 43, array[$b$grid$b$]::text[], 'exact')
+- `1 <= m, n <= 10`$b$, $b${"python": "class Solution:\n    def orangesRotting(self, grid: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar orangesRotting = function(grid) {\n    \n};\n", "java": "class Solution {\n    public int orangesRotting(int[][] grid) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int orangesRotting(vector<vector<int>>& grid) {\n        \n    }\n};\n"}$b$::jsonb, '{matrix,bfs}', 43, array[$b$grid$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'rotting-oranges');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -1961,6 +3294,27 @@ $b$, $b$var orangesRotting = function(grid) {
     }
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'rotting-oranges'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int __res = new Solution().orangesRotting(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'rotting-oranges'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.orangesRotting(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 44. Course Schedule
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$course-schedule$b$, $b$Course Schedule$b$, 'medium', $b$There are `numCourses` courses labeled `0` to `numCourses - 1`. Each pair `prerequisites[i] = [a, b]` means you must finish course `b` before taking course `a`.
@@ -1970,7 +3324,7 @@ Return `true` if it is possible to finish every course.
 **Constraints**
 - `1 <= numCourses <= 2000`
 - `0 <= prerequisites.length <= 5000`
-- All pairs are distinct.$b$, $b${"python": "class Solution:\n    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:\n        pass\n", "javascript": "/**\n * @param {number} numCourses\n * @param {number[][]} prerequisites\n * @return {boolean}\n */\nvar canFinish = function(numCourses, prerequisites) {\n    \n};\n"}$b$::jsonb, '{graph,topological-sort,dfs,bfs}', 44, array[$b$numCourses$b$, $b$prerequisites$b$]::text[], 'exact')
+- All pairs are distinct.$b$, $b${"python": "class Solution:\n    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:\n        pass\n", "javascript": "/**\n * @param {number} numCourses\n * @param {number[][]} prerequisites\n * @return {boolean}\n */\nvar canFinish = function(numCourses, prerequisites) {\n    \n};\n", "java": "class Solution {\n    public boolean canFinish(int numCourses, int[][] prerequisites) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {\n        \n    }\n};\n"}$b$::jsonb, '{graph,topological-sort,dfs,bfs}', 44, array[$b$numCourses$b$, $b$prerequisites$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'course-schedule');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2012,6 +3366,29 @@ $b$, $b$var canFinish = function(numCourses, prerequisites) {
     return true;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'course-schedule'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int __a0 = __B.i(__args.get(0));
+        int[][] __a1 = __B.iaa(__args.get(1));
+        boolean __res = new Solution().canFinish(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'course-schedule'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    int __a0 = __C<int>::go(__args.a[0]);
+    vector<vector<int>> __a1 = __C<vector<vector<int>>>::go(__args.a[1]);
+    Solution __sol;
+    bool __res = __sol.canFinish(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 45. Pacific Atlantic Water Flow
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$pacific-atlantic-water-flow$b$, $b$Pacific Atlantic Water Flow$b$, 'medium', $b$An `m x n` island has the **Pacific** ocean along its top and left edges and the **Atlantic** along its bottom and right edges. `heights[r][c]` is the height of each cell.
@@ -2022,7 +3399,7 @@ Return the coordinates `[r, c]` of every cell from which water can reach **both*
 
 **Constraints**
 - `1 <= m, n <= 200`
-- `0 <= heights[r][c] <= 10^5`$b$, $b${"python": "class Solution:\n    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[][]} heights\n * @return {number[][]}\n */\nvar pacificAtlantic = function(heights) {\n    \n};\n"}$b$::jsonb, '{matrix,dfs,bfs}', 45, array[$b$heights$b$]::text[], 'unordered')
+- `0 <= heights[r][c] <= 10^5`$b$, $b${"python": "class Solution:\n    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[][]} heights\n * @return {number[][]}\n */\nvar pacificAtlantic = function(heights) {\n    \n};\n", "java": "class Solution {\n    public List<List<Integer>> pacificAtlantic(int[][] heights) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<int>> pacificAtlantic(vector<vector<int>>& heights) {\n        \n    }\n};\n"}$b$::jsonb, '{matrix,dfs,bfs}', 45, array[$b$heights$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'pacific-atlantic-water-flow');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2072,6 +3449,27 @@ $b$, $b$var pacificAtlantic = function(heights) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'pacific-atlantic-water-flow'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        List<List<Integer>> __res = new Solution().pacificAtlantic(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'pacific-atlantic-water-flow'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<int>> __res = __sol.pacificAtlantic(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 46. Word Search
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$word-search$b$, $b$Word Search$b$, 'medium', $b$Given an `m x n` grid of letters `board` and a string `word`, return `true` if `word` can be spelled by moving between **horizontally or vertically adjacent** cells. Each cell may be used at most once in a single word.
@@ -2081,7 +3479,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `1 <= word.length <= 15`
 - Letters are upper- and lowercase English.
 
-**Follow-up:** how would you prune the search to handle bigger boards?$b$, $b${"python": "class Solution:\n    def exist(self, board: List[List[str]], word: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {character[][]} board\n * @param {string} word\n * @return {boolean}\n */\nvar exist = function(board, word) {\n    \n};\n"}$b$::jsonb, '{matrix,backtracking}', 46, array[$b$board$b$, $b$word$b$]::text[], 'exact')
+**Follow-up:** how would you prune the search to handle bigger boards?$b$, $b${"python": "class Solution:\n    def exist(self, board: List[List[str]], word: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {character[][]} board\n * @param {string} word\n * @return {boolean}\n */\nvar exist = function(board, word) {\n    \n};\n", "java": "class Solution {\n    public boolean exist(char[][] board, String word) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool exist(vector<vector<char>>& board, string word) {\n        \n    }\n};\n"}$b$::jsonb, '{matrix,backtracking}', 46, array[$b$board$b$, $b$word$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'word-search');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2129,6 +3527,29 @@ $b$, $b$var exist = function(board, word) {
     return false;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'word-search'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        char[][] __a0 = __B.caa(__args.get(0));
+        String __a1 = __B.s(__args.get(1));
+        boolean __res = new Solution().exist(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'word-search'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<char>> __a0 = __C<vector<vector<char>>>::go(__args.a[0]);
+    string __a1 = __C<string>::go(__args.a[1]);
+    Solution __sol;
+    bool __res = __sol.exist(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 47. Course Schedule II
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$course-schedule-ii$b$, $b$Course Schedule II$b$, 'medium', $b$There are `numCourses` courses labeled `0` to `numCourses - 1`. Each pair `prerequisites[i] = [a, b]` means course `b` must be taken before course `a`.
@@ -2138,7 +3559,7 @@ Return an order in which you can take all the courses. If several orders work, a
 **Constraints**
 - `1 <= numCourses <= 2000`
 - `0 <= prerequisites.length <= numCourses * (numCourses - 1)`
-- All pairs are distinct.$b$, $b${"python": "class Solution:\n    def findOrder(self, numCourses: int, prerequisites: List[List[int]]) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number} numCourses\n * @param {number[][]} prerequisites\n * @return {number[]}\n */\nvar findOrder = function(numCourses, prerequisites) {\n    \n};\n"}$b$::jsonb, '{graph,topological-sort,bfs,dfs}', 47, array[$b$numCourses$b$, $b$prerequisites$b$]::text[], 'topo')
+- All pairs are distinct.$b$, $b${"python": "class Solution:\n    def findOrder(self, numCourses: int, prerequisites: List[List[int]]) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number} numCourses\n * @param {number[][]} prerequisites\n * @return {number[]}\n */\nvar findOrder = function(numCourses, prerequisites) {\n    \n};\n", "java": "class Solution {\n    public int[] findOrder(int numCourses, int[][] prerequisites) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {\n        \n    }\n};\n"}$b$::jsonb, '{graph,topological-sort,bfs,dfs}', 47, array[$b$numCourses$b$, $b$prerequisites$b$]::text[], 'topo')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'course-schedule-ii');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2181,6 +3602,29 @@ $b$, $b$var findOrder = function(numCourses, prerequisites) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'course-schedule-ii'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int __a0 = __B.i(__args.get(0));
+        int[][] __a1 = __B.iaa(__args.get(1));
+        int[] __res = new Solution().findOrder(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'course-schedule-ii'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    int __a0 = __C<int>::go(__args.a[0]);
+    vector<vector<int>> __a1 = __C<vector<vector<int>>>::go(__args.a[1]);
+    Solution __sol;
+    vector<int> __res = __sol.findOrder(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 48. Search in Rotated Sorted Array
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$search-in-rotated-sorted-array$b$, $b$Search in Rotated Sorted Array$b$, 'medium', $b$An ascending array of **distinct** integers has been rotated at some unknown pivot, so `[0,1,2,4,5,6,7]` might become `[4,5,6,7,0,1,2]`.
@@ -2189,7 +3633,7 @@ Given the rotated array `nums` and a `target`, return the index of `target`, or 
 
 **Constraints**
 - `1 <= nums.length <= 5000`
-- `-10^4 <= nums[i], target <= 10^4`$b$, $b${"python": "class Solution:\n    def search(self, nums: List[int], target: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number}\n */\nvar search = function(nums, target) {\n    \n};\n"}$b$::jsonb, '{array,binary-search}', 48, array[$b$nums$b$, $b$target$b$]::text[], 'exact')
+- `-10^4 <= nums[i], target <= 10^4`$b$, $b${"python": "class Solution:\n    def search(self, nums: List[int], target: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number}\n */\nvar search = function(nums, target) {\n    \n};\n", "java": "class Solution {\n    public int search(int[] nums, int target) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int search(vector<int>& nums, int target) {\n        \n    }\n};\n"}$b$::jsonb, '{array,binary-search}', 48, array[$b$nums$b$, $b$target$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'search-in-rotated-sorted-array');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2233,6 +3677,29 @@ $b$, $b$var search = function(nums, target) {
     return nums.indexOf(target);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'search-in-rotated-sorted-array'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int __res = new Solution().search(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'search-in-rotated-sorted-array'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.search(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 49. House Robber
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$house-robber$b$, $b$House Robber$b$, 'medium', $b$Houses along a street hold `nums[i]` dollars each. You cannot rob two **adjacent** houses on the same night because that would trigger the alarms.
@@ -2241,7 +3708,7 @@ Return the most money you can take without robbing two neighbors.
 
 **Constraints**
 - `1 <= nums.length <= 100`
-- `0 <= nums[i] <= 400`$b$, $b${"python": "class Solution:\n    def rob(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar rob = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,dynamic-programming}', 49, array[$b$nums$b$]::text[], 'exact')
+- `0 <= nums[i] <= 400`$b$, $b${"python": "class Solution:\n    def rob(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar rob = function(nums) {\n    \n};\n", "java": "class Solution {\n    public int rob(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int rob(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,dynamic-programming}', 49, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'house-robber');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2272,6 +3739,27 @@ $b$, $b$var rob = function(nums) {
     return dp[nums.length - 1];
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'house-robber'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __res = new Solution().rob(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'house-robber'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.rob(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 50. Maximum Product Subarray
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$maximum-product-subarray$b$, $b$Maximum Product Subarray$b$, 'medium', $b$Given an integer array `nums`, return the largest product of any non-empty **contiguous** subarray.
@@ -2279,7 +3767,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 **Constraints**
 - `1 <= nums.length <= 2 * 10^4`
 - `-10 <= nums[i] <= 10`
-- Every subarray's product fits in a 32-bit integer.$b$, $b${"python": "class Solution:\n    def maxProduct(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar maxProduct = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,dynamic-programming}', 50, array[$b$nums$b$]::text[], 'exact')
+- Every subarray's product fits in a 32-bit integer.$b$, $b${"python": "class Solution:\n    def maxProduct(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar maxProduct = function(nums) {\n    \n};\n", "java": "class Solution {\n    public int maxProduct(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int maxProduct(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,dynamic-programming}', 50, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'maximum-product-subarray');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2312,13 +3800,34 @@ $b$, $b$var maxProduct = function(nums) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'maximum-product-subarray'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __res = new Solution().maxProduct(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'maximum-product-subarray'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.maxProduct(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 51. Longest Subarray of 1's After Deleting One Element
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$longest-subarray-of-1s-after-deleting-one-element$b$, $b$Longest Subarray of 1's After Deleting One Element$b$, 'medium', $b$Given a binary array `nums`, you **must** delete exactly one element. Return the length of the longest run of consecutive `1`s you can end up with (it may be `0`).
 
 **Constraints**
 - `1 <= nums.length <= 10^5`
-- `nums[i]` is `0` or `1`.$b$, $b${"python": "class Solution:\n    def longestSubarray(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar longestSubarray = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,sliding-window}', 51, array[$b$nums$b$]::text[], 'exact')
+- `nums[i]` is `0` or `1`.$b$, $b${"python": "class Solution:\n    def longestSubarray(self, nums: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar longestSubarray = function(nums) {\n    \n};\n", "java": "class Solution {\n    public int longestSubarray(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int longestSubarray(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,sliding-window}', 51, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'longest-subarray-of-1s-after-deleting-one-element');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2355,6 +3864,27 @@ $b$, $b$var longestSubarray = function(nums) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'longest-subarray-of-1s-after-deleting-one-element'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __res = new Solution().longestSubarray(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'longest-subarray-of-1s-after-deleting-one-element'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.longestSubarray(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 52. Minimum Remove to Make Valid Parentheses
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$minimum-remove-to-make-valid-parentheses$b$, $b$Minimum Remove to Make Valid Parentheses$b$, 'medium', $b$`s` contains lowercase letters plus `'('` and `')'`. Delete the **fewest** parentheses possible so that the remaining string has balanced parentheses, and return it. Letters must never be deleted.
@@ -2362,7 +3892,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 If several results are possible, any of them is accepted.
 
 **Constraints**
-- `1 <= s.length <= 10^5`$b$, $b${"python": "class Solution:\n    def minRemoveToMakeValid(self, s: str) -> str:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar minRemoveToMakeValid = function(s) {\n    \n};\n"}$b$::jsonb, '{string,stack}', 52, array[$b$s$b$]::text[], 'min_remove_parens')
+- `1 <= s.length <= 10^5`$b$, $b${"python": "class Solution:\n    def minRemoveToMakeValid(self, s: str) -> str:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar minRemoveToMakeValid = function(s) {\n    \n};\n", "java": "class Solution {\n    public String minRemoveToMakeValid(String s) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    string minRemoveToMakeValid(string s) {\n        \n    }\n};\n"}$b$::jsonb, '{string,stack}', 52, array[$b$s$b$]::text[], 'min_remove_parens')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'minimum-remove-to-make-valid-parentheses');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2403,6 +3933,27 @@ $b$, $b$var minRemoveToMakeValid = function(s) {
     return res.reverse().join('');
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'minimum-remove-to-make-valid-parentheses'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __res = new Solution().minRemoveToMakeValid(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'minimum-remove-to-make-valid-parentheses'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    string __res = __sol.minRemoveToMakeValid(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 53. 132 Pattern
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$132-pattern$b$, $b$132 Pattern$b$, 'medium', $b$A **132 pattern** is three positions `i < j < k` with `nums[i] < nums[k] < nums[j]`: small, then big, then middle.
@@ -2411,7 +3962,7 @@ Given `nums`, return `true` if it contains a 132 pattern.
 
 **Constraints**
 - `1 <= nums.length <= 2 * 10^5`
-- `-10^9 <= nums[i] <= 10^9`$b$, $b${"python": "class Solution:\n    def find132pattern(self, nums: List[int]) -> bool:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {boolean}\n */\nvar find132pattern = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,stack,monotonic-stack}', 53, array[$b$nums$b$]::text[], 'exact')
+- `-10^9 <= nums[i] <= 10^9`$b$, $b${"python": "class Solution:\n    def find132pattern(self, nums: List[int]) -> bool:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {boolean}\n */\nvar find132pattern = function(nums) {\n    \n};\n", "java": "class Solution {\n    public boolean find132pattern(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool find132pattern(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,stack,monotonic-stack}', 53, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = '132-pattern');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2450,6 +4001,27 @@ $b$, $b$var find132pattern = function(nums) {
     return false;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = '132-pattern'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        boolean __res = new Solution().find132pattern(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = '132-pattern'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.find132pattern(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 54. Merge Intervals
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$merge-intervals$b$, $b$Merge Intervals$b$, 'medium', $b$Given a list of intervals `[start, end]`, merge every group of overlapping intervals and return the resulting non-overlapping intervals. Intervals that only touch, like `[1,4]` and `[4,5]`, count as overlapping.
@@ -2458,7 +4030,7 @@ The result can be in any order.
 
 **Constraints**
 - `1 <= intervals.length <= 10^4`
-- `0 <= start <= end <= 10^4`$b$, $b${"python": "class Solution:\n    def merge(self, intervals: List[List[int]]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[][]} intervals\n * @return {number[][]}\n */\nvar merge = function(intervals) {\n    \n};\n"}$b$::jsonb, '{array,sorting,intervals}', 54, array[$b$intervals$b$]::text[], 'unordered')
+- `0 <= start <= end <= 10^4`$b$, $b${"python": "class Solution:\n    def merge(self, intervals: List[List[int]]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[][]} intervals\n * @return {number[][]}\n */\nvar merge = function(intervals) {\n    \n};\n", "java": "class Solution {\n    public int[][] merge(int[][] intervals) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<int>> merge(vector<vector<int>>& intervals) {\n        \n    }\n};\n"}$b$::jsonb, '{array,sorting,intervals}', 54, array[$b$intervals$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'merge-intervals');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2496,13 +4068,34 @@ $b$, $b$var merge = function(intervals) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'merge-intervals'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int[][] __res = new Solution().merge(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'merge-intervals'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<int>> __res = __sol.merge(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 55. Insert Interval
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$insert-interval$b$, $b$Insert Interval$b$, 'medium', $b$`intervals` is a list of non-overlapping intervals sorted by start. Insert `newInterval`, merging wherever it overlaps, and return the list. It must still be sorted and non-overlapping.
 
 **Constraints**
 - `0 <= intervals.length <= 10^4`
-- `0 <= start <= end <= 10^5`$b$, $b${"python": "class Solution:\n    def insert(self, intervals: List[List[int]], newInterval: List[int]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[][]} intervals\n * @param {number[]} newInterval\n * @return {number[][]}\n */\nvar insert = function(intervals, newInterval) {\n    \n};\n"}$b$::jsonb, '{array,intervals}', 55, array[$b$intervals$b$, $b$newInterval$b$]::text[], 'exact')
+- `0 <= start <= end <= 10^5`$b$, $b${"python": "class Solution:\n    def insert(self, intervals: List[List[int]], newInterval: List[int]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[][]} intervals\n * @param {number[]} newInterval\n * @return {number[][]}\n */\nvar insert = function(intervals, newInterval) {\n    \n};\n", "java": "class Solution {\n    public int[][] insert(int[][] intervals, int[] newInterval) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<int>> insert(vector<vector<int>>& intervals, vector<int>& newInterval) {\n        \n    }\n};\n"}$b$::jsonb, '{array,intervals}', 55, array[$b$intervals$b$, $b$newInterval$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'insert-interval');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2544,6 +4137,29 @@ $b$, $b$var insert = function(intervals, newInterval) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'insert-interval'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int[] __a1 = __B.ia(__args.get(1));
+        int[][] __res = new Solution().insert(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'insert-interval'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    vector<int> __a1 = __C<vector<int>>::go(__args.a[1]);
+    Solution __sol;
+    vector<vector<int>> __res = __sol.insert(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 56. Implement Trie (Prefix Tree)
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$implement-trie-prefix-tree$b$, $b$Implement Trie (Prefix Tree)$b$, 'medium', $b$A **trie** stores strings so that prefix lookups are fast. Implement the `Trie` class:
@@ -2556,7 +4172,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 
 **Constraints**
 - `1 <= word.length, prefix.length <= 2000`, lowercase letters
-- At most `3 * 10^4` calls in total.$b$, $b${"python": "class Trie:\n\n    def __init__(self):\n        pass\n\n    def insert(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass\n\n    def startsWith(self, prefix: str) -> bool:\n        pass\n", "javascript": "class Trie {\n    constructor() {\n        \n    }\n\n    /**\n     * @param {string} word\n     * @return {void}\n     */\n    insert(word) {\n        \n    }\n\n    /**\n     * @param {string} word\n     * @return {boolean}\n     */\n    search(word) {\n        \n    }\n\n    /**\n     * @param {string} prefix\n     * @return {boolean}\n     */\n    startsWith(prefix) {\n        \n    }\n}\n"}$b$::jsonb, '{trie,design,string}', 56, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
+- At most `3 * 10^4` calls in total.$b$, $b${"python": "class Trie:\n\n    def __init__(self):\n        pass\n\n    def insert(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass\n\n    def startsWith(self, prefix: str) -> bool:\n        pass\n", "javascript": "class Trie {\n    constructor() {\n        \n    }\n\n    /**\n     * @param {string} word\n     * @return {void}\n     */\n    insert(word) {\n        \n    }\n\n    /**\n     * @param {string} word\n     * @return {boolean}\n     */\n    search(word) {\n        \n    }\n\n    /**\n     * @param {string} prefix\n     * @return {boolean}\n     */\n    startsWith(prefix) {\n        \n    }\n}\n", "java": "class Trie {\n\n    public Trie() {\n        \n    }\n    \n    public void insert(String word) {\n        \n    }\n    \n    public boolean search(String word) {\n        \n    }\n    \n    public boolean startsWith(String prefix) {\n        \n    }\n}\n", "cpp": "class Trie {\npublic:\n    Trie() {\n        \n    }\n    \n    void insert(string word) {\n        \n    }\n    \n    bool search(string word) {\n        \n    }\n    \n    bool startsWith(string prefix) {\n        \n    }\n};\n"}$b$::jsonb, '{trie,design,string}', 56, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'implement-trie-prefix-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2602,12 +4218,83 @@ $b$, $b$class Trie {
     startsWith(prefix) { for (const w of this.words) if (w.startsWith(prefix)) return true; return false; }
 }$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'implement-trie-prefix-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __ops = __B.L(__args.get(0)), __vals = __B.L(__args.get(1));
+        Trie __obj = new Trie();
+        List<Object> __out = new ArrayList<>(); __out.add(null);
+        for (int __i = 1; __i < __ops.size(); __i++) {
+            List<Object> __v = __B.L(__vals.get(__i));
+            switch (__B.s(__ops.get(__i))) {
+                case "insert": { String __m0 = __B.s(__v.get(0)); __obj.insert(__m0); __out.add(null); break; }
+                case "search": { String __m0 = __B.s(__v.get(0)); __out.add(__obj.search(__m0)); break; }
+                case "startsWith": { String __m0 = __B.s(__v.get(0)); __out.add(__obj.startsWith(__m0)); break; }
+                default: throw new RuntimeException("unknown operation");
+            }
+        }
+        __B.print(__out);
+    }
+}
+$b$, $b$class Trie {
+    private Map<Character, Trie> kids = new HashMap<>();
+    private boolean end;
+    public Trie() {}
+    public void insert(String word) {
+        Trie n = this;
+        for (char c : word.toCharArray()) n = n.kids.computeIfAbsent(c, k -> new Trie());
+        n.end = true;
+    }
+    private Trie walk(String s) {
+        Trie n = this;
+        for (char c : s.toCharArray()) { n = n.kids.get(c); if (n == null) return null; }
+        return n;
+    }
+    public boolean search(String word) { Trie n = walk(word); return n != null && n.end; }
+    public boolean startsWith(String prefix) { return walk(prefix) != null; }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'implement-trie-prefix-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __ops = __args.a[0].a; const vector<__J>& __vals = __args.a[1].a;
+    Trie* __obj = new Trie();
+    vector<string> __out{"null"};
+    for (size_t __i = 1; __i < __ops.size(); __i++) {
+        const string& __op = __ops[__i].s; const vector<__J>& __v = __vals[__i].a;
+        if (__op == "insert") { string __m0 = __C<string>::go(__v[0]); __obj->insert(__m0); __out.push_back("null"); }
+        else if (__op == "search") { string __m0 = __C<string>::go(__v[0]); __out.push_back(__json(__obj->search(__m0))); }
+        else if (__op == "startsWith") { string __m0 = __C<string>::go(__v[0]); __out.push_back(__json(__obj->startsWith(__m0))); }
+    }
+    string __o = "["; for (size_t __i = 0; __i < __out.size(); __i++) { if (__i) __o += ','; __o += __out[__i]; } __o += ']';
+    __print_raw(__o);
+    return 0;
+}
+$b$, $b$class Trie {
+    map<char, Trie*> kids;
+    bool end = false;
+    Trie* walk(const string& s) {
+        Trie* n = this;
+        for (char c : s) { auto it = n->kids.find(c); if (it == n->kids.end()) return nullptr; n = it->second; }
+        return n;
+    }
+public:
+    Trie() {}
+    void insert(string word) {
+        Trie* n = this;
+        for (char c : word) { if (!n->kids.count(c)) n->kids[c] = new Trie(); n = n->kids[c]; }
+        n->end = true;
+    }
+    bool search(string word) { Trie* n = walk(word); return n && n->end; }
+    bool startsWith(string prefix) { return walk(prefix) != nullptr; }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 57. Spiral Matrix
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$spiral-matrix$b$, $b$Spiral Matrix$b$, 'medium', $b$Given an `m x n` matrix, return all of its elements in **clockwise spiral** order, starting at the top-left corner.
 
 **Constraints**
-- `1 <= m, n <= 10`$b$, $b${"python": "class Solution:\n    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[][]} matrix\n * @return {number[]}\n */\nvar spiralOrder = function(matrix) {\n    \n};\n"}$b$::jsonb, '{array,matrix,simulation}', 57, array[$b$matrix$b$]::text[], 'exact')
+- `1 <= m, n <= 10`$b$, $b${"python": "class Solution:\n    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[][]} matrix\n * @return {number[]}\n */\nvar spiralOrder = function(matrix) {\n    \n};\n", "java": "class Solution {\n    public List<Integer> spiralOrder(int[][] matrix) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<int> spiralOrder(vector<vector<int>>& matrix) {\n        \n    }\n};\n"}$b$::jsonb, '{array,matrix,simulation}', 57, array[$b$matrix$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'spiral-matrix');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2646,13 +4333,34 @@ $b$, $b$var spiralOrder = function(matrix) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'spiral-matrix'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        List<Integer> __res = new Solution().spiralOrder(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'spiral-matrix'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    vector<int> __res = __sol.spiralOrder(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 58. Rotate Image
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$rotate-image$b$, $b$Rotate Image$b$, 'medium', $b$Rotate the `n x n` image `matrix` by 90 degrees **clockwise**, in place. Do not allocate another matrix. The judge reads `matrix` after your function returns.
 
 **Constraints**
 - `1 <= n <= 20`
-- `-1000 <= matrix[i][j] <= 1000`$b$, $b${"python": "class Solution:\n    def rotate(self, matrix: List[List[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify matrix in-place instead.\n        \"\"\"\n", "javascript": "/**\n * @param {number[][]} matrix\n * @return {void} Do not return anything, modify matrix in-place instead.\n */\nvar rotate = function(matrix) {\n    \n};\n"}$b$::jsonb, '{array,matrix,math}', 58, array[$b$matrix$b$]::text[], 'exact')
+- `-1000 <= matrix[i][j] <= 1000`$b$, $b${"python": "class Solution:\n    def rotate(self, matrix: List[List[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify matrix in-place instead.\n        \"\"\"\n", "javascript": "/**\n * @param {number[][]} matrix\n * @return {void} Do not return anything, modify matrix in-place instead.\n */\nvar rotate = function(matrix) {\n    \n};\n", "java": "class Solution {\n    public void rotate(int[][] matrix) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    void rotate(vector<vector<int>>& matrix) {\n        \n    }\n};\n"}$b$::jsonb, '{array,matrix,math}', 58, array[$b$matrix$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'rotate-image');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2680,6 +4388,40 @@ $b$, $b$var rotate = function(matrix) {
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) matrix[j][n - 1 - i] = copy[i][j];
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'rotate-image'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        new Solution().rotate(__a0);
+        __B.print(__a0);
+    }
+}
+$b$, $b$class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) { int t = matrix[i][j]; matrix[i][j] = matrix[j][i]; matrix[j][i] = t; }
+        for (int[] row : matrix) for (int a = 0, b = n - 1; a < b; a++, b--) { int t = row[a]; row[a] = row[b]; row[b] = t; }
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'rotate-image'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    __sol.rotate(__a0);
+    __print(__a0);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    void rotate(vector<vector<int>>& matrix) {
+        int n = matrix.size();
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) swap(matrix[i][j], matrix[j][i]);
+        for (auto& row : matrix) reverse(row.begin(), row.end());
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 59. Letter Combinations of a Phone Number
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$letter-combinations-of-a-phone-number$b$, $b$Letter Combinations of a Phone Number$b$, 'medium', $b$On a phone keypad, digits map to letters: `2: abc, 3: def, 4: ghi, 5: jkl, 6: mno, 7: pqrs, 8: tuv, 9: wxyz`.
@@ -2687,7 +4429,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 Given a string of digits from `2` to `9`, return every letter string it could spell, in any order. An empty input gives an empty list.
 
 **Constraints**
-- `0 <= digits.length <= 4`$b$, $b${"python": "class Solution:\n    def letterCombinations(self, digits: str) -> List[str]:\n        pass\n", "javascript": "/**\n * @param {string} digits\n * @return {string[]}\n */\nvar letterCombinations = function(digits) {\n    \n};\n"}$b$::jsonb, '{string,backtracking}', 59, array[$b$digits$b$]::text[], 'unordered')
+- `0 <= digits.length <= 4`$b$, $b${"python": "class Solution:\n    def letterCombinations(self, digits: str) -> List[str]:\n        pass\n", "javascript": "/**\n * @param {string} digits\n * @return {string[]}\n */\nvar letterCombinations = function(digits) {\n    \n};\n", "java": "class Solution {\n    public List<String> letterCombinations(String digits) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<string> letterCombinations(string digits) {\n        \n    }\n};\n"}$b$::jsonb, '{string,backtracking}', 59, array[$b$digits$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'letter-combinations-of-a-phone-number');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2719,6 +4461,53 @@ $b$, $b$var letterCombinations = function(digits) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'letter-combinations-of-a-phone-number'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        List<String> __res = new Solution().letterCombinations(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public List<String> letterCombinations(String digits) {
+        List<String> out = new ArrayList<>();
+        if (digits.isEmpty()) return out;
+        String[] keys = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+        out.add("");
+        for (char d : digits.toCharArray()) {
+            List<String> next = new ArrayList<>();
+            for (String p : out) for (char c : keys[d - '0'].toCharArray()) next.add(p + c);
+            out = next;
+        }
+        return out;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'letter-combinations-of-a-phone-number'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    vector<string> __res = __sol.letterCombinations(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    vector<string> letterCombinations(string digits) {
+        if (digits.empty()) return {};
+        const string keys[] = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+        vector<string> out{""};
+        for (char d : digits) {
+            vector<string> next;
+            for (auto& p : out) for (char c : keys[d - '0']) next.push_back(p + c);
+            out = next;
+        }
+        return out;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 60. One Edit Distance
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$one-edit-distance$b$, $b$One Edit Distance$b$, 'medium', $b$Given strings `s` and `t`, return `true` if they are **exactly one edit** apart. One edit means inserting one character, deleting one character, or replacing one character with a different one.
@@ -2727,7 +4516,7 @@ Identical strings are zero edits apart, so they return `false`.
 
 **Constraints**
 - `0 <= s.length, t.length <= 10^4`
-- lowercase letters, uppercase letters and digits$b$, $b${"python": "class Solution:\n    def isOneEditDistance(self, s: str, t: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {boolean}\n */\nvar isOneEditDistance = function(s, t) {\n    \n};\n"}$b$::jsonb, '{string,two-pointers}', 60, array[$b$s$b$, $b$t$b$]::text[], 'exact')
+- lowercase letters, uppercase letters and digits$b$, $b${"python": "class Solution:\n    def isOneEditDistance(self, s: str, t: str) -> bool:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {boolean}\n */\nvar isOneEditDistance = function(s, t) {\n    \n};\n", "java": "class Solution {\n    public boolean isOneEditDistance(String s, String t) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    bool isOneEditDistance(string s, string t) {\n        \n    }\n};\n"}$b$::jsonb, '{string,two-pointers}', 60, array[$b$s$b$, $b$t$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'one-edit-distance');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2769,6 +4558,29 @@ $b$, $b$var isOneEditDistance = function(s, t) {
     return dp[m][n] === 1;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'one-edit-distance'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __a1 = __B.s(__args.get(1));
+        boolean __res = new Solution().isOneEditDistance(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'one-edit-distance'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    string __a1 = __C<string>::go(__args.a[1]);
+    Solution __sol;
+    bool __res = __sol.isOneEditDistance(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 61. Container With Most Water
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$container-with-most-water$b$, $b$Container With Most Water$b$, 'medium', $b$You get `n` vertical lines, where line `i` stands at position `i` with height `height[i]`. Pick two lines that, together with the x-axis, hold the most water.
@@ -2777,7 +4589,7 @@ Return the largest amount of water such a container can store. The container can
 
 **Constraints**
 - `2 <= n <= 10^5`
-- `0 <= height[i] <= 10^4`$b$, $b${"python": "class Solution:\n    def maxArea(self, height: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} height\n * @return {number}\n */\nvar maxArea = function(height) {\n    \n};\n"}$b$::jsonb, '{array,two-pointers,greedy}', 61, array[$b$height$b$]::text[], 'exact')
+- `0 <= height[i] <= 10^4`$b$, $b${"python": "class Solution:\n    def maxArea(self, height: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} height\n * @return {number}\n */\nvar maxArea = function(height) {\n    \n};\n", "java": "class Solution {\n    public int maxArea(int[] height) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int maxArea(vector<int>& height) {\n        \n    }\n};\n"}$b$::jsonb, '{array,two-pointers,greedy}', 61, array[$b$height$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'container-with-most-water');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2811,6 +4623,27 @@ $b$, $b$var maxArea = function(height) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'container-with-most-water'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __res = new Solution().maxArea(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'container-with-most-water'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.maxArea(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 62. Combination Sum
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$combination-sum$b$, $b$Combination Sum$b$, 'medium', $b$Given an array of **distinct** positive integers `candidates` and a `target`, return every unique combination of candidates that adds up to `target`. Each candidate may be used **any number of times**.
@@ -2820,7 +4653,7 @@ Two combinations are the same if they use the same numbers the same number of ti
 **Constraints**
 - `1 <= candidates.length <= 30`
 - `2 <= candidates[i] <= 40`
-- `1 <= target <= 40`$b$, $b${"python": "class Solution:\n    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[]} candidates\n * @param {number} target\n * @return {number[][]}\n */\nvar combinationSum = function(candidates, target) {\n    \n};\n"}$b$::jsonb, '{array,backtracking}', 62, array[$b$candidates$b$, $b$target$b$]::text[], 'unordered_nested')
+- `1 <= target <= 40`$b$, $b${"python": "class Solution:\n    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[]} candidates\n * @param {number} target\n * @return {number[][]}\n */\nvar combinationSum = function(candidates, target) {\n    \n};\n", "java": "class Solution {\n    public List<List<Integer>> combinationSum(int[] candidates, int target) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {\n        \n    }\n};\n"}$b$::jsonb, '{array,backtracking}', 62, array[$b$candidates$b$, $b$target$b$]::text[], 'unordered_nested')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'combination-sum');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2861,13 +4694,36 @@ $b$, $b$var combinationSum = function(candidates, target) {
     return dp[target];
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'combination-sum'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        List<List<Integer>> __res = new Solution().combinationSum(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'combination-sum'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    vector<vector<int>> __res = __sol.combinationSum(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 63. Subsets
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$subsets$b$, $b$Subsets$b$, 'medium', $b$Given an array of **distinct** integers `nums`, return all of its subsets (the power set), including the empty set. There must be no duplicate subsets, and the answer can be in any order.
 
 **Constraints**
 - `1 <= nums.length <= 10`
-- `-10 <= nums[i] <= 10`$b$, $b${"python": "class Solution:\n    def subsets(self, nums: List[int]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number[][]}\n */\nvar subsets = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,backtracking,bit-manipulation}', 63, array[$b$nums$b$]::text[], 'unordered_nested')
+- `-10 <= nums[i] <= 10`$b$, $b${"python": "class Solution:\n    def subsets(self, nums: List[int]) -> List[List[int]]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number[][]}\n */\nvar subsets = function(nums) {\n    \n};\n", "java": "class Solution {\n    public List<List<Integer>> subsets(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<int>> subsets(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,backtracking,bit-manipulation}', 63, array[$b$nums$b$]::text[], 'unordered_nested')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'subsets');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2896,6 +4752,27 @@ $b$, $b$var subsets = function(nums) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'subsets'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        List<List<Integer>> __res = new Solution().subsets(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'subsets'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<int>> __res = __sol.subsets(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 64. Validate Binary Search Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$validate-binary-search-tree$b$, $b$Validate Binary Search Tree$b$, 'medium', $b$Given the `root` of a binary tree, return `true` if it is a valid **binary search tree**:
@@ -2906,7 +4783,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 
 **Constraints**
 - `1 <= number of nodes <= 10^4`
-- `-2^31 <= Node.val <= 2^31 - 1`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isValidBST(self, root: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nvar isValidBST = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,binary-search-tree,dfs}', 64, array[$b$root$b$]::text[], 'exact')
+- `-2^31 <= Node.val <= 2^31 - 1`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isValidBST(self, root: Optional[TreeNode]) -> bool:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nvar isValidBST = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public boolean isValidBST(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    bool isValidBST(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,binary-search-tree,dfs}', 64, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'validate-binary-search-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2941,6 +4818,27 @@ $b$, $b$var isValidBST = function(root) {
     return true;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'validate-binary-search-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        boolean __res = new Solution().isValidBST(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'validate-binary-search-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    bool __res = __sol.isValidBST(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 65. Lowest Common Ancestor of a Binary Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$lowest-common-ancestor-of-a-binary-tree$b$, $b$Lowest Common Ancestor of a Binary Tree$b$, 'medium', $b$Given a binary tree and two of its nodes `p` and `q`, return their **lowest common ancestor**: the deepest node that has both `p` and `q` as descendants. A node counts as a descendant of itself.
@@ -2949,7 +4847,7 @@ In the tests, `p` and `q` are given by value, and the judge passes you the actua
 
 **Constraints**
 - `2 <= number of nodes <= 10^5`
-- All values are unique, `p != q`, and both exist in the tree.$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def lowestCommonAncestor(self, root: Optional[TreeNode], p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {TreeNode} p\n * @param {TreeNode} q\n * @return {TreeNode}\n */\nvar lowestCommonAncestor = function(root, p, q) {\n    \n};\n"}$b$::jsonb, '{tree,dfs}', 65, array[$b$root$b$, $b$p$b$, $b$q$b$]::text[], 'exact')
+- All values are unique, `p != q`, and both exist in the tree.$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def lowestCommonAncestor(self, root: Optional[TreeNode], p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {TreeNode} p\n * @param {TreeNode} q\n * @return {TreeNode}\n */\nvar lowestCommonAncestor = function(root, p, q) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs}', 65, array[$b$root$b$, $b$p$b$, $b$q$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'lowest-common-ancestor-of-a-binary-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -2988,13 +4886,52 @@ $b$, $b$var lowestCommonAncestor = function(root, p, q) {
     return y;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'lowest-common-ancestor-of-a-binary-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        TreeNode __a1 = __B.find(__a0, __B.i(__args.get(1)));
+        TreeNode __a2 = __B.find(__a0, __B.i(__args.get(2)));
+        TreeNode __res = new Solution().lowestCommonAncestor(__a0, __a1, __a2);
+        if (__res == null) __B.print(null); else __B.print(__res.val);
+    }
+}
+$b$, $b$class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == p || root == q) return root;
+        TreeNode l = lowestCommonAncestor(root.left, p, q), r = lowestCommonAncestor(root.right, p, q);
+        return l == null ? r : r == null ? l : root;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'lowest-common-ancestor-of-a-binary-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    TreeNode* __a1 = __find(__a0, (int)__args.a[1].i);
+    TreeNode* __a2 = __find(__a0, (int)__args.a[2].i);
+    Solution __sol;
+    TreeNode* __res = __sol.lowestCommonAncestor(__a0, __a1, __a2);
+    if (__res == nullptr) __print_raw("null"); else __print(__res->val);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        if (!root || root == p || root == q) return root;
+        TreeNode* l = lowestCommonAncestor(root->left, p, q);
+        TreeNode* r = lowestCommonAncestor(root->right, p, q);
+        return !l ? r : !r ? l : root;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 66. Daily Temperatures
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$daily-temperatures$b$, $b$Daily Temperatures$b$, 'medium', $b$Given daily `temperatures`, return an array `answer` where `answer[i]` is how many days after day `i` you must wait for a **strictly warmer** day. Use `0` if no warmer day ever comes.
 
 **Constraints**
 - `1 <= temperatures.length <= 10^5`
-- `30 <= temperatures[i] <= 100`$b$, $b${"python": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} temperatures\n * @return {number[]}\n */\nvar dailyTemperatures = function(temperatures) {\n    \n};\n"}$b$::jsonb, '{array,stack,monotonic-stack}', 66, array[$b$temperatures$b$]::text[], 'exact')
+- `30 <= temperatures[i] <= 100`$b$, $b${"python": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} temperatures\n * @return {number[]}\n */\nvar dailyTemperatures = function(temperatures) {\n    \n};\n", "java": "class Solution {\n    public int[] dailyTemperatures(int[] temperatures) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<int> dailyTemperatures(vector<int>& temperatures) {\n        \n    }\n};\n"}$b$::jsonb, '{array,stack,monotonic-stack}', 66, array[$b$temperatures$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'daily-temperatures');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3024,6 +4961,27 @@ $b$, $b$var dailyTemperatures = function(temperatures) {
     return temperatures.map((t, i) => { for (let j = i + 1; j < temperatures.length; j++) if (temperatures[j] > t) return j - i; return 0; });
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'daily-temperatures'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int[] __res = new Solution().dailyTemperatures(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'daily-temperatures'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    vector<int> __res = __sol.dailyTemperatures(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 67. Meeting Rooms II
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$meeting-rooms-ii$b$, $b$Meeting Rooms II$b$, 'medium', $b$Given meeting times `intervals[i] = [start, end]`, return the minimum number of conference rooms needed so that every meeting has a room.
@@ -3032,7 +4990,7 @@ A meeting ending at time `t` frees its room for a meeting starting at `t`.
 
 **Constraints**
 - `1 <= intervals.length <= 10^4`
-- `0 <= start < end <= 10^6`$b$, $b${"python": "class Solution:\n    def minMeetingRooms(self, intervals: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} intervals\n * @return {number}\n */\nvar minMeetingRooms = function(intervals) {\n    \n};\n"}$b$::jsonb, '{array,sorting,heap,intervals}', 67, array[$b$intervals$b$]::text[], 'exact')
+- `0 <= start < end <= 10^6`$b$, $b${"python": "class Solution:\n    def minMeetingRooms(self, intervals: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} intervals\n * @return {number}\n */\nvar minMeetingRooms = function(intervals) {\n    \n};\n", "java": "class Solution {\n    public int minMeetingRooms(int[][] intervals) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int minMeetingRooms(vector<vector<int>>& intervals) {\n        \n    }\n};\n"}$b$::jsonb, '{array,sorting,heap,intervals}', 67, array[$b$intervals$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'meeting-rooms-ii');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3069,6 +5027,27 @@ $b$, $b$var minMeetingRooms = function(intervals) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'meeting-rooms-ii'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int __res = new Solution().minMeetingRooms(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'meeting-rooms-ii'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.minMeetingRooms(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 68. LRU Cache
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$lru-cache$b$, $b$LRU Cache$b$, 'medium', $b$Design a **least recently used (LRU)** cache with a fixed `capacity`:
@@ -3082,7 +5061,7 @@ Both operations must run in **O(1)** average time.
 
 **Constraints**
 - `1 <= capacity <= 3000`
-- At most `2 * 10^5` calls.$b$, $b${"python": "class LRUCache:\n\n    def __init__(self, capacity: int):\n        pass\n\n    def get(self, key: int) -> int:\n        pass\n\n    def put(self, key: int, value: int) -> None:\n        pass\n", "javascript": "class LRUCache {\n    /**\n     * @param {number} capacity\n     */\n    constructor(capacity) {\n        \n    }\n\n    /**\n     * @param {number} key\n     * @return {number}\n     */\n    get(key) {\n        \n    }\n\n    /**\n     * @param {number} key\n     * @param {number} value\n     * @return {void}\n     */\n    put(key, value) {\n        \n    }\n}\n"}$b$::jsonb, '{design,hash-map,linked-list}', 68, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
+- At most `2 * 10^5` calls.$b$, $b${"python": "class LRUCache:\n\n    def __init__(self, capacity: int):\n        pass\n\n    def get(self, key: int) -> int:\n        pass\n\n    def put(self, key: int, value: int) -> None:\n        pass\n", "javascript": "class LRUCache {\n    /**\n     * @param {number} capacity\n     */\n    constructor(capacity) {\n        \n    }\n\n    /**\n     * @param {number} key\n     * @return {number}\n     */\n    get(key) {\n        \n    }\n\n    /**\n     * @param {number} key\n     * @param {number} value\n     * @return {void}\n     */\n    put(key, value) {\n        \n    }\n}\n", "java": "class LRUCache {\n\n    public LRUCache(int capacity) {\n        \n    }\n    \n    public int get(int key) {\n        \n    }\n    \n    public void put(int key, int value) {\n        \n    }\n}\n", "cpp": "class LRUCache {\npublic:\n    LRUCache(int capacity) {\n        \n    }\n    \n    int get(int key) {\n        \n    }\n    \n    void put(int key, int value) {\n        \n    }\n};\n"}$b$::jsonb, '{design,hash-map,linked-list}', 68, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'lru-cache');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3121,6 +5100,68 @@ $b$, $b$class LRUCache {
     put(key, value) { this.m.delete(key); this.m.set(key, value); if (this.m.size > this.cap) this.m.delete(this.m.keys().next().value); }
 }$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'lru-cache'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __ops = __B.L(__args.get(0)), __vals = __B.L(__args.get(1));
+        int __c0 = __B.i(__B.L(__vals.get(0)).get(0));
+        LRUCache __obj = new LRUCache(__c0);
+        List<Object> __out = new ArrayList<>(); __out.add(null);
+        for (int __i = 1; __i < __ops.size(); __i++) {
+            List<Object> __v = __B.L(__vals.get(__i));
+            switch (__B.s(__ops.get(__i))) {
+                case "get": { int __m0 = __B.i(__v.get(0)); __out.add(__obj.get(__m0)); break; }
+                case "put": { int __m0 = __B.i(__v.get(0)); int __m1 = __B.i(__v.get(1)); __obj.put(__m0, __m1); __out.add(null); break; }
+                default: throw new RuntimeException("unknown operation");
+            }
+        }
+        __B.print(__out);
+    }
+}
+$b$, $b$class LRUCache extends LinkedHashMap<Integer, Integer> {
+    private final int cap;
+    public LRUCache(int capacity) { super(16, 0.75f, true); cap = capacity; }
+    public int get(int key) { return super.getOrDefault(key, -1); }
+    public void put(int key, int value) { super.put(key, value); }
+    @Override protected boolean removeEldestEntry(Map.Entry<Integer, Integer> e) { return size() > cap; }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'lru-cache'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __ops = __args.a[0].a; const vector<__J>& __vals = __args.a[1].a;
+    int __c0 = __C<int>::go(__vals[0].a[0]);
+    LRUCache* __obj = new LRUCache(__c0);
+    vector<string> __out{"null"};
+    for (size_t __i = 1; __i < __ops.size(); __i++) {
+        const string& __op = __ops[__i].s; const vector<__J>& __v = __vals[__i].a;
+        if (__op == "get") { int __m0 = __C<int>::go(__v[0]); __out.push_back(__json(__obj->get(__m0))); }
+        else if (__op == "put") { int __m0 = __C<int>::go(__v[0]); int __m1 = __C<int>::go(__v[1]); __obj->put(__m0, __m1); __out.push_back("null"); }
+    }
+    string __o = "["; for (size_t __i = 0; __i < __out.size(); __i++) { if (__i) __o += ','; __o += __out[__i]; } __o += ']';
+    __print_raw(__o);
+    return 0;
+}
+$b$, $b$class LRUCache {
+    int cap;
+    list<pair<int, int>> items;
+    unordered_map<int, list<pair<int, int>>::iterator> pos;
+public:
+    LRUCache(int capacity) : cap(capacity) {}
+    int get(int key) {
+        auto it = pos.find(key);
+        if (it == pos.end()) return -1;
+        items.splice(items.begin(), items, it->second);
+        return it->second->second;
+    }
+    void put(int key, int value) {
+        auto it = pos.find(key);
+        if (it != pos.end()) { it->second->second = value; items.splice(items.begin(), items, it->second); return; }
+        items.emplace_front(key, value); pos[key] = items.begin();
+        if ((int)items.size() > cap) { pos.erase(items.back().first); items.pop_back(); }
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 69. Shortest Path in Binary Matrix
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$shortest-path-in-binary-matrix$b$, $b$Shortest Path in Binary Matrix$b$, 'medium', $b$Given an `n x n` grid of `0`s (open) and `1`s (blocked), return the length of the shortest **clear path** from the top-left cell to the bottom-right cell, or `-1` if none exists.
@@ -3128,7 +5169,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 A clear path only visits `0` cells and moves between cells that are **8-directionally** adjacent (sharing an edge or a corner). Its length is the number of cells visited, including both ends.
 
 **Constraints**
-- `1 <= n <= 100`$b$, $b${"python": "class Solution:\n    def shortestPathBinaryMatrix(self, grid: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar shortestPathBinaryMatrix = function(grid) {\n    \n};\n"}$b$::jsonb, '{matrix,bfs}', 69, array[$b$grid$b$]::text[], 'exact')
+- `1 <= n <= 100`$b$, $b${"python": "class Solution:\n    def shortestPathBinaryMatrix(self, grid: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar shortestPathBinaryMatrix = function(grid) {\n    \n};\n", "java": "class Solution {\n    public int shortestPathBinaryMatrix(int[][] grid) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int shortestPathBinaryMatrix(vector<vector<int>>& grid) {\n        \n    }\n};\n"}$b$::jsonb, '{matrix,bfs}', 69, array[$b$grid$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'shortest-path-in-binary-matrix');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3182,6 +5223,27 @@ $b$, $b$var shortestPathBinaryMatrix = function(grid) {
     return -1;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'shortest-path-in-binary-matrix'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int __res = new Solution().shortestPathBinaryMatrix(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'shortest-path-in-binary-matrix'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.shortestPathBinaryMatrix(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 70. Simplify Path
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$simplify-path$b$, $b$Simplify Path$b$, 'medium', $b$Given an absolute Unix-style `path`, return its simplest canonical form:
@@ -3193,7 +5255,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 
 **Constraints**
 - `1 <= path.length <= 3000`
-- `path` starts with `/`.$b$, $b${"python": "class Solution:\n    def simplifyPath(self, path: str) -> str:\n        pass\n", "javascript": "/**\n * @param {string} path\n * @return {string}\n */\nvar simplifyPath = function(path) {\n    \n};\n"}$b$::jsonb, '{string,stack}', 70, array[$b$path$b$]::text[], 'exact')
+- `path` starts with `/`.$b$, $b${"python": "class Solution:\n    def simplifyPath(self, path: str) -> str:\n        pass\n", "javascript": "/**\n * @param {string} path\n * @return {string}\n */\nvar simplifyPath = function(path) {\n    \n};\n", "java": "class Solution {\n    public String simplifyPath(String path) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    string simplifyPath(string path) {\n        \n    }\n};\n"}$b$::jsonb, '{string,stack}', 70, array[$b$path$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'simplify-path');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3232,6 +5294,27 @@ $b$, $b$var simplifyPath = function(path) {
     return '/' + st.join('/');
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'simplify-path'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __res = new Solution().simplifyPath(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'simplify-path'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    Solution __sol;
+    string __res = __sol.simplifyPath(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 71. Find Duplicate File in System
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$find-duplicate-file-in-system$b$, $b$Find Duplicate File in System$b$, 'medium', $b$Each entry of `paths` describes one directory and the files in it:
@@ -3244,7 +5327,7 @@ That means the file `dir/f1.txt` contains `content1`, and so on. Return every gr
 - `1 <= paths.length <= 2 * 10^4`
 - Directory and file names are unique within a directory and contain no spaces.
 
-**Follow-up:** what would change if files were huge or lived on disk?$b$, $b${"python": "class Solution:\n    def findDuplicate(self, paths: List[str]) -> List[List[str]]:\n        pass\n", "javascript": "/**\n * @param {string[]} paths\n * @return {character[][]}\n */\nvar findDuplicate = function(paths) {\n    \n};\n"}$b$::jsonb, '{array,string,hash-map}', 71, array[$b$paths$b$]::text[], 'unordered_nested')
+**Follow-up:** what would change if files were huge or lived on disk?$b$, $b${"python": "class Solution:\n    def findDuplicate(self, paths: List[str]) -> List[List[str]]:\n        pass\n", "javascript": "/**\n * @param {string[]} paths\n * @return {character[][]}\n */\nvar findDuplicate = function(paths) {\n    \n};\n", "java": "class Solution {\n    public List<List<String>> findDuplicate(String[] paths) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<string>> findDuplicate(vector<string>& paths) {\n        \n    }\n};\n"}$b$::jsonb, '{array,string,hash-map}', 71, array[$b$paths$b$]::text[], 'unordered_nested')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'find-duplicate-file-in-system');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3283,6 +5366,27 @@ $b$, $b$var findDuplicate = function(paths) {
     return [...g.values()].filter(v => v.length > 1);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'find-duplicate-file-in-system'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String[] __a0 = __B.sa(__args.get(0));
+        List<List<String>> __res = new Solution().findDuplicate(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'find-duplicate-file-in-system'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<string> __a0 = __C<vector<string>>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<string>> __res = __sol.findDuplicate(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 72. Divide Two Integers
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$divide-two-integers$b$, $b$Divide Two Integers$b$, 'medium', $b$Divide `dividend` by `divisor` **without** using multiplication, division or the modulo operator, and return the quotient truncated toward zero (so `8.3` becomes `8` and `-2.7` becomes `-2`).
@@ -3291,7 +5395,7 @@ Assume a 32-bit signed integer range `[-2^31, 2^31 - 1]`. If the true quotient i
 
 **Constraints**
 - `-2^31 <= dividend, divisor <= 2^31 - 1`
-- `divisor != 0`$b$, $b${"python": "class Solution:\n    def divide(self, dividend: int, divisor: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number} dividend\n * @param {number} divisor\n * @return {number}\n */\nvar divide = function(dividend, divisor) {\n    \n};\n"}$b$::jsonb, '{math,bit-manipulation}', 72, array[$b$dividend$b$, $b$divisor$b$]::text[], 'exact')
+- `divisor != 0`$b$, $b${"python": "class Solution:\n    def divide(self, dividend: int, divisor: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number} dividend\n * @param {number} divisor\n * @return {number}\n */\nvar divide = function(dividend, divisor) {\n    \n};\n", "java": "class Solution {\n    public int divide(int dividend, int divisor) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int divide(int dividend, int divisor) {\n        \n    }\n};\n"}$b$::jsonb, '{math,bit-manipulation}', 72, array[$b$dividend$b$, $b$divisor$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'divide-two-integers');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3330,6 +5434,29 @@ $b$, $b$var divide = function(dividend, divisor) {
     return Math.min(Math.max(q, -2147483648), 2147483647);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'divide-two-integers'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int __a0 = __B.i(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int __res = new Solution().divide(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'divide-two-integers'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    int __a0 = __C<int>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.divide(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 73. Accounts Merge
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$accounts-merge$b$, $b$Accounts Merge$b$, 'medium', $b$Each `accounts[i]` is a list whose first element is a person's name and whose remaining elements are emails. Two accounts belong to the same person if they share **at least one** email (this is transitive). Different people can have the same name.
@@ -3338,7 +5465,7 @@ Merge the accounts. Return each merged account as `[name, ...emails]` with the e
 
 **Constraints**
 - `1 <= accounts.length <= 1000`
-- `2 <= accounts[i].length <= 10`$b$, $b${"python": "class Solution:\n    def accountsMerge(self, accounts: List[List[str]]) -> List[List[str]]:\n        pass\n", "javascript": "/**\n * @param {character[][]} accounts\n * @return {character[][]}\n */\nvar accountsMerge = function(accounts) {\n    \n};\n"}$b$::jsonb, '{union-find,dfs,hash-map,string}', 73, array[$b$accounts$b$]::text[], 'unordered')
+- `2 <= accounts[i].length <= 10`$b$, $b${"python": "class Solution:\n    def accountsMerge(self, accounts: List[List[str]]) -> List[List[str]]:\n        pass\n", "javascript": "/**\n * @param {character[][]} accounts\n * @return {character[][]}\n */\nvar accountsMerge = function(accounts) {\n    \n};\n", "java": "class Solution {\n    public List<List<String>> accountsMerge(List<List<String>> accounts) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<string>> accountsMerge(vector<vector<string>>& accounts) {\n        \n    }\n};\n"}$b$::jsonb, '{union-find,dfs,hash-map,string}', 73, array[$b$accounts$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'accounts-merge');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3386,6 +5513,27 @@ $b$, $b$var accountsMerge = function(accounts) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'accounts-merge'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<List<String>> __a0 = __B.sll(__args.get(0));
+        List<List<String>> __res = new Solution().accountsMerge(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'accounts-merge'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<string>> __a0 = __C<vector<vector<string>>>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<string>> __res = __sol.accountsMerge(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 74. Copy List with Random Pointer
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$copy-list-with-random-pointer$b$, $b$Copy List with Random Pointer$b$, 'medium', $b$Each node of a linked list has a `next` pointer and an extra `random` pointer, which can point to any node in the list or be null.
@@ -3396,7 +5544,7 @@ In the tests, each node is written as `[val, random_index]`, where `random_index
 
 **Constraints**
 - `0 <= number of nodes <= 1000`
-- `-10^4 <= Node.val <= 10^4`$b$, $b${"python": "\"\"\"\n# Definition for a Node.\nclass Node:\n    def __init__(self, x: int, next: 'Node' = None, random: 'Node' = None):\n        self.val = int(x)\n        self.next = next\n        self.random = random\n\"\"\"\n\nclass Solution:\n    def copyRandomList(self, head: 'Optional[Node]') -> 'Optional[Node]':\n        pass\n", "javascript": "/**\n * // Definition for a _Node.\n * function _Node(val, next, random) {\n *    this.val = val;\n *    this.next = next;\n *    this.random = random;\n * };\n */\n\n/**\n * @param {_Node} head\n * @return {_Node}\n */\nvar copyRandomList = function(head) {\n\n};\n"}$b$::jsonb, '{linked-list,hash-map}', 74, array[$b$head$b$]::text[], 'exact')
+- `-10^4 <= Node.val <= 10^4`$b$, $b${"python": "\"\"\"\n# Definition for a Node.\nclass Node:\n    def __init__(self, x: int, next: 'Node' = None, random: 'Node' = None):\n        self.val = int(x)\n        self.next = next\n        self.random = random\n\"\"\"\n\nclass Solution:\n    def copyRandomList(self, head: 'Optional[Node]') -> 'Optional[Node]':\n        pass\n", "javascript": "/**\n * // Definition for a _Node.\n * function _Node(val, next, random) {\n *    this.val = val;\n *    this.next = next;\n *    this.random = random;\n * };\n */\n\n/**\n * @param {_Node} head\n * @return {_Node}\n */\nvar copyRandomList = function(head) {\n\n};\n", "java": "/*\n// Definition for a Node.\nclass Node {\n    int val;\n    Node next;\n    Node random;\n\n    public Node(int val) {\n        this.val = val;\n        this.next = null;\n        this.random = null;\n    }\n}\n*/\n\nclass Solution {\n    public Node copyRandomList(Node head) {\n\n    }\n}\n", "cpp": "/*\n// Definition for a Node.\nclass Node {\npublic:\n    int val;\n    Node* next;\n    Node* random;\n\n    Node(int _val) {\n        val = _val;\n        next = NULL;\n        random = NULL;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    Node* copyRandomList(Node* head) {\n\n    }\n};\n"}$b$::jsonb, '{linked-list,hash-map}', 74, array[$b$head$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'copy-list-with-random-pointer');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3453,6 +5601,105 @@ $b$, $b$var copyRandomList = function(head) {
     return copy;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'copy-list-with-random-pointer'), 'java', $b$class Node {
+    int val;
+    Node next;
+    Node random;
+
+    public Node(int val) {
+        this.val = val;
+        this.next = null;
+        this.random = null;
+    }
+}$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __a = __B.L(__args.get(0));
+        Node[] __orig = new Node[__a.size()];
+        for (int i = 0; i < __orig.length; i++) __orig[i] = new Node(__B.i(__B.L(__a.get(i)).get(0)));
+        for (int i = 0; i < __orig.length; i++) {
+            __orig[i].next = i + 1 < __orig.length ? __orig[i + 1] : null;
+            Object r = __B.L(__a.get(i)).get(1);
+            __orig[i].random = r == null ? null : __orig[__B.i(r)];
+        }
+        Node __res = new Solution().copyRandomList(__orig.length > 0 ? __orig[0] : null);
+        Set<Node> __ids = Collections.newSetFromMap(new IdentityHashMap<>()); __ids.addAll(Arrays.asList(__orig));
+        List<Node> __got = new ArrayList<>();
+        for (Node n = __res; n != null && __got.size() <= __orig.length + 1; n = n.next) __got.add(n);
+        IdentityHashMap<Node, Integer> __pos = new IdentityHashMap<>();
+        for (int i = 0; i < __got.size(); i++) __pos.put(__got.get(i), i);
+        boolean __shared = false;
+        for (Node n : __got) if (__ids.contains(n) || (n.random != null && __ids.contains(n.random))) __shared = true;
+        if (__shared) __B.print("not a deep copy: your list points to original nodes");
+        else {
+            List<Object> __out = new ArrayList<>();
+            for (Node n : __got) __out.add(Arrays.asList((Object) n.val, n.random == null ? null : __pos.get(n.random)));
+            __B.print(__out);
+        }
+    }
+}
+$b$, $b$class Solution {
+    public Node copyRandomList(Node head) {
+        Map<Node, Node> m = new HashMap<>();
+        for (Node n = head; n != null; n = n.next) m.put(n, new Node(n.val));
+        for (Node n = head; n != null; n = n.next) { m.get(n).next = m.get(n.next); m.get(n).random = m.get(n.random); }
+        return m.get(head);
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'copy-list-with-random-pointer'), 'cpp', $b$class Node {
+public:
+    int val;
+    Node* next;
+    Node* random;
+
+    Node(int _val) {
+        val = _val;
+        next = NULL;
+        random = NULL;
+    }
+};$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __a = __args.a[0].a;
+    vector<Node*> __orig;
+    for (const auto& x : __a) __orig.push_back(new Node((int)x.a[0].i));
+    for (size_t i = 0; i < __orig.size(); i++) {
+        __orig[i]->next = i + 1 < __orig.size() ? __orig[i + 1] : nullptr;
+        __orig[i]->random = __a[i].a[1].t ? __orig[__a[i].a[1].i] : nullptr;
+    }
+    Solution __sol;
+    Node* __res = __sol.copyRandomList(__orig.empty() ? nullptr : __orig[0]);
+    set<Node*> __ids(__orig.begin(), __orig.end());
+    vector<Node*> __got;
+    for (Node* n = __res; n && __got.size() <= __orig.size() + 1; n = n->next) __got.push_back(n);
+    map<Node*, int> __pos;
+    for (size_t i = 0; i < __got.size(); i++) __pos[__got[i]] = (int)i;
+    bool __shared = false;
+    for (Node* n : __got) if (__ids.count(n) || (n->random && __ids.count(n->random))) __shared = true;
+    if (__shared) __print(string("not a deep copy: your list points to original nodes"));
+    else {
+        string __o = "[";
+        for (size_t i = 0; i < __got.size(); i++) {
+            Node* n = __got[i];
+            if (i) __o += ',';
+            auto it = n->random ? __pos.find(n->random) : __pos.end();
+            __o += "[" + to_string(n->val) + "," + (it == __pos.end() ? string("null") : to_string(it->second)) + "]";
+        }
+        __print_raw(__o + "]");
+    }
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    Node* copyRandomList(Node* head) {
+        unordered_map<Node*, Node*> m{{nullptr, nullptr}};
+        for (Node* n = head; n; n = n->next) m[n] = new Node(n->val);
+        for (Node* n = head; n; n = n->next) { m[n]->next = m[n->next]; m[n]->random = m[n->random]; }
+        return m[head];
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 75. Add Two Numbers
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$add-two-numbers$b$, $b$Add Two Numbers$b$, 'medium', $b$Two non-negative integers are stored as linked lists with their digits in **reverse order** (the ones digit comes first). Each node holds a single digit.
@@ -3461,7 +5708,7 @@ Return their sum as a linked list in the same reversed format. The numbers have 
 
 **Constraints**
 - `1 <= number of nodes in each list <= 100`
-- `0 <= Node.val <= 9`$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def addTwoNumbers(self, l1: Optional[ListNode], l2: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} l1\n * @param {ListNode} l2\n * @return {ListNode}\n */\nvar addTwoNumbers = function(l1, l2) {\n    \n};\n"}$b$::jsonb, '{linked-list,math}', 75, array[$b$l1$b$, $b$l2$b$]::text[], 'exact')
+- `0 <= Node.val <= 9`$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def addTwoNumbers(self, l1: Optional[ListNode], l2: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode} l1\n * @param {ListNode} l2\n * @return {ListNode}\n */\nvar addTwoNumbers = function(l1, l2) {\n    \n};\n", "java": "/**\n * Definition for singly-linked list.\n * public class ListNode {\n *     int val;\n *     ListNode next;\n *     ListNode() {}\n *     ListNode(int val) { this.val = val; }\n *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n * }\n */\nclass Solution {\n    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for singly-linked list.\n * struct ListNode {\n *     int val;\n *     ListNode *next;\n *     ListNode() : val(0), next(nullptr) {}\n *     ListNode(int x) : val(x), next(nullptr) {}\n *     ListNode(int x, ListNode *next) : val(x), next(next) {}\n * };\n */\nclass Solution {\npublic:\n    ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {\n        \n    }\n};\n"}$b$::jsonb, '{linked-list,math}', 75, array[$b$l1$b$, $b$l2$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'add-two-numbers');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3499,6 +5746,29 @@ $b$, $b$var addTwoNumbers = function(l1, l2) {
     return d.next;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'add-two-numbers'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        ListNode __a0 = __B.list(__args.get(0));
+        ListNode __a1 = __B.list(__args.get(1));
+        ListNode __res = new Solution().addTwoNumbers(__a0, __a1);
+        __B.print(__B.fromList(__res));
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'add-two-numbers'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    ListNode* __a0 = __C<ListNode*>::go(__args.a[0]);
+    ListNode* __a1 = __C<ListNode*>::go(__args.a[1]);
+    Solution __sol;
+    ListNode* __res = __sol.addTwoNumbers(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 76. Copy Binary Tree With Random Pointer
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$copy-binary-tree-with-random-pointer$b$, $b$Copy Binary Tree With Random Pointer$b$, 'medium', $b$Each node of a binary tree has `left` and `right` children plus a `random` pointer that may point to **any** node in the tree, or be null.
@@ -3509,7 +5779,7 @@ In the tests, the tree is written in level order, where each node is `[val, rand
 
 **Constraints**
 - `0 <= number of nodes <= 1000`
-- `1 <= Node.val <= 10^6`$b$, $b${"python": "# Definition for Node.\n# class Node:\n#     def __init__(self, val=0, left=None, right=None, random=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\n#         self.random = random\n\nclass Solution:\n    def copyRandomBinaryTree(self, root: 'Optional[Node]') -> 'Optional[Node]':\n        pass\n", "javascript": "/**\n * // Definition for a Node.\n * function Node(val, left, right, random) {\n *    this.val = val === undefined ? 0 : val;\n *    this.left = left === undefined ? null : left;\n *    this.right = right === undefined ? null : right;\n *    this.random = random === undefined ? null : random;\n * };\n */\n\n/**\n * @param {Node} root\n * @return {Node}\n */\nvar copyRandomBinaryTree = function(root) {\n\n};\n"}$b$::jsonb, '{tree,dfs,hash-map}', 76, array[$b$root$b$]::text[], 'exact')
+- `1 <= Node.val <= 10^6`$b$, $b${"python": "# Definition for Node.\n# class Node:\n#     def __init__(self, val=0, left=None, right=None, random=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\n#         self.random = random\n\nclass Solution:\n    def copyRandomBinaryTree(self, root: 'Optional[Node]') -> 'Optional[Node]':\n        pass\n", "javascript": "/**\n * // Definition for a Node.\n * function Node(val, left, right, random) {\n *    this.val = val === undefined ? 0 : val;\n *    this.left = left === undefined ? null : left;\n *    this.right = right === undefined ? null : right;\n *    this.random = random === undefined ? null : random;\n * };\n */\n\n/**\n * @param {Node} root\n * @return {Node}\n */\nvar copyRandomBinaryTree = function(root) {\n\n};\n", "java": "/**\n * Definition for Node.\n * public class Node {\n *     int val;\n *     Node left;\n *     Node right;\n *     Node random;\n *     Node() {}\n *     Node(int val) { this.val = val; }\n *     Node(int val, Node left, Node right, Node random) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *         this.random = random;\n *     }\n * }\n */\n\nclass Solution {\n    public Node copyRandomBinaryTree(Node root) {\n\n    }\n}\n", "cpp": "/**\n * Definition for a Node.\n * struct Node {\n *     int val;\n *     Node *left;\n *     Node *right;\n *     Node *random;\n *     Node() : val(0), left(nullptr), right(nullptr), random(nullptr) {}\n *     Node(int x) : val(x), left(nullptr), right(nullptr), random(nullptr) {}\n *     Node(int x, Node *left, Node *right, Node *random) : val(x), left(left), right(right), random(random) {}\n * };\n */\n\nclass Solution {\npublic:\n    Node* copyRandomBinaryTree(Node* root) {\n\n    }\n};\n"}$b$::jsonb, '{tree,dfs,hash-map}', 76, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'copy-binary-tree-with-random-pointer');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3584,6 +5854,139 @@ $b$, $b$var copyRandomBinaryTree = function(root) {
     return res;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'copy-binary-tree-with-random-pointer'), 'java', $b$class Node {
+    int val;
+    Node left;
+    Node right;
+    Node random;
+    Node() {}
+    Node(int val) { this.val = val; }
+    Node(int val, Node left, Node right, Node random) { this.val = val; this.left = left; this.right = right; this.random = random; }
+}$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __a = __B.L(__args.get(0));
+        Node[] __nodes = new Node[__a.size()];
+        for (int i = 0; i < __nodes.length; i++) if (__a.get(i) != null) __nodes[i] = new Node(__B.i(__B.L(__a.get(i)).get(0)));
+        Node __root = __nodes.length > 0 ? __nodes[0] : null;
+        {
+            ArrayDeque<Node> q = new ArrayDeque<>(); if (__root != null) q.add(__root); int i = 1;
+            while (!q.isEmpty() && i < __nodes.length) {
+                Node n = q.poll();
+                if (i < __nodes.length && __nodes[i] != null) { n.left = __nodes[i]; q.add(__nodes[i]); } i++;
+                if (i < __nodes.length && __nodes[i] != null) { n.right = __nodes[i]; q.add(__nodes[i]); } i++;
+            }
+        }
+        for (int k = 0; k < __nodes.length; k++) if (__a.get(k) != null) { Object r = __B.L(__a.get(k)).get(1); if (r != null) __nodes[k].random = __nodes[__B.i(r)]; }
+        Node __res = new Solution().copyRandomBinaryTree(__root);
+        List<Node> __out = new ArrayList<>(); ArrayList<Node> __q = new ArrayList<>(); __q.add(__res); int __qi = 0;
+        while (__qi < __q.size() && __out.size() < 5000) { Node n = __q.get(__qi++); __out.add(n); if (n != null) { __q.add(n.left); __q.add(n.right); } }
+        while (!__out.isEmpty() && __out.get(__out.size() - 1) == null) __out.remove(__out.size() - 1);
+        IdentityHashMap<Node, Integer> __pos = new IdentityHashMap<>();
+        for (int k = 0; k < __out.size(); k++) if (__out.get(k) != null) __pos.put(__out.get(k), k);
+        Set<Node> __ids = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Node n : __nodes) if (n != null) __ids.add(n);
+        boolean __shared = false;
+        for (Node n : __out) if (n != null && (__ids.contains(n) || (n.random != null && __ids.contains(n.random)))) __shared = true;
+        if (__shared) __B.print("not a deep copy: your tree points to original nodes");
+        else {
+            List<Object> __r = new ArrayList<>();
+            for (Node n : __out) __r.add(n == null ? null : Arrays.asList((Object) n.val, n.random == null ? null : __pos.get(n.random)));
+            __B.print(__r);
+        }
+    }
+}
+$b$, $b$class Solution {
+    private Map<Node, Node> m = new HashMap<>();
+    public Node copyRandomBinaryTree(Node root) {
+        Node c = copy(root);
+        link(root);
+        return c;
+    }
+    private Node copy(Node n) {
+        if (n == null) return null;
+        Node c = new Node(n.val);
+        m.put(n, c);
+        c.left = copy(n.left); c.right = copy(n.right);
+        return c;
+    }
+    private void link(Node n) {
+        if (n == null) return;
+        if (n.random != null) m.get(n).random = m.get(n.random);
+        link(n.left); link(n.right);
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'copy-binary-tree-with-random-pointer'), 'cpp', $b$struct Node {
+    int val;
+    Node *left;
+    Node *right;
+    Node *random;
+    Node() : val(0), left(nullptr), right(nullptr), random(nullptr) {}
+    Node(int x) : val(x), left(nullptr), right(nullptr), random(nullptr) {}
+    Node(int x, Node *left, Node *right, Node *random) : val(x), left(left), right(right), random(random) {}
+};$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __a = __args.a[0].a;
+    vector<Node*> __nodes(__a.size(), nullptr);
+    for (size_t i = 0; i < __a.size(); i++) if (__a[i].t) __nodes[i] = new Node((int)__a[i].a[0].i);
+    Node* __root = __nodes.empty() ? nullptr : __nodes[0];
+    {
+        deque<Node*> q; if (__root) q.push_back(__root); size_t i = 1;
+        while (!q.empty() && i < __nodes.size()) {
+            Node* n = q.front(); q.pop_front();
+            if (i < __nodes.size() && __nodes[i]) { n->left = __nodes[i]; q.push_back(__nodes[i]); } i++;
+            if (i < __nodes.size() && __nodes[i]) { n->right = __nodes[i]; q.push_back(__nodes[i]); } i++;
+        }
+    }
+    for (size_t k = 0; k < __a.size(); k++) if (__a[k].t && __a[k].a[1].t) __nodes[k]->random = __nodes[__a[k].a[1].i];
+    Solution __sol;
+    Node* __res = __sol.copyRandomBinaryTree(__root);
+    vector<Node*> __out, __q{__res}; size_t __qi = 0;
+    while (__qi < __q.size() && __out.size() < 5000) { Node* n = __q[__qi++]; __out.push_back(n); if (n) { __q.push_back(n->left); __q.push_back(n->right); } }
+    while (!__out.empty() && !__out.back()) __out.pop_back();
+    map<Node*, int> __pos;
+    for (size_t k = 0; k < __out.size(); k++) if (__out[k]) __pos[__out[k]] = (int)k;
+    set<Node*> __ids;
+    for (Node* n : __nodes) if (n) __ids.insert(n);
+    bool __shared = false;
+    for (Node* n : __out) if (n && (__ids.count(n) || (n->random && __ids.count(n->random)))) __shared = true;
+    if (__shared) __print(string("not a deep copy: your tree points to original nodes"));
+    else {
+        string __o = "[";
+        for (size_t k = 0; k < __out.size(); k++) {
+            Node* n = __out[k];
+            if (k) __o += ',';
+            if (!n) { __o += "null"; continue; }
+            auto it = n->random ? __pos.find(n->random) : __pos.end();
+            __o += "[" + to_string(n->val) + "," + (it == __pos.end() ? string("null") : to_string(it->second)) + "]";
+        }
+        __print_raw(__o + "]");
+    }
+    return 0;
+}
+$b$, $b$class Solution {
+    unordered_map<Node*, Node*> m;
+    Node* copy(Node* n) {
+        if (!n) return nullptr;
+        Node* c = m[n] = new Node(n->val);
+        c->left = copy(n->left); c->right = copy(n->right);
+        return c;
+    }
+    void link(Node* n) {
+        if (!n) return;
+        if (n->random) m[n]->random = m[n->random];
+        link(n->left); link(n->right);
+    }
+public:
+    Node* copyRandomBinaryTree(Node* root) {
+        Node* c = copy(root);
+        link(root);
+        return c;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 77. Kth Largest Element in an Array
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$kth-largest-element-in-an-array$b$, $b$Kth Largest Element in an Array$b$, 'medium', $b$Given an integer array `nums` and an integer `k`, return the `k`-th largest element, meaning its position in sorted descending order, with duplicates counted.
@@ -3592,7 +5995,7 @@ Can you do it without fully sorting the array?
 
 **Constraints**
 - `1 <= k <= nums.length <= 10^5`
-- `-10^4 <= nums[i] <= 10^4`$b$, $b${"python": "class Solution:\n    def findKthLargest(self, nums: List[int], k: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar findKthLargest = function(nums, k) {\n    \n};\n"}$b$::jsonb, '{array,heap,quickselect}', 77, array[$b$nums$b$, $b$k$b$]::text[], 'exact')
+- `-10^4 <= nums[i] <= 10^4`$b$, $b${"python": "class Solution:\n    def findKthLargest(self, nums: List[int], k: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar findKthLargest = function(nums, k) {\n    \n};\n", "java": "class Solution {\n    public int findKthLargest(int[] nums, int k) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int findKthLargest(vector<int>& nums, int k) {\n        \n    }\n};\n"}$b$::jsonb, '{array,heap,quickselect}', 77, array[$b$nums$b$, $b$k$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'kth-largest-element-in-an-array');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3619,6 +6022,29 @@ $b$, $b$var findKthLargest = function(nums, k) {
     return nums.slice().sort((a, b) => b - a)[k - 1];
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'kth-largest-element-in-an-array'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int __res = new Solution().findKthLargest(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'kth-largest-element-in-an-array'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.findKthLargest(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 78. BST Average Less Than K
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$bst-average-less-than-k$b$, $b$BST Average Less Than K$b$, 'medium', $b$*Beetcode original.*
@@ -3632,7 +6058,7 @@ Use the BST ordering: whenever a node's value is `>= k`, its whole right subtree
 **Constraints**
 - `0 <= number of nodes <= 10^4`
 - `-10^5 <= Node.val, k <= 10^5`
-- All values are distinct.$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def averageBelowK(self, root: Optional[TreeNode], k: int) -> float:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} k\n * @return {number}\n */\nvar averageBelowK = function(root, k) {\n    \n};\n"}$b$::jsonb, '{tree,binary-search-tree,dfs}', 78, array[$b$root$b$, $b$k$b$]::text[], 'exact')
+- All values are distinct.$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def averageBelowK(self, root: Optional[TreeNode], k: int) -> float:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @param {number} k\n * @return {number}\n */\nvar averageBelowK = function(root, k) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public double averageBelowK(TreeNode root, int k) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    double averageBelowK(TreeNode* root, int k) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,binary-search-tree,dfs}', 78, array[$b$root$b$, $b$k$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'bst-average-less-than-k');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3674,6 +6100,54 @@ $b$, $b$var averageBelowK = function(root, k) {
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'bst-average-less-than-k'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        double __res = new Solution().averageBelowK(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public double averageBelowK(TreeNode root, int k) {
+        long total = 0; int count = 0;
+        Deque<TreeNode> st = new ArrayDeque<>();
+        if (root != null) st.push(root);
+        while (!st.isEmpty()) {
+            TreeNode n = st.pop();
+            if (n.val < k) { total += n.val; count++; }
+            if (n.left != null) st.push(n.left);
+            if (n.right != null) st.push(n.right);
+        }
+        return count == 0 ? 0.0 : (double) total / count;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'bst-average-less-than-k'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    double __res = __sol.averageBelowK(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    double averageBelowK(TreeNode* root, int k) {
+        long long total = 0; int count = 0;
+        function<void(TreeNode*)> go = [&](TreeNode* n) {
+            if (!n) return;
+            if (n->val < k) { total += n->val; count++; }
+            go(n->left); go(n->right);
+        };
+        go(root);
+        return count ? (double)total / count : 0.0;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 79. Kth Largest from K Sorted Lists
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$kth-largest-from-k-sorted-lists$b$, $b$Kth Largest from K Sorted Lists$b$, 'medium', $b$*Beetcode original.*
@@ -3685,7 +6159,7 @@ Try to do better than merging everything: a heap seeded with the **last** elemen
 **Constraints**
 - `1 <= lists.length <= 1000`
 - `0 <= lists[i].length <= 1000`
-- `1 <= k <=` total number of elements$b$, $b${"python": "class Solution:\n    def kthLargest(self, lists: List[List[int]], k: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} lists\n * @param {number} k\n * @return {number}\n */\nvar kthLargest = function(lists, k) {\n    \n};\n"}$b$::jsonb, '{heap,array,binary-search}', 79, array[$b$lists$b$, $b$k$b$]::text[], 'exact')
+- `1 <= k <=` total number of elements$b$, $b${"python": "class Solution:\n    def kthLargest(self, lists: List[List[int]], k: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} lists\n * @param {number} k\n * @return {number}\n */\nvar kthLargest = function(lists, k) {\n    \n};\n", "java": "class Solution {\n    public int kthLargest(int[][] lists, int k) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int kthLargest(vector<vector<int>>& lists, int k) {\n        \n    }\n};\n"}$b$::jsonb, '{heap,array,binary-search}', 79, array[$b$lists$b$, $b$k$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'kth-largest-from-k-sorted-lists');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3720,6 +6194,29 @@ $b$, $b$var kthLargest = function(lists, k) {
     return [].concat(...lists).sort((a, b) => b - a)[k - 1];
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'kth-largest-from-k-sorted-lists'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int __res = new Solution().kthLargest(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'kth-largest-from-k-sorted-lists'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.kthLargest(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 80. Insert into a Sorted Circular Linked List
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$insert-into-a-sorted-circular-linked-list$b$, $b$Insert into a Sorted Circular Linked List$b$, 'medium', $b$You are given a node `head` from a **circular** linked list whose values are sorted in non-decreasing order when read around the circle. `head` can be any node, not necessarily the smallest.
@@ -3730,7 +6227,7 @@ In the tests, the list is written starting from `head`. The judge reads the circ
 
 **Constraints**
 - `0 <= number of nodes <= 5 * 10^4`
-- `-10^6 <= Node.val, insertVal <= 10^6`$b$, $b${"python": "\"\"\"\n# Definition for a Node.\nclass Node:\n    def __init__(self, val=None, next=None):\n        self.val = val\n        self.next = next\n\"\"\"\n\nclass Solution:\n    def insert(self, head: 'Optional[Node]', insertVal: int) -> 'Node':\n        pass\n", "javascript": "/**\n * // Definition for a _Node.\n * function _Node(val, next) {\n *     this.val = val;\n *     this.next = next;\n * };\n */\n\n/**\n * @param {_Node} head\n * @param {number} insertVal\n * @return {_Node}\n */\nvar insert = function(head, insertVal) {\n\n};\n"}$b$::jsonb, '{linked-list}', 80, array[$b$head$b$, $b$insertVal$b$]::text[], 'exact')
+- `-10^6 <= Node.val, insertVal <= 10^6`$b$, $b${"python": "\"\"\"\n# Definition for a Node.\nclass Node:\n    def __init__(self, val=None, next=None):\n        self.val = val\n        self.next = next\n\"\"\"\n\nclass Solution:\n    def insert(self, head: 'Optional[Node]', insertVal: int) -> 'Node':\n        pass\n", "javascript": "/**\n * // Definition for a _Node.\n * function _Node(val, next) {\n *     this.val = val;\n *     this.next = next;\n * };\n */\n\n/**\n * @param {_Node} head\n * @param {number} insertVal\n * @return {_Node}\n */\nvar insert = function(head, insertVal) {\n\n};\n", "java": "/*\n// Definition for a Node.\nclass Node {\n    public int val;\n    public Node next;\n\n    public Node() {}\n\n    public Node(int _val) {\n        val = _val;\n    }\n\n    public Node(int _val, Node _next) {\n        val = _val;\n        next = _next;\n    }\n};\n*/\n\nclass Solution {\n    public Node insert(Node head, int insertVal) {\n\n    }\n}\n", "cpp": "/*\n// Definition for a Node.\nclass Node {\npublic:\n    int val;\n    Node* next;\n\n    Node() {}\n\n    Node(int _val) {\n        val = _val;\n        next = NULL;\n    }\n\n    Node(int _val, Node* _next) {\n        val = _val;\n        next = _next;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    Node* insert(Node* head, int insertVal) {\n\n    }\n};\n"}$b$::jsonb, '{linked-list}', 80, array[$b$head$b$, $b$insertVal$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'insert-into-a-sorted-circular-linked-list');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3817,6 +6314,125 @@ $b$, $b$var insert = function(head, insertVal) {
     return head;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'insert-into-a-sorted-circular-linked-list'), 'java', $b$class Node {
+    public int val;
+    public Node next;
+
+    public Node() {}
+
+    public Node(int _val) {
+        val = _val;
+    }
+
+    public Node(int _val, Node _next) {
+        val = _val;
+        next = _next;
+    }
+}$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __a = __B.L(__args.get(0)); int __v = __B.i(__args.get(1));
+        Node[] __nodes = new Node[__a.size()];
+        for (int i = 0; i < __nodes.length; i++) __nodes[i] = new Node(__B.i(__a.get(i)));
+        for (int i = 0; i < __nodes.length; i++) __nodes[i].next = __nodes[(i + 1) % __nodes.length];
+        Node __head = __nodes.length > 0 ? __nodes[0] : null;
+        Node __res = new Solution().insert(__head, __v);
+        if (__head != null && __res != __head) __B.print("you must return the original head node");
+        else if (__res == null) __B.print(null);
+        else {
+            List<Integer> vals = new ArrayList<>(); vals.add(__res.val); Node n = __res.next;
+            while (n != null && n != __res && vals.size() <= __a.size() + 1) { vals.add(n.val); n = n.next; }
+            if (n != __res || vals.size() != __a.size() + 1) __B.print("list is not a valid circle with exactly one new node");
+            else {
+                List<Integer> best = null;
+                for (int i = 0; i < vals.size(); i++) {
+                    List<Integer> r = new ArrayList<>(vals.subList(i, vals.size())); r.addAll(vals.subList(0, i));
+                    if (best == null) { best = r; continue; }
+                    for (int j = 0; j < r.size(); j++) { int c = Integer.compare(r.get(j), best.get(j)); if (c != 0) { if (c < 0) best = r; break; } }
+                }
+                __B.print(best);
+            }
+        }
+    }
+}
+$b$, $b$class Solution {
+    public Node insert(Node head, int insertVal) {
+        Node node = new Node(insertVal);
+        if (head == null) { node.next = node; return node; }
+        Node cur = head;
+        while (true) {
+            Node nx = cur.next;
+            if (cur.val <= insertVal && insertVal <= nx.val) break;
+            if (cur.val > nx.val && (insertVal >= cur.val || insertVal <= nx.val)) break;
+            cur = nx;
+            if (cur == head) break;
+        }
+        node.next = cur.next; cur.next = node;
+        return head;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'insert-into-a-sorted-circular-linked-list'), 'cpp', $b$class Node {
+public:
+    int val;
+    Node* next;
+
+    Node() {}
+
+    Node(int _val) {
+        val = _val;
+        next = NULL;
+    }
+
+    Node(int _val, Node* _next) {
+        val = _val;
+        next = _next;
+    }
+};$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __a = __args.a[0].a; int __v = (int)__args.a[1].i;
+    vector<Node*> __nodes;
+    for (const auto& x : __a) __nodes.push_back(new Node((int)x.i));
+    for (size_t i = 0; i < __nodes.size(); i++) __nodes[i]->next = __nodes[(i + 1) % __nodes.size()];
+    Node* __head = __nodes.empty() ? nullptr : __nodes[0];
+    Solution __sol;
+    Node* __res = __sol.insert(__head, __v);
+    if (__head && __res != __head) __print(string("you must return the original head node"));
+    else if (!__res) __print_raw("null");
+    else {
+        vector<int> vals{__res->val}; Node* n = __res->next;
+        while (n && n != __res && vals.size() <= __a.size() + 1) { vals.push_back(n->val); n = n->next; }
+        if (n != __res || vals.size() != __a.size() + 1) __print(string("list is not a valid circle with exactly one new node"));
+        else {
+            vector<int> best;
+            for (size_t i = 0; i < vals.size(); i++) {
+                vector<int> r(vals.begin() + i, vals.end()); r.insert(r.end(), vals.begin(), vals.begin() + i);
+                if (i == 0 || r < best) best = r;
+            }
+            __print(best);
+        }
+    }
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    Node* insert(Node* head, int insertVal) {
+        Node* node = new Node(insertVal);
+        if (!head) { node->next = node; return node; }
+        Node* cur = head;
+        while (true) {
+            Node* nx = cur->next;
+            if (cur->val <= insertVal && insertVal <= nx->val) break;
+            if (cur->val > nx->val && (insertVal >= cur->val || insertVal <= nx->val)) break;
+            cur = nx;
+            if (cur == head) break;
+        }
+        node->next = cur->next; cur->next = node;
+        return head;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 81. Random Pick with Weight
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$random-pick-with-weight$b$, $b$Random Pick with Weight$b$, 'medium', $b$You get positive weights `w`. Index `i` should be picked with probability `w[i] / sum(w)`.
@@ -3834,7 +6450,7 @@ In a real app you would generate `target = random.randint(1, total)` inside `pic
 
 **Constraints**
 - `1 <= w.length <= 10^4`
-- `1 <= w[i] <= 10^5`$b$, $b${"python": "class Solution:\n\n    def __init__(self, w: List[int]):\n        pass\n\n    def pickIndex(self, target: int) -> int:\n        pass\n", "javascript": "class Solution {\n    /**\n     * @param {number[]} w\n     */\n    constructor(w) {\n        \n    }\n\n    /**\n     * @param {number} target\n     * @return {number}\n     */\n    pickIndex(target) {\n        \n    }\n}\n"}$b$::jsonb, '{array,binary-search,prefix-sum,design}', 81, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
+- `1 <= w[i] <= 10^5`$b$, $b${"python": "class Solution:\n\n    def __init__(self, w: List[int]):\n        pass\n\n    def pickIndex(self, target: int) -> int:\n        pass\n", "javascript": "class Solution {\n    /**\n     * @param {number[]} w\n     */\n    constructor(w) {\n        \n    }\n\n    /**\n     * @param {number} target\n     * @return {number}\n     */\n    pickIndex(target) {\n        \n    }\n}\n", "java": "class Solution {\n\n    public Solution(int[] w) {\n        \n    }\n    \n    public int pickIndex(int target) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    Solution(vector<int>& w) {\n        \n    }\n    \n    int pickIndex(int target) {\n        \n    }\n};\n"}$b$::jsonb, '{array,binary-search,prefix-sum,design}', 81, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'random-pick-with-weight');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3864,6 +6480,58 @@ $b$, $b$class Solution {
     pickIndex(target) { let s = 0; for (let i = 0; i < this.w.length; i++) { s += this.w[i]; if (target <= s) return i; } }
 }$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'random-pick-with-weight'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __ops = __B.L(__args.get(0)), __vals = __B.L(__args.get(1));
+        int[] __c0 = __B.ia(__B.L(__vals.get(0)).get(0));
+        Solution __obj = new Solution(__c0);
+        List<Object> __out = new ArrayList<>(); __out.add(null);
+        for (int __i = 1; __i < __ops.size(); __i++) {
+            List<Object> __v = __B.L(__vals.get(__i));
+            switch (__B.s(__ops.get(__i))) {
+                case "pickIndex": { int __m0 = __B.i(__v.get(0)); __out.add(__obj.pickIndex(__m0)); break; }
+                default: throw new RuntimeException("unknown operation");
+            }
+        }
+        __B.print(__out);
+    }
+}
+$b$, $b$class Solution {
+    private int[] pre;
+    public Solution(int[] w) {
+        pre = new int[w.length];
+        for (int i = 0; i < w.length; i++) pre[i] = w[i] + (i > 0 ? pre[i - 1] : 0);
+    }
+    public int pickIndex(int target) {
+        int lo = 0, hi = pre.length - 1;
+        while (lo < hi) { int m = (lo + hi) / 2; if (pre[m] < target) lo = m + 1; else hi = m; }
+        return lo;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'random-pick-with-weight'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __ops = __args.a[0].a; const vector<__J>& __vals = __args.a[1].a;
+    vector<int> __c0 = __C<vector<int>>::go(__vals[0].a[0]);
+    Solution* __obj = new Solution(__c0);
+    vector<string> __out{"null"};
+    for (size_t __i = 1; __i < __ops.size(); __i++) {
+        const string& __op = __ops[__i].s; const vector<__J>& __v = __vals[__i].a;
+        if (__op == "pickIndex") { int __m0 = __C<int>::go(__v[0]); __out.push_back(__json(__obj->pickIndex(__m0))); }
+    }
+    string __o = "["; for (size_t __i = 0; __i < __out.size(); __i++) { if (__i) __o += ','; __o += __out[__i]; } __o += ']';
+    __print_raw(__o);
+    return 0;
+}
+$b$, $b$class Solution {
+    vector<int> pre;
+public:
+    Solution(vector<int>& w) { partial_sum(w.begin(), w.end(), back_inserter(pre)); }
+    int pickIndex(int target) { return lower_bound(pre.begin(), pre.end(), target) - pre.begin(); }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 82. Network Delay Time
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$network-delay-time$b$, $b$Network Delay Time$b$, 'medium', $b$A network has `n` nodes labeled `1` to `n`. `times[i] = [u, v, w]` means a signal takes `w` time units to travel the directed edge from `u` to `v`.
@@ -3873,7 +6541,7 @@ A signal is sent from node `k`. Return how long it takes for **every** node to r
 **Constraints**
 - `1 <= k <= n <= 100`
 - `1 <= times.length <= 6000`
-- `0 <= w <= 100`, and all `(u, v)` pairs are distinct.$b$, $b${"python": "class Solution:\n    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} times\n * @param {number} n\n * @param {number} k\n * @return {number}\n */\nvar networkDelayTime = function(times, n, k) {\n    \n};\n"}$b$::jsonb, '{graph,shortest-path,heap,dijkstra}', 82, array[$b$times$b$, $b$n$b$, $b$k$b$]::text[], 'exact')
+- `0 <= w <= 100`, and all `(u, v)` pairs are distinct.$b$, $b${"python": "class Solution:\n    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} times\n * @param {number} n\n * @param {number} k\n * @return {number}\n */\nvar networkDelayTime = function(times, n, k) {\n    \n};\n", "java": "class Solution {\n    public int networkDelayTime(int[][] times, int n, int k) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int networkDelayTime(vector<vector<int>>& times, int n, int k) {\n        \n    }\n};\n"}$b$::jsonb, '{graph,shortest-path,heap,dijkstra}', 82, array[$b$times$b$, $b$n$b$, $b$k$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'network-delay-time');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3920,6 +6588,31 @@ $b$, $b$var networkDelayTime = function(times, n, k) {
     return best === Infinity ? -1 : best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'network-delay-time'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int __a2 = __B.i(__args.get(2));
+        int __res = new Solution().networkDelayTime(__a0, __a1, __a2);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'network-delay-time'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    int __a2 = __C<int>::go(__args.a[2]);
+    Solution __sol;
+    int __res = __sol.networkDelayTime(__a0, __a1, __a2);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 83. Cheapest Flights Within K Stops
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$cheapest-flights-within-k-stops$b$, $b$Cheapest Flights Within K Stops$b$, 'medium', $b$There are `n` cities labeled `0` to `n - 1`. `flights[i] = [from, to, price]` is a one-way flight.
@@ -3930,7 +6623,7 @@ Return the cheapest price from `src` to `dst` using **at most `k` stops** (that 
 - `1 <= n <= 100`
 - `0 <= flights.length <= n * (n - 1) / 2`
 - `1 <= price <= 10^4`
-- `0 <= k < n`, `src != dst`$b$, $b${"python": "class Solution:\n    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number} n\n * @param {number[][]} flights\n * @param {number} src\n * @param {number} dst\n * @param {number} k\n * @return {number}\n */\nvar findCheapestPrice = function(n, flights, src, dst, k) {\n    \n};\n"}$b$::jsonb, '{graph,shortest-path,bellman-ford,bfs}', 83, array[$b$n$b$, $b$flights$b$, $b$src$b$, $b$dst$b$, $b$k$b$]::text[], 'exact')
+- `0 <= k < n`, `src != dst`$b$, $b${"python": "class Solution:\n    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:\n        pass\n", "javascript": "/**\n * @param {number} n\n * @param {number[][]} flights\n * @param {number} src\n * @param {number} dst\n * @param {number} k\n * @return {number}\n */\nvar findCheapestPrice = function(n, flights, src, dst, k) {\n    \n};\n", "java": "class Solution {\n    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int k) {\n        \n    }\n};\n"}$b$::jsonb, '{graph,shortest-path,bellman-ford,bfs}', 83, array[$b$n$b$, $b$flights$b$, $b$src$b$, $b$dst$b$, $b$k$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'cheapest-flights-within-k-stops');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -3980,6 +6673,35 @@ $b$, $b$var findCheapestPrice = function(n, flights, src, dst, k) {
     return best === Infinity ? -1 : best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'cheapest-flights-within-k-stops'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int __a0 = __B.i(__args.get(0));
+        int[][] __a1 = __B.iaa(__args.get(1));
+        int __a2 = __B.i(__args.get(2));
+        int __a3 = __B.i(__args.get(3));
+        int __a4 = __B.i(__args.get(4));
+        int __res = new Solution().findCheapestPrice(__a0, __a1, __a2, __a3, __a4);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'cheapest-flights-within-k-stops'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    int __a0 = __C<int>::go(__args.a[0]);
+    vector<vector<int>> __a1 = __C<vector<vector<int>>>::go(__args.a[1]);
+    int __a2 = __C<int>::go(__args.a[2]);
+    int __a3 = __C<int>::go(__args.a[3]);
+    int __a4 = __C<int>::go(__args.a[4]);
+    Solution __sol;
+    int __res = __sol.findCheapestPrice(__a0, __a1, __a2, __a3, __a4);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 84. Sort an Array (Quick Sort)
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$sort-an-array$b$, $b$Sort an Array (Quick Sort)$b$, 'medium', $b$Sort `nums` in ascending order and return it, **without** calling any built-in sort.
@@ -3988,7 +6710,7 @@ Implement **quicksort** (try a random pivot or three-way partitioning so arrays 
 
 **Constraints**
 - `1 <= nums.length <= 5 * 10^4`
-- `-5 * 10^4 <= nums[i] <= 5 * 10^4`$b$, $b${"python": "class Solution:\n    def sortArray(self, nums: List[int]) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar sortArray = function(nums) {\n    \n};\n"}$b$::jsonb, '{array,sorting,divide-and-conquer}', 84, array[$b$nums$b$]::text[], 'exact')
+- `-5 * 10^4 <= nums[i] <= 5 * 10^4`$b$, $b${"python": "class Solution:\n    def sortArray(self, nums: List[int]) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar sortArray = function(nums) {\n    \n};\n", "java": "class Solution {\n    public int[] sortArray(int[] nums) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<int> sortArray(vector<int>& nums) {\n        \n    }\n};\n"}$b$::jsonb, '{array,sorting,divide-and-conquer}', 84, array[$b$nums$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'sort-an-array');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4018,6 +6740,27 @@ $b$, $b$var sortArray = function(nums) {
     return nums.slice().sort((a, b) => a - b);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'sort-an-array'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int[] __res = new Solution().sortArray(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'sort-an-array'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    vector<int> __res = __sol.sortArray(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 85. Number of Connected Components in an Undirected Graph
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$number-of-connected-components-in-an-undirected-graph$b$, $b$Number of Connected Components in an Undirected Graph$b$, 'medium', $b$A graph has `n` nodes labeled `0` to `n - 1`, and `edges[i] = [a, b]` is an undirected edge. Return the number of connected components.
@@ -4025,7 +6768,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 **Constraints**
 - `1 <= n <= 2000`
 - `0 <= edges.length <= 5000`
-- No repeated edges.$b$, $b${"python": "class Solution:\n    def countComponents(self, n: int, edges: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number} n\n * @param {number[][]} edges\n * @return {number}\n */\nvar countComponents = function(n, edges) {\n    \n};\n"}$b$::jsonb, '{graph,union-find,dfs}', 85, array[$b$n$b$, $b$edges$b$]::text[], 'exact')
+- No repeated edges.$b$, $b${"python": "class Solution:\n    def countComponents(self, n: int, edges: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number} n\n * @param {number[][]} edges\n * @return {number}\n */\nvar countComponents = function(n, edges) {\n    \n};\n", "java": "class Solution {\n    public int countComponents(int n, int[][] edges) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int countComponents(int n, vector<vector<int>>& edges) {\n        \n    }\n};\n"}$b$::jsonb, '{graph,union-find,dfs}', 85, array[$b$n$b$, $b$edges$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'number-of-connected-components-in-an-undirected-graph');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4070,6 +6813,29 @@ $b$, $b$var countComponents = function(n, edges) {
     return c;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'number-of-connected-components-in-an-undirected-graph'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int __a0 = __B.i(__args.get(0));
+        int[][] __a1 = __B.iaa(__args.get(1));
+        int __res = new Solution().countComponents(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'number-of-connected-components-in-an-undirected-graph'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    int __a0 = __C<int>::go(__args.a[0]);
+    vector<vector<int>> __a1 = __C<vector<vector<int>>>::go(__args.a[1]);
+    Solution __sol;
+    int __res = __sol.countComponents(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 86. Minimum Window Substring
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$minimum-window-substring$b$, $b$Minimum Window Substring$b$, 'hard', $b$Given strings `s` and `t`, return the **shortest substring** of `s` that contains every character of `t`, counting duplicates (if `t` has two `a`s, the window needs at least two `a`s). If no such window exists, return `""`.
@@ -4080,7 +6846,7 @@ The tests are built so the answer is unique.
 - `1 <= s.length, t.length <= 10^5`
 - upper- and lowercase English letters
 
-**Follow-up:** O(m + n) time?$b$, $b${"python": "class Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {string}\n */\nvar minWindow = function(s, t) {\n    \n};\n"}$b$::jsonb, '{string,sliding-window,hash-map}', 86, array[$b$s$b$, $b$t$b$]::text[], 'exact')
+**Follow-up:** O(m + n) time?$b$, $b${"python": "class Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        pass\n", "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {string}\n */\nvar minWindow = function(s, t) {\n    \n};\n", "java": "class Solution {\n    public String minWindow(String s, String t) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    string minWindow(string s, string t) {\n        \n    }\n};\n"}$b$::jsonb, '{string,sliding-window,hash-map}', 86, array[$b$s$b$, $b$t$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'minimum-window-substring');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4134,6 +6900,60 @@ $b$, $b$var minWindow = function(s, t) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'minimum-window-substring'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __a1 = __B.s(__args.get(1));
+        String __res = new Solution().minWindow(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public String minWindow(String s, String t) {
+        int[] need = new int[128];
+        for (char c : t.toCharArray()) need[c]++;
+        int missing = t.length(), i = 0, bi = 0, bj = -1;
+        for (int j = 0; j < s.length(); j++) {
+            if (need[s.charAt(j)]-- > 0) missing--;
+            if (missing == 0) {
+                while (need[s.charAt(i)] < 0) need[s.charAt(i++)]++;
+                if (bj < 0 || j + 1 - i < bj - bi) { bi = i; bj = j + 1; }
+                need[s.charAt(i++)]++; missing++;
+            }
+        }
+        return bj < 0 ? "" : s.substring(bi, bj);
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'minimum-window-substring'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    string __a1 = __C<string>::go(__args.a[1]);
+    Solution __sol;
+    string __res = __sol.minWindow(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    string minWindow(string s, string t) {
+        vector<int> need(128, 0);
+        for (char c : t) need[c]++;
+        int missing = t.size(), i = 0, bi = 0, bj = -1;
+        for (int j = 0; j < (int)s.size(); j++) {
+            if (need[s[j]]-- > 0) missing--;
+            if (missing == 0) {
+                while (need[s[i]] < 0) need[s[i++]]++;
+                if (bj < 0 || j + 1 - i < bj - bi) { bi = i; bj = j + 1; }
+                need[s[i++]]++; missing++;
+            }
+        }
+        return bj < 0 ? "" : s.substr(bi, bj - bi);
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 87. Binary Tree Maximum Path Sum
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$binary-tree-maximum-path-sum$b$, $b$Binary Tree Maximum Path Sum$b$, 'hard', $b$A **path** is a sequence of nodes where each adjacent pair is connected by an edge, and no node appears twice. It can start and end anywhere and does not have to pass through the root. A path's sum is the total of its node values.
@@ -4142,7 +6962,7 @@ Given a non-empty binary tree, return the maximum path sum.
 
 **Constraints**
 - `1 <= number of nodes <= 3 * 10^4`
-- `-1000 <= Node.val <= 1000`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def maxPathSum(self, root: Optional[TreeNode]) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar maxPathSum = function(root) {\n    \n};\n"}$b$::jsonb, '{tree,dfs,dynamic-programming}', 87, array[$b$root$b$]::text[], 'exact')
+- `-1000 <= Node.val <= 1000`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def maxPathSum(self, root: Optional[TreeNode]) -> int:\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val, left, right) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.left = (left===undefined ? null : left)\n *     this.right = (right===undefined ? null : right)\n * }\n */\n/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar maxPathSum = function(root) {\n    \n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode() {}\n *     TreeNode(int val) { this.val = val; }\n *     TreeNode(int val, TreeNode left, TreeNode right) {\n *         this.val = val;\n *         this.left = left;\n *         this.right = right;\n *     }\n * }\n */\nclass Solution {\n    public int maxPathSum(TreeNode root) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode() : val(0), left(nullptr), right(nullptr) {}\n *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}\n * };\n */\nclass Solution {\npublic:\n    int maxPathSum(TreeNode* root) {\n        \n    }\n};\n"}$b$::jsonb, '{tree,dfs,dynamic-programming}', 87, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'binary-tree-maximum-path-sum');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4180,6 +7000,27 @@ $b$, $b$var maxPathSum = function(root) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'binary-tree-maximum-path-sum'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        TreeNode __a0 = __B.tree(__args.get(0));
+        int __res = new Solution().maxPathSum(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'binary-tree-maximum-path-sum'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    TreeNode* __a0 = __C<TreeNode*>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.maxPathSum(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 88. Word Search II
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$word-search-ii$b$, $b$Word Search II$b$, 'hard', $b$Given an `m x n` grid of letters and a list of `words`, return every word that can be spelled in the grid by moving between **horizontally or vertically** adjacent cells, using each cell at most once per word. Each found word appears once, and the result can be in any order.
@@ -4189,7 +7030,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 - `1 <= words.length <= 3 * 10^4`, `1 <= words[i].length <= 10`
 - All words are distinct lowercase strings.
 
-**Hint:** put the words in a trie so one DFS can match many words at once.$b$, $b${"python": "class Solution:\n    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:\n        pass\n", "javascript": "/**\n * @param {character[][]} board\n * @param {string[]} words\n * @return {string[]}\n */\nvar findWords = function(board, words) {\n    \n};\n"}$b$::jsonb, '{trie,backtracking,matrix}', 88, array[$b$board$b$, $b$words$b$]::text[], 'unordered')
+**Hint:** put the words in a trie so one DFS can match many words at once.$b$, $b${"python": "class Solution:\n    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:\n        pass\n", "javascript": "/**\n * @param {character[][]} board\n * @param {string[]} words\n * @return {string[]}\n */\nvar findWords = function(board, words) {\n    \n};\n", "java": "class Solution {\n    public List<String> findWords(char[][] board, String[] words) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<string> findWords(vector<vector<char>>& board, vector<string>& words) {\n        \n    }\n};\n"}$b$::jsonb, '{trie,backtracking,matrix}', 88, array[$b$board$b$, $b$words$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'word-search-ii');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4252,6 +7093,29 @@ $b$, $b$var findWords = function(board, words) {
     return words.filter(exist);
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'word-search-ii'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        char[][] __a0 = __B.caa(__args.get(0));
+        String[] __a1 = __B.sa(__args.get(1));
+        List<String> __res = new Solution().findWords(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'word-search-ii'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<char>> __a0 = __C<vector<vector<char>>>::go(__args.a[0]);
+    vector<string> __a1 = __C<vector<string>>::go(__args.a[1]);
+    Solution __sol;
+    vector<string> __res = __sol.findWords(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 89. Sudoku Solver
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$sudoku-solver$b$, $b$Sudoku Solver$b$, 'hard', $b$Fill in the empty cells (`"."`) of a 9x9 Sudoku board, **in place**, so that:
@@ -4263,7 +7127,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 Every puzzle has exactly one solution. The judge reads `board` after your function returns.
 
 **Constraints**
-- `board` is 9x9, with digits `"1"`-`"9"` or `"."`.$b$, $b${"python": "class Solution:\n    def solveSudoku(self, board: List[List[str]]) -> None:\n        \"\"\"\n        Do not return anything, modify board in-place instead.\n        \"\"\"\n", "javascript": "/**\n * @param {character[][]} board\n * @return {void} Do not return anything, modify board in-place instead.\n */\nvar solveSudoku = function(board) {\n    \n};\n"}$b$::jsonb, '{backtracking,matrix,hash-set}', 89, array[$b$board$b$]::text[], 'exact')
+- `board` is 9x9, with digits `"1"`-`"9"` or `"."`.$b$, $b${"python": "class Solution:\n    def solveSudoku(self, board: List[List[str]]) -> None:\n        \"\"\"\n        Do not return anything, modify board in-place instead.\n        \"\"\"\n", "javascript": "/**\n * @param {character[][]} board\n * @return {void} Do not return anything, modify board in-place instead.\n */\nvar solveSudoku = function(board) {\n    \n};\n", "java": "class Solution {\n    public void solveSudoku(char[][] board) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    void solveSudoku(vector<vector<char>>& board) {\n        \n    }\n};\n"}$b$::jsonb, '{backtracking,matrix,hash-set}', 89, array[$b$board$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'sudoku-solver');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4324,13 +7188,34 @@ $b$, $b$var solveSudoku = function(board) {
     go();
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'sudoku-solver'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        char[][] __a0 = __B.caa(__args.get(0));
+        new Solution().solveSudoku(__a0);
+        __B.print(__a0);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'sudoku-solver'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<char>> __a0 = __C<vector<vector<char>>>::go(__args.a[0]);
+    Solution __sol;
+    __sol.solveSudoku(__a0);
+    __print(__a0);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 90. Trapping Rain Water
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$trapping-rain-water$b$, $b$Trapping Rain Water$b$, 'hard', $b$`height` describes an elevation map of bars, each 1 unit wide. Return how many units of rain water are trapped between the bars after it rains.
 
 **Constraints**
 - `1 <= height.length <= 2 * 10^4`
-- `0 <= height[i] <= 10^5`$b$, $b${"python": "class Solution:\n    def trap(self, height: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} height\n * @return {number}\n */\nvar trap = function(height) {\n    \n};\n"}$b$::jsonb, '{array,two-pointers,stack,dynamic-programming}', 90, array[$b$height$b$]::text[], 'exact')
+- `0 <= height[i] <= 10^5`$b$, $b${"python": "class Solution:\n    def trap(self, height: List[int]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[]} height\n * @return {number}\n */\nvar trap = function(height) {\n    \n};\n", "java": "class Solution {\n    public int trap(int[] height) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int trap(vector<int>& height) {\n        \n    }\n};\n"}$b$::jsonb, '{array,two-pointers,stack,dynamic-programming}', 90, array[$b$height$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'trapping-rain-water');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4368,6 +7253,27 @@ $b$, $b$var trap = function(height) {
     return w;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'trapping-rain-water'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __res = new Solution().trap(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'trapping-rain-water'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.trap(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 91. Serialize and Deserialize Binary Tree
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$serialize-and-deserialize-binary-tree$b$, $b$Serialize and Deserialize Binary Tree$b$, 'hard', $b$Design a way to turn a binary tree into a **string** and back again. Any format you like is fine, as long as `deserialize(serialize(root))` rebuilds a tree with exactly the original structure and values.
@@ -4376,7 +7282,7 @@ The judge serializes the test tree with your code, deserializes that string with
 
 **Constraints**
 - `0 <= number of nodes <= 10^4`
-- `-1000 <= Node.val <= 1000`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode(object):\n#     def __init__(self, x):\n#         self.val = x\n#         self.left = None\n#         self.right = None\n\nclass Codec:\n\n    def serialize(self, root: Optional[TreeNode]) -> str:\n        \"\"\"Encodes a tree to a single string.\"\"\"\n        pass\n\n    def deserialize(self, data: str) -> Optional[TreeNode]:\n        \"\"\"Decodes your encoded data to tree.\"\"\"\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val) {\n *     this.val = val;\n *     this.left = this.right = null;\n * }\n */\n\n/**\n * Encodes a tree to a single string.\n *\n * @param {TreeNode} root\n * @return {string}\n */\nvar serialize = function(root) {\n\n};\n\n/**\n * Decodes your encoded data to tree.\n *\n * @param {string} data\n * @return {TreeNode}\n */\nvar deserialize = function(data) {\n\n};\n"}$b$::jsonb, '{tree,design,bfs,dfs,string}', 91, array[$b$root$b$]::text[], 'exact')
+- `-1000 <= Node.val <= 1000`$b$, $b${"python": "# Definition for a binary tree node.\n# class TreeNode(object):\n#     def __init__(self, x):\n#         self.val = x\n#         self.left = None\n#         self.right = None\n\nclass Codec:\n\n    def serialize(self, root: Optional[TreeNode]) -> str:\n        \"\"\"Encodes a tree to a single string.\"\"\"\n        pass\n\n    def deserialize(self, data: str) -> Optional[TreeNode]:\n        \"\"\"Decodes your encoded data to tree.\"\"\"\n        pass\n", "javascript": "/**\n * Definition for a binary tree node.\n * function TreeNode(val) {\n *     this.val = val;\n *     this.left = this.right = null;\n * }\n */\n\n/**\n * Encodes a tree to a single string.\n *\n * @param {TreeNode} root\n * @return {string}\n */\nvar serialize = function(root) {\n\n};\n\n/**\n * Decodes your encoded data to tree.\n *\n * @param {string} data\n * @return {TreeNode}\n */\nvar deserialize = function(data) {\n\n};\n", "java": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int x) { val = x; }\n * }\n */\npublic class Codec {\n\n    // Encodes a tree to a single string.\n    public String serialize(TreeNode root) {\n\n    }\n\n    // Decodes your encoded data to tree.\n    public TreeNode deserialize(String data) {\n\n    }\n}\n", "cpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode *left;\n *     TreeNode *right;\n *     TreeNode(int x) : val(x), left(NULL), right(NULL) {}\n * };\n */\nclass Codec {\npublic:\n\n    // Encodes a tree to a single string.\n    string serialize(TreeNode* root) {\n\n    }\n\n    // Decodes your encoded data to tree.\n    TreeNode* deserialize(string data) {\n\n    }\n};\n"}$b$::jsonb, '{tree,design,bfs,dfs,string}', 91, array[$b$root$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'serialize-and-deserialize-binary-tree');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4434,6 +7340,67 @@ var deserialize = function(data) {
     return root;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'serialize-and-deserialize-binary-tree'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __s = new Codec().serialize(__B.tree(__args.get(0)));
+        if (__s == null) __B.print("serialize must return a string");
+        else __B.print(__B.fromTree(new Codec().deserialize(__s)));
+    }
+}
+$b$, $b$public class Codec {
+    public String serialize(TreeNode root) {
+        StringBuilder sb = new StringBuilder();
+        write(root, sb);
+        return sb.toString();
+    }
+    private void write(TreeNode n, StringBuilder sb) {
+        if (n == null) { sb.append("# "); return; }
+        sb.append(n.val).append(' ');
+        write(n.left, sb); write(n.right, sb);
+    }
+    private int at;
+    public TreeNode deserialize(String data) {
+        String[] t = data.trim().split("\\s+");
+        at = 0;
+        return build(t);
+    }
+    private TreeNode build(String[] t) {
+        String v = t[at++];
+        if (v.equals("#")) return null;
+        TreeNode n = new TreeNode(Integer.parseInt(v));
+        n.left = build(t); n.right = build(t);
+        return n;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'serialize-and-deserialize-binary-tree'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    Codec __ser, __deser;
+    string __s = __ser.serialize(__C<TreeNode*>::go(__args.a[0]));
+    __print(__deser.deserialize(__s));
+    return 0;
+}
+$b$, $b$class Codec {
+public:
+    string serialize(TreeNode* root) { string s; write(root, s); return s; }
+    TreeNode* deserialize(string data) { istringstream in(data); return build(in); }
+private:
+    void write(TreeNode* n, string& s) {
+        if (!n) { s += "# "; return; }
+        s += to_string(n->val) + " ";
+        write(n->left, s); write(n->right, s);
+    }
+    TreeNode* build(istringstream& in) {
+        string v; in >> v;
+        if (v == "#") return nullptr;
+        TreeNode* n = new TreeNode(stoi(v));
+        n->left = build(in); n->right = build(in);
+        return n;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 92. N-Queens
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$n-queens$b$, $b$N-Queens$b$, 'hard', $b$Place `n` queens on an `n x n` chessboard so that no two attack each other (no shared row, column or diagonal).
@@ -4441,7 +7408,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 Return **every** distinct solution, in any order. Each solution is a list of `n` strings, one per row, using `'Q'` for a queen and `'.'` for an empty square.
 
 **Constraints**
-- `1 <= n <= 9`$b$, $b${"python": "class Solution:\n    def solveNQueens(self, n: int) -> List[List[str]]:\n        pass\n", "javascript": "/**\n * @param {number} n\n * @return {character[][]}\n */\nvar solveNQueens = function(n) {\n    \n};\n"}$b$::jsonb, '{backtracking}', 92, array[$b$n$b$]::text[], 'unordered')
+- `1 <= n <= 9`$b$, $b${"python": "class Solution:\n    def solveNQueens(self, n: int) -> List[List[str]]:\n        pass\n", "javascript": "/**\n * @param {number} n\n * @return {character[][]}\n */\nvar solveNQueens = function(n) {\n    \n};\n", "java": "class Solution {\n    public List<List<String>> solveNQueens(int n) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<vector<string>> solveNQueens(int n) {\n        \n    }\n};\n"}$b$::jsonb, '{backtracking}', 92, array[$b$n$b$]::text[], 'unordered')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'n-queens');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4483,6 +7450,27 @@ $b$, $b$var solveNQueens = function(n) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'n-queens'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int __a0 = __B.i(__args.get(0));
+        List<List<String>> __res = new Solution().solveNQueens(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'n-queens'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    int __a0 = __C<int>::go(__args.a[0]);
+    Solution __sol;
+    vector<vector<string>> __res = __sol.solveNQueens(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 93. Alien Dictionary
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$alien-dictionary$b$, $b$Alien Dictionary$b$, 'hard', $b$An alien language uses lowercase English letters in an unknown order. You get a list of `words` that is already **sorted** in that alien order.
@@ -4491,7 +7479,7 @@ Return a string of the **unique letters that appear in `words`**, arranged in an
 
 **Constraints**
 - `1 <= words.length <= 100`
-- `1 <= words[i].length <= 100`$b$, $b${"python": "class Solution:\n    def alienOrder(self, words: List[str]) -> str:\n        pass\n", "javascript": "/**\n * @param {string[]} words\n * @return {string}\n */\nvar alienOrder = function(words) {\n    \n};\n"}$b$::jsonb, '{graph,topological-sort,string}', 93, array[$b$words$b$]::text[], 'alien')
+- `1 <= words[i].length <= 100`$b$, $b${"python": "class Solution:\n    def alienOrder(self, words: List[str]) -> str:\n        pass\n", "javascript": "/**\n * @param {string[]} words\n * @return {string}\n */\nvar alienOrder = function(words) {\n    \n};\n", "java": "class Solution {\n    public String alienOrder(String[] words) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    string alienOrder(vector<string>& words) {\n        \n    }\n};\n"}$b$::jsonb, '{graph,topological-sort,string}', 93, array[$b$words$b$]::text[], 'alien')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'alien-dictionary');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4549,6 +7537,27 @@ $b$, $b$var alienOrder = function(words) {
     return out.reverse().join('');
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'alien-dictionary'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String[] __a0 = __B.sa(__args.get(0));
+        String __res = new Solution().alienOrder(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'alien-dictionary'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<string> __a0 = __C<vector<string>>::go(__args.a[0]);
+    Solution __sol;
+    string __res = __sol.alienOrder(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 94. Shortest Distance from All Buildings
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$shortest-distance-from-all-buildings$b$, $b$Shortest Distance from All Buildings$b$, 'hard', $b$In an `m x n` grid, `0` is empty land you can walk through, `1` is a building, and `2` is an obstacle. You want to build a house on an **empty** cell that minimizes the total travel distance to **all** buildings, moving only up, down, left and right. You cannot walk through buildings or obstacles.
@@ -4557,7 +7566,7 @@ Return that minimum total distance, or `-1` if no empty cell can reach every bui
 
 **Constraints**
 - `1 <= m, n <= 50`
-- There is at least one building.$b$, $b${"python": "class Solution:\n    def shortestDistance(self, grid: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar shortestDistance = function(grid) {\n    \n};\n"}$b$::jsonb, '{matrix,bfs}', 94, array[$b$grid$b$]::text[], 'exact')
+- There is at least one building.$b$, $b${"python": "class Solution:\n    def shortestDistance(self, grid: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar shortestDistance = function(grid) {\n    \n};\n", "java": "class Solution {\n    public int shortestDistance(int[][] grid) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int shortestDistance(vector<vector<int>>& grid) {\n        \n    }\n};\n"}$b$::jsonb, '{matrix,bfs}', 94, array[$b$grid$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'shortest-distance-from-all-buildings');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4616,6 +7625,27 @@ $b$, $b$var shortestDistance = function(grid) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'shortest-distance-from-all-buildings'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int __res = new Solution().shortestDistance(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'shortest-distance-from-all-buildings'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.shortestDistance(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 95. Sliding Window Maximum
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$sliding-window-maximum$b$, $b$Sliding Window Maximum$b$, 'hard', $b$A window of size `k` slides over `nums` from left to right, one position at a time. Return the maximum value in each window position.
@@ -4624,7 +7654,7 @@ Aim for O(n).
 
 **Constraints**
 - `1 <= k <= nums.length <= 10^5`
-- `-10^4 <= nums[i] <= 10^4`$b$, $b${"python": "class Solution:\n    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number[]}\n */\nvar maxSlidingWindow = function(nums, k) {\n    \n};\n"}$b$::jsonb, '{array,sliding-window,monotonic-queue,heap}', 95, array[$b$nums$b$, $b$k$b$]::text[], 'exact')
+- `-10^4 <= nums[i] <= 10^4`$b$, $b${"python": "class Solution:\n    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:\n        pass\n", "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number[]}\n */\nvar maxSlidingWindow = function(nums, k) {\n    \n};\n", "java": "class Solution {\n    public int[] maxSlidingWindow(int[] nums, int k) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    vector<int> maxSlidingWindow(vector<int>& nums, int k) {\n        \n    }\n};\n"}$b$::jsonb, '{array,sliding-window,monotonic-queue,heap}', 95, array[$b$nums$b$, $b$k$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'sliding-window-maximum');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4664,6 +7694,29 @@ $b$, $b$var maxSlidingWindow = function(nums, k) {
     return out;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'sliding-window-maximum'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int __a1 = __B.i(__args.get(1));
+        int[] __res = new Solution().maxSlidingWindow(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'sliding-window-maximum'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    int __a1 = __C<int>::go(__args.a[1]);
+    Solution __sol;
+    vector<int> __res = __sol.maxSlidingWindow(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 96. Merge k Sorted Lists
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$merge-k-sorted-lists$b$, $b$Merge k Sorted Lists$b$, 'hard', $b$You get an array of `k` linked lists, each sorted in ascending order. Merge them all into one sorted linked list and return its head.
@@ -4673,7 +7726,7 @@ In JavaScript, a `MinPriorityQueue` is available (`enqueue`, `dequeue`, `front`,
 **Constraints**
 - `0 <= k <= 10^4`
 - `0 <= lists[i].length <= 500`
-- The total number of nodes is at most `10^4`.$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def mergeKLists(self, lists: List[Optional[ListNode]]) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode[]} lists\n * @return {ListNode}\n */\nvar mergeKLists = function(lists) {\n    \n};\n"}$b$::jsonb, '{linked-list,heap,divide-and-conquer}', 96, array[$b$lists$b$]::text[], 'exact')
+- The total number of nodes is at most `10^4`.$b$, $b${"python": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def mergeKLists(self, lists: List[Optional[ListNode]]) -> Optional[ListNode]:\n        pass\n", "javascript": "/**\n * Definition for singly-linked list.\n * function ListNode(val, next) {\n *     this.val = (val===undefined ? 0 : val)\n *     this.next = (next===undefined ? null : next)\n * }\n */\n/**\n * @param {ListNode[]} lists\n * @return {ListNode}\n */\nvar mergeKLists = function(lists) {\n    \n};\n", "java": "/**\n * Definition for singly-linked list.\n * public class ListNode {\n *     int val;\n *     ListNode next;\n *     ListNode() {}\n *     ListNode(int val) { this.val = val; }\n *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n * }\n */\nclass Solution {\n    public ListNode mergeKLists(ListNode[] lists) {\n        \n    }\n}\n", "cpp": "/**\n * Definition for singly-linked list.\n * struct ListNode {\n *     int val;\n *     ListNode *next;\n *     ListNode() : val(0), next(nullptr) {}\n *     ListNode(int x) : val(x), next(nullptr) {}\n *     ListNode(int x, ListNode *next) : val(x), next(next) {}\n * };\n */\nclass Solution {\npublic:\n    ListNode* mergeKLists(vector<ListNode*>& lists) {\n        \n    }\n};\n"}$b$::jsonb, '{linked-list,heap,divide-and-conquer}', 96, array[$b$lists$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'merge-k-sorted-lists');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4712,6 +7765,51 @@ $b$, $b$var mergeKLists = function(lists) {
     return d.next;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'merge-k-sorted-lists'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        ListNode[] __a0 = __B.lists(__args.get(0));
+        ListNode __res = new Solution().mergeKLists(__a0);
+        __B.print(__B.fromList(__res));
+    }
+}
+$b$, $b$class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        PriorityQueue<ListNode> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.val, b.val));
+        for (ListNode l : lists) if (l != null) pq.add(l);
+        ListNode dummy = new ListNode(), tail = dummy;
+        while (!pq.isEmpty()) {
+            ListNode n = pq.poll(); tail.next = n; tail = n;
+            if (n.next != null) pq.add(n.next);
+        }
+        return dummy.next;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'merge-k-sorted-lists'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<ListNode*> __a0 = __C<vector<ListNode*>>::go(__args.a[0]);
+    Solution __sol;
+    ListNode* __res = __sol.mergeKLists(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    ListNode* mergeKLists(vector<ListNode*>& lists) {
+        auto cmp = [](ListNode* a, ListNode* b) { return a->val > b->val; };
+        priority_queue<ListNode*, vector<ListNode*>, decltype(cmp)> pq(cmp);
+        for (auto l : lists) if (l) pq.push(l);
+        ListNode dummy; ListNode* tail = &dummy;
+        while (!pq.empty()) {
+            ListNode* n = pq.top(); pq.pop(); tail->next = n; tail = n;
+            if (n->next) pq.push(n->next);
+        }
+        return dummy.next;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 97. Find Median from Data Stream
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$find-median-from-data-stream$b$, $b$Find Median from Data Stream$b$, 'hard', $b$The **median** is the middle value of a sorted list; with an even count, it is the average of the two middle values.
@@ -4729,7 +7827,7 @@ Implement `MedianFinder`:
 - `-10^5 <= num <= 10^5`
 - At most `5 * 10^4` calls.
 
-**Follow-up:** what if every number were in `[0, 100]`?$b$, $b${"python": "class MedianFinder:\n\n    def __init__(self):\n        pass\n\n    def addNum(self, num: int) -> None:\n        pass\n\n    def findMedian(self) -> float:\n        pass\n", "javascript": "class MedianFinder {\n    constructor() {\n        \n    }\n\n    /**\n     * @param {number} num\n     * @return {void}\n     */\n    addNum(num) {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    findMedian() {\n        \n    }\n}\n"}$b$::jsonb, '{heap,design,data-stream}', 97, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
+**Follow-up:** what if every number were in `[0, 100]`?$b$, $b${"python": "class MedianFinder:\n\n    def __init__(self):\n        pass\n\n    def addNum(self, num: int) -> None:\n        pass\n\n    def findMedian(self) -> float:\n        pass\n", "javascript": "class MedianFinder {\n    constructor() {\n        \n    }\n\n    /**\n     * @param {number} num\n     * @return {void}\n     */\n    addNum(num) {\n        \n    }\n\n    /**\n     * @return {number}\n     */\n    findMedian() {\n        \n    }\n}\n", "java": "class MedianFinder {\n\n    public MedianFinder() {\n        \n    }\n    \n    public void addNum(int num) {\n        \n    }\n    \n    public double findMedian() {\n        \n    }\n}\n", "cpp": "class MedianFinder {\npublic:\n    MedianFinder() {\n        \n    }\n    \n    void addNum(int num) {\n        \n    }\n    \n    double findMedian() {\n        \n    }\n};\n"}$b$::jsonb, '{heap,design,data-stream}', 97, array[$b$operations$b$, $b$arguments$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'find-median-from-data-stream');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4767,6 +7865,64 @@ $b$, $b$class MedianFinder {
     findMedian() { const n = this.a.length; return n % 2 ? this.a[(n - 1) / 2] : (this.a[n / 2 - 1] + this.a[n / 2]) / 2; }
 }$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'find-median-from-data-stream'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        List<Object> __ops = __B.L(__args.get(0)), __vals = __B.L(__args.get(1));
+        MedianFinder __obj = new MedianFinder();
+        List<Object> __out = new ArrayList<>(); __out.add(null);
+        for (int __i = 1; __i < __ops.size(); __i++) {
+            List<Object> __v = __B.L(__vals.get(__i));
+            switch (__B.s(__ops.get(__i))) {
+                case "addNum": { int __m0 = __B.i(__v.get(0)); __obj.addNum(__m0); __out.add(null); break; }
+                case "findMedian": { __out.add(__obj.findMedian()); break; }
+                default: throw new RuntimeException("unknown operation");
+            }
+        }
+        __B.print(__out);
+    }
+}
+$b$, $b$class MedianFinder {
+    private PriorityQueue<Integer> lo = new PriorityQueue<>(Collections.reverseOrder()), hi = new PriorityQueue<>();
+    public MedianFinder() {}
+    public void addNum(int num) {
+        lo.add(num); hi.add(lo.poll());
+        if (hi.size() > lo.size()) lo.add(hi.poll());
+    }
+    public double findMedian() {
+        return lo.size() > hi.size() ? lo.peek() : (lo.peek() + (double) hi.peek()) / 2;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'find-median-from-data-stream'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    const vector<__J>& __ops = __args.a[0].a; const vector<__J>& __vals = __args.a[1].a;
+    MedianFinder* __obj = new MedianFinder();
+    vector<string> __out{"null"};
+    for (size_t __i = 1; __i < __ops.size(); __i++) {
+        const string& __op = __ops[__i].s; const vector<__J>& __v = __vals[__i].a;
+        if (__op == "addNum") { int __m0 = __C<int>::go(__v[0]); __obj->addNum(__m0); __out.push_back("null"); }
+        else if (__op == "findMedian") { __out.push_back(__json(__obj->findMedian())); }
+    }
+    string __o = "["; for (size_t __i = 0; __i < __out.size(); __i++) { if (__i) __o += ','; __o += __out[__i]; } __o += ']';
+    __print_raw(__o);
+    return 0;
+}
+$b$, $b$class MedianFinder {
+    priority_queue<int> lo;
+    priority_queue<int, vector<int>, greater<int>> hi;
+public:
+    MedianFinder() {}
+    void addNum(int num) {
+        lo.push(num); hi.push(lo.top()); lo.pop();
+        if (hi.size() > lo.size()) { lo.push(hi.top()); hi.pop(); }
+    }
+    double findMedian() {
+        return lo.size() > hi.size() ? lo.top() : (lo.top() + (double)hi.top()) / 2;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 98. Making A Large Island
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$making-a-large-island$b$, $b$Making A Large Island$b$, 'hard', $b$You get an `n x n` binary grid. You may change **at most one** `0` into a `1`.
@@ -4774,7 +7930,7 @@ insert into public.problems (slug, title, difficulty, description, starter_code,
 Return the size of the largest island possible afterwards. An island is a group of `1`s connected horizontally or vertically.
 
 **Constraints**
-- `1 <= n <= 500`$b$, $b${"python": "class Solution:\n    def largestIsland(self, grid: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar largestIsland = function(grid) {\n    \n};\n"}$b$::jsonb, '{matrix,dfs,union-find}', 98, array[$b$grid$b$]::text[], 'exact')
+- `1 <= n <= 500`$b$, $b${"python": "class Solution:\n    def largestIsland(self, grid: List[List[int]]) -> int:\n        pass\n", "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar largestIsland = function(grid) {\n    \n};\n", "java": "class Solution {\n    public int largestIsland(int[][] grid) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int largestIsland(vector<vector<int>>& grid) {\n        \n    }\n};\n"}$b$::jsonb, '{matrix,dfs,union-find}', 98, array[$b$grid$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'making-a-large-island');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4830,6 +7986,27 @@ $b$, $b$var largestIsland = function(grid) {
     return best;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'making-a-large-island'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[][] __a0 = __B.iaa(__args.get(0));
+        int __res = new Solution().largestIsland(__a0);
+        __B.print(__res);
+    }
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'making-a-large-island'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<vector<int>> __a0 = __C<vector<vector<int>>>::go(__args.a[0]);
+    Solution __sol;
+    int __res = __sol.largestIsland(__a0);
+    __print(__res);
+    return 0;
+}
+$b$, $b$$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 99. Word Ladder
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$word-ladder$b$, $b$Word Ladder$b$, 'hard', $b$A **transformation sequence** goes from `beginWord` to `endWord`, changing exactly one letter per step, where every intermediate word and `endWord` must be in `wordList`. `beginWord` itself does not need to be in the list.
@@ -4839,7 +8016,7 @@ Return the **number of words** in the shortest such sequence (counting `beginWor
 **Constraints**
 - `1 <= beginWord.length <= 10`, and all words have the same length
 - `1 <= wordList.length <= 5000`
-- lowercase letters only, `beginWord != endWord`, and the words in `wordList` are unique$b$, $b${"python": "class Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:\n        pass\n", "javascript": "/**\n * @param {string} beginWord\n * @param {string} endWord\n * @param {string[]} wordList\n * @return {number}\n */\nvar ladderLength = function(beginWord, endWord, wordList) {\n    \n};\n"}$b$::jsonb, '{graph,bfs,string,hash-set}', 99, array[$b$beginWord$b$, $b$endWord$b$, $b$wordList$b$]::text[], 'exact')
+- lowercase letters only, `beginWord != endWord`, and the words in `wordList` are unique$b$, $b${"python": "class Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:\n        pass\n", "javascript": "/**\n * @param {string} beginWord\n * @param {string} endWord\n * @param {string[]} wordList\n * @return {number}\n */\nvar ladderLength = function(beginWord, endWord, wordList) {\n    \n};\n", "java": "class Solution {\n    public int ladderLength(String beginWord, String endWord, List<String> wordList) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    int ladderLength(string beginWord, string endWord, vector<string>& wordList) {\n        \n    }\n};\n"}$b$::jsonb, '{graph,bfs,string,hash-set}', 99, array[$b$beginWord$b$, $b$endWord$b$, $b$wordList$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'word-ladder');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4893,6 +8070,78 @@ $b$, $b$var ladderLength = function(beginWord, endWord, wordList) {
     return 0;
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'word-ladder'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        String __a0 = __B.s(__args.get(0));
+        String __a1 = __B.s(__args.get(1));
+        List<String> __a2 = __B.sl(__args.get(2));
+        int __res = new Solution().ladderLength(__a0, __a1, __a2);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+        Set<String> words = new HashSet<>(wordList);
+        if (!words.contains(endWord)) return 0;
+        Deque<String> q = new ArrayDeque<>(); q.add(beginWord);
+        Set<String> seen = new HashSet<>(); seen.add(beginWord);
+        for (int d = 1; !q.isEmpty(); d++) {
+            for (int s = q.size(); s > 0; s--) {
+                String w = q.poll();
+                if (w.equals(endWord)) return d;
+                char[] cs = w.toCharArray();
+                for (int i = 0; i < cs.length; i++) {
+                    char old = cs[i];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        cs[i] = c;
+                        String nw = new String(cs);
+                        if (words.contains(nw) && seen.add(nw)) q.add(nw);
+                    }
+                    cs[i] = old;
+                }
+            }
+        }
+        return 0;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'word-ladder'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    string __a0 = __C<string>::go(__args.a[0]);
+    string __a1 = __C<string>::go(__args.a[1]);
+    vector<string> __a2 = __C<vector<string>>::go(__args.a[2]);
+    Solution __sol;
+    int __res = __sol.ladderLength(__a0, __a1, __a2);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    int ladderLength(string beginWord, string endWord, vector<string>& wordList) {
+        unordered_set<string> words(wordList.begin(), wordList.end());
+        if (!words.count(endWord)) return 0;
+        queue<string> q; q.push(beginWord);
+        unordered_set<string> seen{beginWord};
+        for (int d = 1; !q.empty(); d++) {
+            for (int s = q.size(); s > 0; s--) {
+                string w = q.front(); q.pop();
+                if (w == endWord) return d;
+                for (size_t i = 0; i < w.size(); i++) {
+                    char old = w[i];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        w[i] = c;
+                        if (words.count(w) && seen.insert(w).second) q.push(w);
+                    }
+                    w[i] = old;
+                }
+            }
+        }
+        return 0;
+    }
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 
 -- 100. Median of Two Sorted Arrays
 insert into public.problems (slug, title, difficulty, description, starter_code, tags, order_index, params, compare_mode) values ($b$median-of-two-sorted-arrays$b$, $b$Median of Two Sorted Arrays$b$, 'hard', $b$Given two sorted arrays `nums1` and `nums2`, return the median of all their elements combined. Answers within `10^-5` are accepted.
@@ -4901,7 +8150,7 @@ The target is **O(log (m + n))** time, so binary-search a partition instead of m
 
 **Constraints**
 - `0 <= m, n <= 1000`, `1 <= m + n <= 2000`
-- `-10^6 <= values <= 10^6`$b$, $b${"python": "class Solution:\n    def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:\n        pass\n", "javascript": "/**\n * @param {number[]} nums1\n * @param {number[]} nums2\n * @return {number}\n */\nvar findMedianSortedArrays = function(nums1, nums2) {\n    \n};\n"}$b$::jsonb, '{array,binary-search,divide-and-conquer}', 100, array[$b$nums1$b$, $b$nums2$b$]::text[], 'exact')
+- `-10^6 <= values <= 10^6`$b$, $b${"python": "class Solution:\n    def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:\n        pass\n", "javascript": "/**\n * @param {number[]} nums1\n * @param {number[]} nums2\n * @return {number}\n */\nvar findMedianSortedArrays = function(nums1, nums2) {\n    \n};\n", "java": "class Solution {\n    public double findMedianSortedArrays(int[] nums1, int[] nums2) {\n        \n    }\n}\n", "cpp": "class Solution {\npublic:\n    double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {\n        \n    }\n};\n"}$b$::jsonb, '{array,binary-search,divide-and-conquer}', 100, array[$b$nums1$b$, $b$nums2$b$]::text[], 'exact')
 on conflict (slug) do update set title = excluded.title, difficulty = excluded.difficulty, description = excluded.description, starter_code = excluded.starter_code, tags = excluded.tags, order_index = excluded.order_index, params = excluded.params, compare_mode = excluded.compare_mode;
 delete from public.test_cases where problem_id = (select id from public.problems where slug = 'median-of-two-sorted-arrays');
 insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values
@@ -4943,6 +8192,47 @@ __print(__res);
 $b$, $b$var findMedianSortedArrays = function(nums1, nums2) {
     const a = nums1.concat(nums2).sort((x, y) => x - y), n = a.length;
     return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+};$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'median-of-two-sorted-arrays'), 'java', $b$$b$, $b$public class Main {
+    @SuppressWarnings("unchecked")
+    public static void main(String[] __argv) throws Exception {
+        List<Object> __args = __B.read();
+        int[] __a0 = __B.ia(__args.get(0));
+        int[] __a1 = __B.ia(__args.get(1));
+        double __res = new Solution().findMedianSortedArrays(__a0, __a1);
+        __B.print(__res);
+    }
+}
+$b$, $b$class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        int[] all = new int[nums1.length + nums2.length];
+        System.arraycopy(nums1, 0, all, 0, nums1.length);
+        System.arraycopy(nums2, 0, all, nums1.length, nums2.length);
+        Arrays.sort(all);
+        int n = all.length;
+        return n % 2 == 1 ? all[n / 2] : (all[n / 2 - 1] + (double) all[n / 2]) / 2;
+    }
+}$b$)
+on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
+insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values ((select id from public.problems where slug = 'median-of-two-sorted-arrays'), 'cpp', $b$$b$, $b$int main() {
+    __J __args = __read();
+    vector<int> __a0 = __C<vector<int>>::go(__args.a[0]);
+    vector<int> __a1 = __C<vector<int>>::go(__args.a[1]);
+    Solution __sol;
+    double __res = __sol.findMedianSortedArrays(__a0, __a1);
+    __print(__res);
+    return 0;
+}
+$b$, $b$class Solution {
+public:
+    double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
+        vector<int> all(nums1);
+        all.insert(all.end(), nums2.begin(), nums2.end());
+        sort(all.begin(), all.end());
+        int n = all.size();
+        return n % 2 ? all[n / 2] : (all[n / 2 - 1] + (double)all[n / 2]) / 2;
+    }
 };$b$)
 on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;
 

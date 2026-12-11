@@ -87,6 +87,34 @@ class LRUCache {
     get(key) { if (!this.m.has(key)) return -1; const v = this.m.get(key); this.m.delete(key); this.m.set(key, v); return v; }
     put(key, value) { this.m.delete(key); this.m.set(key, value); if (this.m.size > this.cap) this.m.delete(this.m.keys().next().value); }
 }
+--- java
+class LRUCache extends LinkedHashMap<Integer, Integer> {
+    private final int cap;
+    public LRUCache(int capacity) { super(16, 0.75f, true); cap = capacity; }
+    public int get(int key) { return super.getOrDefault(key, -1); }
+    public void put(int key, int value) { super.put(key, value); }
+    @Override protected boolean removeEldestEntry(Map.Entry<Integer, Integer> e) { return size() > cap; }
+}
+--- cpp
+class LRUCache {
+    int cap;
+    list<pair<int, int>> items;
+    unordered_map<int, list<pair<int, int>>::iterator> pos;
+public:
+    LRUCache(int capacity) : cap(capacity) {}
+    int get(int key) {
+        auto it = pos.find(key);
+        if (it == pos.end()) return -1;
+        items.splice(items.begin(), items, it->second);
+        return it->second->second;
+    }
+    void put(int key, int value) {
+        auto it = pos.find(key);
+        if (it != pos.end()) { it->second->second = value; items.splice(items.begin(), items, it->second); return; }
+        items.emplace_front(key, value); pos[key] = items.begin();
+        if ((int)items.size() > cap) { pos.erase(items.back().first); items.pop_back(); }
+    }
+};
 
 === shortest-path-in-binary-matrix
 title: Shortest Path in Binary Matrix
@@ -439,6 +467,145 @@ var copyRandomList = function(head) {
     for (let n = head; n; n = n.next) { const c = n.next; n.next = c.next; c.next = c.next ? c.next.next : null; }
     return copy;
 };
+--- prelude.java
+class Node {
+    int val;
+    Node next;
+    Node random;
+
+    public Node(int val) {
+        this.val = val;
+        this.next = null;
+        this.random = null;
+    }
+}
+--- prelude.cpp
+class Node {
+public:
+    int val;
+    Node* next;
+    Node* random;
+
+    Node(int _val) {
+        val = _val;
+        next = NULL;
+        random = NULL;
+    }
+};
+--- starter.java
+/*
+// Definition for a Node.
+class Node {
+    int val;
+    Node next;
+    Node random;
+
+    public Node(int val) {
+        this.val = val;
+        this.next = null;
+        this.random = null;
+    }
+}
+*/
+
+class Solution {
+    public Node copyRandomList(Node head) {
+
+    }
+}
+--- starter.cpp
+/*
+// Definition for a Node.
+class Node {
+public:
+    int val;
+    Node* next;
+    Node* random;
+
+    Node(int _val) {
+        val = _val;
+        next = NULL;
+        random = NULL;
+    }
+};
+*/
+
+class Solution {
+public:
+    Node* copyRandomList(Node* head) {
+
+    }
+};
+--- harness.java
+List<Object> __a = __B.L(__args.get(0));
+Node[] __orig = new Node[__a.size()];
+for (int i = 0; i < __orig.length; i++) __orig[i] = new Node(__B.i(__B.L(__a.get(i)).get(0)));
+for (int i = 0; i < __orig.length; i++) {
+    __orig[i].next = i + 1 < __orig.length ? __orig[i + 1] : null;
+    Object r = __B.L(__a.get(i)).get(1);
+    __orig[i].random = r == null ? null : __orig[__B.i(r)];
+}
+Node __res = new Solution().copyRandomList(__orig.length > 0 ? __orig[0] : null);
+Set<Node> __ids = Collections.newSetFromMap(new IdentityHashMap<>()); __ids.addAll(Arrays.asList(__orig));
+List<Node> __got = new ArrayList<>();
+for (Node n = __res; n != null && __got.size() <= __orig.length + 1; n = n.next) __got.add(n);
+IdentityHashMap<Node, Integer> __pos = new IdentityHashMap<>();
+for (int i = 0; i < __got.size(); i++) __pos.put(__got.get(i), i);
+boolean __shared = false;
+for (Node n : __got) if (__ids.contains(n) || (n.random != null && __ids.contains(n.random))) __shared = true;
+if (__shared) __B.print("not a deep copy: your list points to original nodes");
+else {
+    List<Object> __out = new ArrayList<>();
+    for (Node n : __got) __out.add(Arrays.asList((Object) n.val, n.random == null ? null : __pos.get(n.random)));
+    __B.print(__out);
+}
+--- harness.cpp
+const vector<__J>& __a = __args.a[0].a;
+vector<Node*> __orig;
+for (const auto& x : __a) __orig.push_back(new Node((int)x.a[0].i));
+for (size_t i = 0; i < __orig.size(); i++) {
+    __orig[i]->next = i + 1 < __orig.size() ? __orig[i + 1] : nullptr;
+    __orig[i]->random = __a[i].a[1].t ? __orig[__a[i].a[1].i] : nullptr;
+}
+Solution __sol;
+Node* __res = __sol.copyRandomList(__orig.empty() ? nullptr : __orig[0]);
+set<Node*> __ids(__orig.begin(), __orig.end());
+vector<Node*> __got;
+for (Node* n = __res; n && __got.size() <= __orig.size() + 1; n = n->next) __got.push_back(n);
+map<Node*, int> __pos;
+for (size_t i = 0; i < __got.size(); i++) __pos[__got[i]] = (int)i;
+bool __shared = false;
+for (Node* n : __got) if (__ids.count(n) || (n->random && __ids.count(n->random))) __shared = true;
+if (__shared) __print(string("not a deep copy: your list points to original nodes"));
+else {
+    string __o = "[";
+    for (size_t i = 0; i < __got.size(); i++) {
+        Node* n = __got[i];
+        if (i) __o += ',';
+        auto it = n->random ? __pos.find(n->random) : __pos.end();
+        __o += "[" + to_string(n->val) + "," + (it == __pos.end() ? string("null") : to_string(it->second)) + "]";
+    }
+    __print_raw(__o + "]");
+}
+--- java
+class Solution {
+    public Node copyRandomList(Node head) {
+        Map<Node, Node> m = new HashMap<>();
+        for (Node n = head; n != null; n = n.next) m.put(n, new Node(n.val));
+        for (Node n = head; n != null; n = n.next) { m.get(n).next = m.get(n.next); m.get(n).random = m.get(n.random); }
+        return m.get(head);
+    }
+}
+--- cpp
+class Solution {
+public:
+    Node* copyRandomList(Node* head) {
+        unordered_map<Node*, Node*> m{{nullptr, nullptr}};
+        for (Node* n = head; n; n = n->next) m[n] = new Node(n->val);
+        for (Node* n = head; n; n = n->next) { m[n]->next = m[n->next]; m[n]->random = m[n->random]; }
+        return m[head];
+    }
+};
 
 === add-two-numbers
 title: Add Two Numbers
@@ -604,6 +771,179 @@ var copyRandomBinaryTree = function(root) {
     for (const [o, c] of m) c.random = o.random ? m.get(o.random) : null;
     return res;
 };
+--- prelude.java
+class Node {
+    int val;
+    Node left;
+    Node right;
+    Node random;
+    Node() {}
+    Node(int val) { this.val = val; }
+    Node(int val, Node left, Node right, Node random) { this.val = val; this.left = left; this.right = right; this.random = random; }
+}
+--- prelude.cpp
+struct Node {
+    int val;
+    Node *left;
+    Node *right;
+    Node *random;
+    Node() : val(0), left(nullptr), right(nullptr), random(nullptr) {}
+    Node(int x) : val(x), left(nullptr), right(nullptr), random(nullptr) {}
+    Node(int x, Node *left, Node *right, Node *random) : val(x), left(left), right(right), random(random) {}
+};
+--- starter.java
+/**
+ * Definition for Node.
+ * public class Node {
+ *     int val;
+ *     Node left;
+ *     Node right;
+ *     Node random;
+ *     Node() {}
+ *     Node(int val) { this.val = val; }
+ *     Node(int val, Node left, Node right, Node random) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *         this.random = random;
+ *     }
+ * }
+ */
+
+class Solution {
+    public Node copyRandomBinaryTree(Node root) {
+
+    }
+}
+--- starter.cpp
+/**
+ * Definition for a Node.
+ * struct Node {
+ *     int val;
+ *     Node *left;
+ *     Node *right;
+ *     Node *random;
+ *     Node() : val(0), left(nullptr), right(nullptr), random(nullptr) {}
+ *     Node(int x) : val(x), left(nullptr), right(nullptr), random(nullptr) {}
+ *     Node(int x, Node *left, Node *right, Node *random) : val(x), left(left), right(right), random(random) {}
+ * };
+ */
+
+class Solution {
+public:
+    Node* copyRandomBinaryTree(Node* root) {
+
+    }
+};
+--- harness.java
+List<Object> __a = __B.L(__args.get(0));
+Node[] __nodes = new Node[__a.size()];
+for (int i = 0; i < __nodes.length; i++) if (__a.get(i) != null) __nodes[i] = new Node(__B.i(__B.L(__a.get(i)).get(0)));
+Node __root = __nodes.length > 0 ? __nodes[0] : null;
+{
+    ArrayDeque<Node> q = new ArrayDeque<>(); if (__root != null) q.add(__root); int i = 1;
+    while (!q.isEmpty() && i < __nodes.length) {
+        Node n = q.poll();
+        if (i < __nodes.length && __nodes[i] != null) { n.left = __nodes[i]; q.add(__nodes[i]); } i++;
+        if (i < __nodes.length && __nodes[i] != null) { n.right = __nodes[i]; q.add(__nodes[i]); } i++;
+    }
+}
+for (int k = 0; k < __nodes.length; k++) if (__a.get(k) != null) { Object r = __B.L(__a.get(k)).get(1); if (r != null) __nodes[k].random = __nodes[__B.i(r)]; }
+Node __res = new Solution().copyRandomBinaryTree(__root);
+List<Node> __out = new ArrayList<>(); ArrayList<Node> __q = new ArrayList<>(); __q.add(__res); int __qi = 0;
+while (__qi < __q.size() && __out.size() < 5000) { Node n = __q.get(__qi++); __out.add(n); if (n != null) { __q.add(n.left); __q.add(n.right); } }
+while (!__out.isEmpty() && __out.get(__out.size() - 1) == null) __out.remove(__out.size() - 1);
+IdentityHashMap<Node, Integer> __pos = new IdentityHashMap<>();
+for (int k = 0; k < __out.size(); k++) if (__out.get(k) != null) __pos.put(__out.get(k), k);
+Set<Node> __ids = Collections.newSetFromMap(new IdentityHashMap<>());
+for (Node n : __nodes) if (n != null) __ids.add(n);
+boolean __shared = false;
+for (Node n : __out) if (n != null && (__ids.contains(n) || (n.random != null && __ids.contains(n.random)))) __shared = true;
+if (__shared) __B.print("not a deep copy: your tree points to original nodes");
+else {
+    List<Object> __r = new ArrayList<>();
+    for (Node n : __out) __r.add(n == null ? null : Arrays.asList((Object) n.val, n.random == null ? null : __pos.get(n.random)));
+    __B.print(__r);
+}
+--- harness.cpp
+const vector<__J>& __a = __args.a[0].a;
+vector<Node*> __nodes(__a.size(), nullptr);
+for (size_t i = 0; i < __a.size(); i++) if (__a[i].t) __nodes[i] = new Node((int)__a[i].a[0].i);
+Node* __root = __nodes.empty() ? nullptr : __nodes[0];
+{
+    deque<Node*> q; if (__root) q.push_back(__root); size_t i = 1;
+    while (!q.empty() && i < __nodes.size()) {
+        Node* n = q.front(); q.pop_front();
+        if (i < __nodes.size() && __nodes[i]) { n->left = __nodes[i]; q.push_back(__nodes[i]); } i++;
+        if (i < __nodes.size() && __nodes[i]) { n->right = __nodes[i]; q.push_back(__nodes[i]); } i++;
+    }
+}
+for (size_t k = 0; k < __a.size(); k++) if (__a[k].t && __a[k].a[1].t) __nodes[k]->random = __nodes[__a[k].a[1].i];
+Solution __sol;
+Node* __res = __sol.copyRandomBinaryTree(__root);
+vector<Node*> __out, __q{__res}; size_t __qi = 0;
+while (__qi < __q.size() && __out.size() < 5000) { Node* n = __q[__qi++]; __out.push_back(n); if (n) { __q.push_back(n->left); __q.push_back(n->right); } }
+while (!__out.empty() && !__out.back()) __out.pop_back();
+map<Node*, int> __pos;
+for (size_t k = 0; k < __out.size(); k++) if (__out[k]) __pos[__out[k]] = (int)k;
+set<Node*> __ids;
+for (Node* n : __nodes) if (n) __ids.insert(n);
+bool __shared = false;
+for (Node* n : __out) if (n && (__ids.count(n) || (n->random && __ids.count(n->random)))) __shared = true;
+if (__shared) __print(string("not a deep copy: your tree points to original nodes"));
+else {
+    string __o = "[";
+    for (size_t k = 0; k < __out.size(); k++) {
+        Node* n = __out[k];
+        if (k) __o += ',';
+        if (!n) { __o += "null"; continue; }
+        auto it = n->random ? __pos.find(n->random) : __pos.end();
+        __o += "[" + to_string(n->val) + "," + (it == __pos.end() ? string("null") : to_string(it->second)) + "]";
+    }
+    __print_raw(__o + "]");
+}
+--- java
+class Solution {
+    private Map<Node, Node> m = new HashMap<>();
+    public Node copyRandomBinaryTree(Node root) {
+        Node c = copy(root);
+        link(root);
+        return c;
+    }
+    private Node copy(Node n) {
+        if (n == null) return null;
+        Node c = new Node(n.val);
+        m.put(n, c);
+        c.left = copy(n.left); c.right = copy(n.right);
+        return c;
+    }
+    private void link(Node n) {
+        if (n == null) return;
+        if (n.random != null) m.get(n).random = m.get(n.random);
+        link(n.left); link(n.right);
+    }
+}
+--- cpp
+class Solution {
+    unordered_map<Node*, Node*> m;
+    Node* copy(Node* n) {
+        if (!n) return nullptr;
+        Node* c = m[n] = new Node(n->val);
+        c->left = copy(n->left); c->right = copy(n->right);
+        return c;
+    }
+    void link(Node* n) {
+        if (!n) return;
+        if (n->random) m[n]->random = m[n->random];
+        link(n->left); link(n->right);
+    }
+public:
+    Node* copyRandomBinaryTree(Node* root) {
+        Node* c = copy(root);
+        link(root);
+        return c;
+    }
+};
 
 === kth-largest-element-in-an-array
 title: Kth Largest Element in an Array
@@ -681,6 +1021,35 @@ var averageBelowK = function(root, k) {
     const walk = n => { if (!n) return; if (n.val < k) vals.push(n.val); walk(n.left); walk(n.right); };
     walk(root);
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+};
+--- java
+class Solution {
+    public double averageBelowK(TreeNode root, int k) {
+        long total = 0; int count = 0;
+        Deque<TreeNode> st = new ArrayDeque<>();
+        if (root != null) st.push(root);
+        while (!st.isEmpty()) {
+            TreeNode n = st.pop();
+            if (n.val < k) { total += n.val; count++; }
+            if (n.left != null) st.push(n.left);
+            if (n.right != null) st.push(n.right);
+        }
+        return count == 0 ? 0.0 : (double) total / count;
+    }
+}
+--- cpp
+class Solution {
+public:
+    double averageBelowK(TreeNode* root, int k) {
+        long long total = 0; int count = 0;
+        function<void(TreeNode*)> go = [&](TreeNode* n) {
+            if (!n) return;
+            if (n->val < k) { total += n->val; count++; }
+            go(n->left); go(n->right);
+        };
+        go(root);
+        return count ? (double)total / count : 0.0;
+    }
 };
 
 === kth-largest-from-k-sorted-lists
@@ -858,6 +1227,174 @@ var insert = function(head, insertVal) {
     node.next = cur.next; cur.next = node;
     return head;
 };
+--- prelude.java
+class Node {
+    public int val;
+    public Node next;
+
+    public Node() {}
+
+    public Node(int _val) {
+        val = _val;
+    }
+
+    public Node(int _val, Node _next) {
+        val = _val;
+        next = _next;
+    }
+}
+--- prelude.cpp
+class Node {
+public:
+    int val;
+    Node* next;
+
+    Node() {}
+
+    Node(int _val) {
+        val = _val;
+        next = NULL;
+    }
+
+    Node(int _val, Node* _next) {
+        val = _val;
+        next = _next;
+    }
+};
+--- starter.java
+/*
+// Definition for a Node.
+class Node {
+    public int val;
+    public Node next;
+
+    public Node() {}
+
+    public Node(int _val) {
+        val = _val;
+    }
+
+    public Node(int _val, Node _next) {
+        val = _val;
+        next = _next;
+    }
+};
+*/
+
+class Solution {
+    public Node insert(Node head, int insertVal) {
+
+    }
+}
+--- starter.cpp
+/*
+// Definition for a Node.
+class Node {
+public:
+    int val;
+    Node* next;
+
+    Node() {}
+
+    Node(int _val) {
+        val = _val;
+        next = NULL;
+    }
+
+    Node(int _val, Node* _next) {
+        val = _val;
+        next = _next;
+    }
+};
+*/
+
+class Solution {
+public:
+    Node* insert(Node* head, int insertVal) {
+
+    }
+};
+--- harness.java
+List<Object> __a = __B.L(__args.get(0)); int __v = __B.i(__args.get(1));
+Node[] __nodes = new Node[__a.size()];
+for (int i = 0; i < __nodes.length; i++) __nodes[i] = new Node(__B.i(__a.get(i)));
+for (int i = 0; i < __nodes.length; i++) __nodes[i].next = __nodes[(i + 1) % __nodes.length];
+Node __head = __nodes.length > 0 ? __nodes[0] : null;
+Node __res = new Solution().insert(__head, __v);
+if (__head != null && __res != __head) __B.print("you must return the original head node");
+else if (__res == null) __B.print(null);
+else {
+    List<Integer> vals = new ArrayList<>(); vals.add(__res.val); Node n = __res.next;
+    while (n != null && n != __res && vals.size() <= __a.size() + 1) { vals.add(n.val); n = n.next; }
+    if (n != __res || vals.size() != __a.size() + 1) __B.print("list is not a valid circle with exactly one new node");
+    else {
+        List<Integer> best = null;
+        for (int i = 0; i < vals.size(); i++) {
+            List<Integer> r = new ArrayList<>(vals.subList(i, vals.size())); r.addAll(vals.subList(0, i));
+            if (best == null) { best = r; continue; }
+            for (int j = 0; j < r.size(); j++) { int c = Integer.compare(r.get(j), best.get(j)); if (c != 0) { if (c < 0) best = r; break; } }
+        }
+        __B.print(best);
+    }
+}
+--- harness.cpp
+const vector<__J>& __a = __args.a[0].a; int __v = (int)__args.a[1].i;
+vector<Node*> __nodes;
+for (const auto& x : __a) __nodes.push_back(new Node((int)x.i));
+for (size_t i = 0; i < __nodes.size(); i++) __nodes[i]->next = __nodes[(i + 1) % __nodes.size()];
+Node* __head = __nodes.empty() ? nullptr : __nodes[0];
+Solution __sol;
+Node* __res = __sol.insert(__head, __v);
+if (__head && __res != __head) __print(string("you must return the original head node"));
+else if (!__res) __print_raw("null");
+else {
+    vector<int> vals{__res->val}; Node* n = __res->next;
+    while (n && n != __res && vals.size() <= __a.size() + 1) { vals.push_back(n->val); n = n->next; }
+    if (n != __res || vals.size() != __a.size() + 1) __print(string("list is not a valid circle with exactly one new node"));
+    else {
+        vector<int> best;
+        for (size_t i = 0; i < vals.size(); i++) {
+            vector<int> r(vals.begin() + i, vals.end()); r.insert(r.end(), vals.begin(), vals.begin() + i);
+            if (i == 0 || r < best) best = r;
+        }
+        __print(best);
+    }
+}
+--- java
+class Solution {
+    public Node insert(Node head, int insertVal) {
+        Node node = new Node(insertVal);
+        if (head == null) { node.next = node; return node; }
+        Node cur = head;
+        while (true) {
+            Node nx = cur.next;
+            if (cur.val <= insertVal && insertVal <= nx.val) break;
+            if (cur.val > nx.val && (insertVal >= cur.val || insertVal <= nx.val)) break;
+            cur = nx;
+            if (cur == head) break;
+        }
+        node.next = cur.next; cur.next = node;
+        return head;
+    }
+}
+--- cpp
+class Solution {
+public:
+    Node* insert(Node* head, int insertVal) {
+        Node* node = new Node(insertVal);
+        if (!head) { node->next = node; return node; }
+        Node* cur = head;
+        while (true) {
+            Node* nx = cur->next;
+            if (cur->val <= insertVal && insertVal <= nx->val) break;
+            if (cur->val > nx->val && (insertVal >= cur->val || insertVal <= nx->val)) break;
+            cur = nx;
+            if (cur == head) break;
+        }
+        node->next = cur->next; cur->next = node;
+        return head;
+    }
+};
 
 === random-pick-with-weight
 title: Random Pick with Weight
@@ -901,6 +1438,26 @@ class Solution {
     constructor(w) { this.w = w; }
     pickIndex(target) { let s = 0; for (let i = 0; i < this.w.length; i++) { s += this.w[i]; if (target <= s) return i; } }
 }
+--- java
+class Solution {
+    private int[] pre;
+    public Solution(int[] w) {
+        pre = new int[w.length];
+        for (int i = 0; i < w.length; i++) pre[i] = w[i] + (i > 0 ? pre[i - 1] : 0);
+    }
+    public int pickIndex(int target) {
+        int lo = 0, hi = pre.length - 1;
+        while (lo < hi) { int m = (lo + hi) / 2; if (pre[m] < target) lo = m + 1; else hi = m; }
+        return lo;
+    }
+}
+--- cpp
+class Solution {
+    vector<int> pre;
+public:
+    Solution(vector<int>& w) { partial_sum(w.begin(), w.end(), back_inserter(pre)); }
+    int pickIndex(int target) { return lower_bound(pre.begin(), pre.end(), target) - pre.begin(); }
+};
 
 === network-delay-time
 title: Network Delay Time

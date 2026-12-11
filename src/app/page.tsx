@@ -28,8 +28,8 @@ export default async function Home() {
             {t.home.stats(rows.length, count("easy"), count("medium"), count("hard"))}
           </p>
           <h1 className="mt-8 font-bold tracking-tight">
-            <span className="block text-5xl sm:text-6xl">{t.home.heroTop}</span>
-            <span className="block text-7xl leading-none sm:text-8xl lg:text-9xl">
+            <span className="block text-4xl sm:text-5xl">{t.home.heroTop}</span>
+            <span className="block text-6xl leading-none sm:text-8xl xl:text-9xl">
               {t.home.heroBottom}<span className="text-rose-500">.</span>
             </span>
           </h1>
