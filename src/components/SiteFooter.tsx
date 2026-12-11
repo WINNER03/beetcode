@@ -43,8 +43,10 @@ export default function SiteFooter() {
     <footer className="mt-16 border-t border-zinc-800">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-5 py-8 sm:flex-row sm:justify-between">
         <div className="text-center sm:text-left">
-          <Link href="/" className="text-lg font-semibold">
-            <span className="text-rose-500">Beet</span>code
+          <Link href="/" className="inline-flex items-center gap-1.5 text-lg font-semibold">
+            {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG */}
+            <img src="/beetcode-logo.svg" alt="" width={24} height={24} className="h-6 w-6" />
+            <span><span className="text-rose-500">Beet</span>code</span>
           </Link>
           <p className="mt-1 text-sm text-zinc-500">{t.footer.tagline}</p>
         </div>
