@@ -18,6 +18,8 @@ import CompeteBanner from "@/components/compete/CompeteBanner";
 const LANGUAGES = [
   { id: "python", label: "Python3" },
   { id: "javascript", label: "JavaScript" },
+  { id: "java", label: "Java" },
+  { id: "cpp", label: "C++" },
 ];
 const AUTOSAVE_MS = 1500;
 const MAX_CASES = 8;

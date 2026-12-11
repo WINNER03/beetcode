@@ -34,6 +34,28 @@ var groupAnagrams = function(strs) {
     }
     return [...g.values()];
 };
+--- java
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> g = new LinkedHashMap<>();
+        for (String s : strs) {
+            char[] c = s.toCharArray(); Arrays.sort(c);
+            g.computeIfAbsent(new String(c), k -> new ArrayList<>()).add(s);
+        }
+        return new ArrayList<>(g.values());
+    }
+}
+--- cpp
+class Solution {
+public:
+    vector<vector<string>> groupAnagrams(vector<string>& strs) {
+        map<string, vector<string>> g;
+        for (auto& s : strs) { string k = s; sort(k.begin(), k.end()); g[k].push_back(s); }
+        vector<vector<string>> out;
+        for (auto& kv : g) out.push_back(kv.second);
+        return out;
+    }
+};
 
 === find-the-duplicate-number
 title: Find the Duplicate Number
@@ -154,6 +176,7 @@ title: Find All Anagrams in a String
 difficulty: medium
 tags: string, sliding-window, hash-map
 sig: findAnagrams(s: str, p: str) -> int[]
+java-lists: return
 compare: unordered
 --- description
 Given strings `s` and `p`, return every start index `i` such that the substring of `s` starting at `i` with length `p.length` is an anagram of `p`. Indices may be returned in any order.
@@ -237,6 +260,7 @@ title: 3Sum
 difficulty: medium
 tags: array, two-pointers, sorting
 sig: threeSum(nums: int[]) -> int[][]
+java-lists: return
 compare: unordered_nested
 --- description
 Given an integer array `nums`, return every **distinct** triplet of values `[a, b, c]` taken from three different positions such that `a + b + c == 0`.
@@ -285,6 +309,52 @@ var threeSum = function(nums) {
                     if (!seen.has(key)) { seen.add(key); out.push(t); }
                 }
     return out;
+};
+--- java
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> out = new ArrayList<>();
+        for (int i = 0; i < nums.length - 2; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+            int l = i + 1, r = nums.length - 1;
+            while (l < r) {
+                int s = nums[i] + nums[l] + nums[r];
+                if (s < 0) l++;
+                else if (s > 0) r--;
+                else {
+                    out.add(Arrays.asList(nums[i], nums[l], nums[r]));
+                    while (l < r && nums[l] == nums[l + 1]) l++;
+                    l++; r--;
+                }
+            }
+        }
+        return out;
+    }
+}
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> threeSum(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+        vector<vector<int>> out;
+        int n = nums.size();
+        for (int i = 0; i < n - 2; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+            int l = i + 1, r = n - 1;
+            while (l < r) {
+                int s = nums[i] + nums[l] + nums[r];
+                if (s < 0) l++;
+                else if (s > 0) r--;
+                else {
+                    out.push_back({nums[i], nums[l], nums[r]});
+                    while (l < r && nums[l] == nums[l + 1]) l++;
+                    l++; r--;
+                }
+            }
+        }
+        return out;
+    }
 };
 
 === longest-palindromic-substring
@@ -383,6 +453,58 @@ var detectCycle = function(head) {
     for (let n = head; n; n = n.next) { if (seen.has(n)) return n; seen.add(n); }
     return null;
 };
+--- harness.java
+List<Object> __a = __B.L(__args.get(0)); int __pos = __B.i(__args.get(1));
+ListNode[] __nodes = new ListNode[__a.size()];
+for (int i = 0; i < __nodes.length; i++) __nodes[i] = new ListNode(__B.i(__a.get(i)));
+for (int i = 0; i + 1 < __nodes.length; i++) __nodes[i].next = __nodes[i + 1];
+if (__nodes.length > 0 && __pos >= 0) __nodes[__nodes.length - 1].next = __nodes[__pos];
+ListNode __res = new Solution().detectCycle(__nodes.length > 0 ? __nodes[0] : null);
+int __idx = -1;
+for (int i = 0; i < __nodes.length; i++) if (__nodes[i] == __res) { __idx = i; break; }
+__B.print(__idx);
+--- harness.cpp
+const vector<__J>& __a = __args.a[0].a; int __pos = (int)__args.a[1].i;
+vector<ListNode*> __nodes;
+for (const auto& x : __a) __nodes.push_back(new ListNode((int)x.i));
+for (size_t i = 0; i + 1 < __nodes.size(); i++) __nodes[i]->next = __nodes[i + 1];
+if (!__nodes.empty() && __pos >= 0) __nodes.back()->next = __nodes[__pos];
+Solution __sol;
+ListNode* __res = __sol.detectCycle(__nodes.empty() ? nullptr : __nodes[0]);
+int __idx = -1;
+for (size_t i = 0; i < __nodes.size(); i++) if (__nodes[i] == __res) { __idx = (int)i; break; }
+__print(__idx);
+--- java
+public class Solution {
+    public ListNode detectCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next; fast = fast.next.next;
+            if (slow == fast) {
+                slow = head;
+                while (slow != fast) { slow = slow.next; fast = fast.next; }
+                return slow;
+            }
+        }
+        return null;
+    }
+}
+--- cpp
+class Solution {
+public:
+    ListNode *detectCycle(ListNode *head) {
+        ListNode *slow = head, *fast = head;
+        while (fast && fast->next) {
+            slow = slow->next; fast = fast->next->next;
+            if (slow == fast) {
+                slow = head;
+                while (slow != fast) { slow = slow->next; fast = fast->next; }
+                return slow;
+            }
+        }
+        return nullptr;
+    }
+};
 
 === remove-nth-node-from-end-of-list
 title: Remove Nth Node From End of List
@@ -429,6 +551,7 @@ title: Binary Tree Level Order Traversal
 difficulty: medium
 tags: tree, bfs
 sig: levelOrder(root: TreeNode) -> int[][]
+java-lists: return
 --- description
 Given the `root` of a binary tree, return its values level by level: a list of levels from top to bottom, each listing its values from left to right.
 
@@ -463,6 +586,7 @@ title: Binary Tree Right Side View
 difficulty: medium
 tags: tree, bfs, dfs
 sig: rightSideView(root: TreeNode) -> int[]
+java-lists: return
 --- description
 Imagine standing to the right of a binary tree. Return the values you can see, from top to bottom: for each level, the rightmost node.
 
@@ -490,6 +614,43 @@ var rightSideView = function(root) {
     const dfs = (n, d) => { if (!n) return; if (out.length === d) out.push(n.val); dfs(n.right, d + 1); dfs(n.left, d + 1); };
     dfs(root, 0);
     return out;
+};
+--- java
+class Solution {
+    public List<Integer> rightSideView(TreeNode root) {
+        List<Integer> out = new ArrayList<>();
+        if (root == null) return out;
+        Queue<TreeNode> q = new LinkedList<>(); q.add(root);
+        while (!q.isEmpty()) {
+            int n = q.size();
+            for (int i = 0; i < n; i++) {
+                TreeNode t = q.poll();
+                if (i == n - 1) out.add(t.val);
+                if (t.left != null) q.add(t.left);
+                if (t.right != null) q.add(t.right);
+            }
+        }
+        return out;
+    }
+}
+--- cpp
+class Solution {
+public:
+    vector<int> rightSideView(TreeNode* root) {
+        vector<int> out;
+        if (!root) return out;
+        queue<TreeNode*> q; q.push(root);
+        while (!q.empty()) {
+            int n = q.size();
+            for (int i = 0; i < n; i++) {
+                TreeNode* t = q.front(); q.pop();
+                if (i == n - 1) out.push_back(t->val);
+                if (t->left) q.push(t->left);
+                if (t->right) q.push(t->right);
+            }
+        }
+        return out;
+    }
 };
 
 === path-sum-iii
@@ -616,6 +777,37 @@ var numIslands = function(grid) {
     for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) if (grid[i][j] === '1') { c++; sink(i, j); }
     return c;
 };
+--- java
+class Solution {
+    public int numIslands(char[][] grid) {
+        int count = 0;
+        for (int i = 0; i < grid.length; i++)
+            for (int j = 0; j < grid[0].length; j++)
+                if (grid[i][j] == '1') { count++; sink(grid, i, j); }
+        return count;
+    }
+    private void sink(char[][] g, int i, int j) {
+        if (i < 0 || j < 0 || i >= g.length || j >= g[0].length || g[i][j] != '1') return;
+        g[i][j] = '0';
+        sink(g, i + 1, j); sink(g, i - 1, j); sink(g, i, j + 1); sink(g, i, j - 1);
+    }
+}
+--- cpp
+class Solution {
+public:
+    int numIslands(vector<vector<char>>& grid) {
+        int count = 0;
+        for (int i = 0; i < (int)grid.size(); i++)
+            for (int j = 0; j < (int)grid[0].size(); j++)
+                if (grid[i][j] == '1') { count++; sink(grid, i, j); }
+        return count;
+    }
+    void sink(vector<vector<char>>& g, int i, int j) {
+        if (i < 0 || j < 0 || i >= (int)g.size() || j >= (int)g[0].size() || g[i][j] != '1') return;
+        g[i][j] = '0';
+        sink(g, i + 1, j); sink(g, i - 1, j); sink(g, i, j + 1); sink(g, i, j - 1);
+    }
+};
 
 === clone-graph
 title: Clone Graph
@@ -728,6 +920,135 @@ var cloneGraph = function(node) {
     }
     return copies.get(node);
 };
+--- prelude.java
+class Node {
+    public int val;
+    public List<Node> neighbors;
+    public Node() { val = 0; neighbors = new ArrayList<Node>(); }
+    public Node(int _val) { val = _val; neighbors = new ArrayList<Node>(); }
+    public Node(int _val, ArrayList<Node> _neighbors) { val = _val; neighbors = _neighbors; }
+}
+--- prelude.cpp
+class Node {
+public:
+    int val;
+    vector<Node*> neighbors;
+    Node() { val = 0; neighbors = vector<Node*>(); }
+    Node(int _val) { val = _val; neighbors = vector<Node*>(); }
+    Node(int _val, vector<Node*> _neighbors) { val = _val; neighbors = _neighbors; }
+};
+--- starter.java
+/*
+// Definition for a Node.
+class Node {
+    public int val;
+    public List<Node> neighbors;
+    public Node() {
+        val = 0;
+        neighbors = new ArrayList<Node>();
+    }
+    public Node(int _val) {
+        val = _val;
+        neighbors = new ArrayList<Node>();
+    }
+    public Node(int _val, ArrayList<Node> _neighbors) {
+        val = _val;
+        neighbors = _neighbors;
+    }
+}
+*/
+
+class Solution {
+    public Node cloneGraph(Node node) {
+
+    }
+}
+--- starter.cpp
+/*
+// Definition for a Node.
+class Node {
+public:
+    int val;
+    vector<Node*> neighbors;
+    Node() {
+        val = 0;
+        neighbors = vector<Node*>();
+    }
+    Node(int _val) {
+        val = _val;
+        neighbors = vector<Node*>();
+    }
+    Node(int _val, vector<Node*> _neighbors) {
+        val = _val;
+        neighbors = _neighbors;
+    }
+};
+*/
+
+class Solution {
+public:
+    Node* cloneGraph(Node* node) {
+
+    }
+};
+--- harness.java
+List<Object> __adj = __B.L(__args.get(0));
+Node[] __orig = new Node[__adj.size()];
+for (int i = 0; i < __orig.length; i++) __orig[i] = new Node(i + 1);
+for (int i = 0; i < __orig.length; i++) for (Object j : __B.L(__adj.get(i))) __orig[i].neighbors.add(__orig[__B.i(j) - 1]);
+Node __res = new Solution().cloneGraph(__orig.length > 0 ? __orig[0] : null);
+Set<Node> __ids = Collections.newSetFromMap(new IdentityHashMap<>()); __ids.addAll(Arrays.asList(__orig));
+Set<Node> __seen = Collections.newSetFromMap(new IdentityHashMap<>()); ArrayDeque<Node> __st = new ArrayDeque<>();
+if (__res != null) __st.push(__res);
+boolean __shared = false;
+while (!__st.isEmpty()) { Node n = __st.pop(); if (!__seen.add(n)) continue; if (__ids.contains(n)) __shared = true; for (Node x : n.neighbors) __st.push(x); }
+if (__shared) __B.print("not a deep copy: your graph reuses original nodes");
+else {
+    Object[] __out = new Object[__seen.size()];
+    for (Node n : __seen) { List<Integer> nb = new ArrayList<>(); for (Node x : n.neighbors) nb.add(x.val); __out[n.val - 1] = nb; }
+    __B.print(__out);
+}
+--- harness.cpp
+const vector<__J>& __adj = __args.a[0].a;
+vector<Node*> __orig;
+for (size_t i = 0; i < __adj.size(); i++) __orig.push_back(new Node((int)i + 1));
+for (size_t i = 0; i < __adj.size(); i++) for (const auto& j : __adj[i].a) __orig[i]->neighbors.push_back(__orig[j.i - 1]);
+Solution __sol;
+Node* __res = __sol.cloneGraph(__orig.empty() ? nullptr : __orig[0]);
+set<Node*> __ids(__orig.begin(), __orig.end()), __seen;
+vector<Node*> __st; if (__res) __st.push_back(__res);
+bool __shared = false;
+while (!__st.empty()) { Node* n = __st.back(); __st.pop_back(); if (!__seen.insert(n).second) continue; if (__ids.count(n)) __shared = true; for (Node* x : n->neighbors) __st.push_back(x); }
+if (__shared) __print(string("not a deep copy: your graph reuses original nodes"));
+else {
+    vector<vector<int>> __out(__seen.size());
+    for (Node* n : __seen) { vector<int> nb; for (Node* x : n->neighbors) nb.push_back(x->val); __out[n->val - 1] = nb; }
+    __print(__out);
+}
+--- java
+class Solution {
+    private Map<Node, Node> copies = new HashMap<>();
+    public Node cloneGraph(Node node) {
+        if (node == null) return null;
+        if (copies.containsKey(node)) return copies.get(node);
+        Node c = new Node(node.val);
+        copies.put(node, c);
+        for (Node x : node.neighbors) c.neighbors.add(cloneGraph(x));
+        return c;
+    }
+}
+--- cpp
+class Solution {
+    unordered_map<Node*, Node*> copies;
+public:
+    Node* cloneGraph(Node* node) {
+        if (!node) return nullptr;
+        if (copies.count(node)) return copies[node];
+        Node* c = copies[node] = new Node(node->val);
+        for (Node* x : node->neighbors) c->neighbors.push_back(cloneGraph(x));
+        return c;
+    }
+};
 
 === rotting-oranges
 title: Rotting Oranges
@@ -834,6 +1155,7 @@ title: Pacific Atlantic Water Flow
 difficulty: medium
 tags: matrix, dfs, bfs
 sig: pacificAtlantic(heights: int[][]) -> int[][]
+java-lists: return
 compare: unordered
 --- description
 An `m x n` island has the **Pacific** ocean along its top and left edges and the **Atlantic** along its bottom and right edges. `heights[r][c]` is the height of each cell.

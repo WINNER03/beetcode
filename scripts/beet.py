@@ -31,14 +31,20 @@ The first SAMPLES tests are shown to users as examples; the rest are hidden.
 import concurrent.futures as cf
 import json
 import os
+import pathlib
 import re
 import subprocess
+import shutil
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import beet_langs  # noqa: E402  (Java and C++)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACK_ORDER = ["easy.txt", "medium1.txt", "medium2.txt", "medium3.txt", "hard.txt"]
 SAMPLES = 2
+ALL_LANGS = ("python", "javascript", "java", "cpp")
 
 # ----------------------------------------------------------------------------
 # Runtime code shared by every problem (kept Python 3.8 / Node 12 compatible)
@@ -238,7 +244,9 @@ def parse_method(line):
 # ----------------------------------------------------------------------------
 # Code generation
 # ----------------------------------------------------------------------------
-def gen_starter(p, lang):
+def gen_starter(p, lang, stub=False):
+    if lang in beet_langs.LANGS:
+        return beet_langs.gen_starter(p, lang, parse_sig, parse_method, stub)
     if "starter." + lang in p["sections"]:
         return p["sections"]["starter." + lang] + "\n"
     if "design" in p:
@@ -287,6 +295,8 @@ def gen_starter(p, lang):
         name, ", ".join(n for n, _ in params))
 
 def gen_harness(p, lang):
+    if lang in beet_langs.LANGS:
+        return beet_langs.gen_harness(p, lang, parse_sig, parse_method)
     if "harness." + lang in p["sections"]:
         return p["sections"]["harness." + lang] + "\n"
     py = lang == "python"
@@ -349,6 +359,8 @@ def param_labels(p):
     return [n for n, _ in parse_sig(p["sig"])[1]]
 
 def assemble(p, lang, user_code):
+    if lang in beet_langs.LANGS:
+        return beet_langs.assemble(p, lang, user_code, gen_harness(p, lang))
     pre = p["sections"].get("prelude." + lang, "")
     if lang == "python":
         return PY_PRELUDE + (pre + "\n" if pre else "") + user_code + "\n" + PY_HELPERS + gen_harness(p, lang)
@@ -416,21 +428,131 @@ def verify(problems):
             if "SyntaxError" in err or "IndentationError" in err or "is not defined" in err or "NameError" in err:
                 errors.append("%s starter (%s) broken: %s" % (p["slug"], lang, err[-300:]))
 
-    # Run all comparisons through the real TypeScript comparator
+    errors += compare_all(checks)
+    return errors
+
+
+def compare_all(checks):
+    """Runs (expected, actual) pairs through the real TypeScript comparator; returns failures."""
+    if not checks:
+        return []
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump(checks, f)
         cpath = f.name
     script = ("import {check} from %s; import fs from 'fs';"
               "const cs = JSON.parse(fs.readFileSync(%s,'utf8'));"
               "for (const c of cs) if (!check(c.mode, c.input, c.expected, c.actual)) console.log(c.id + ': expected ' + c.expected + ' got ' + c.actual);"
-              % (json.dumps(os.path.join(ROOT, "supabase/functions/run-code/compare.ts")), json.dumps(cpath)))
+              % (json.dumps(pathlib.Path(ROOT, "supabase/functions/run-code/compare.ts").as_uri()), json.dumps(cpath)))
     r = subprocess.run(["node", "--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", script],
                        capture_output=True, text=True)
     os.unlink(cpath)
+    errors = []
     if r.returncode != 0:
         errors.append("comparator crashed: " + r.stderr[-500:])
-    errors += [l for l in r.stdout.splitlines() if l.strip()]
-    return errors
+    return errors + [l for l in r.stdout.splitlines() if l.strip()]
+
+# ----------------------------------------------------------------------------
+# Java and C++: compile once per program, then run every test
+# ----------------------------------------------------------------------------
+def _wsl_path(path):
+    drive, rest = os.path.splitdrive(os.path.abspath(path))
+    return "/mnt/%s%s" % (drive[0].lower(), rest.replace("\\", "/"))
+
+def toolchains():
+    """Which compiled languages can be checked here. C++ falls back to g++ inside WSL on Windows."""
+    have = {}
+    if shutil.which("javac") and shutil.which("java"):
+        have["java"] = "native"
+    if shutil.which("g++"):
+        have["cpp"] = "native"
+    elif os.name == "nt" and shutil.which("wsl"):
+        r = subprocess.run(["wsl", "-e", "sh", "-c", "command -v g++"], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            have["cpp"] = "wsl"
+    return have
+
+def compile_program(lang, source, mode):
+    """Returns (run command, error text, temp dir)."""
+    d = tempfile.mkdtemp(prefix="beet-")
+    if lang == "java":
+        path = os.path.join(d, "Main.java")
+        open(path, "w", encoding="utf-8").write(source)
+        r = subprocess.run(["javac", "--release", "13", "-encoding", "UTF-8", "-nowarn", "-d", d, path],
+                           capture_output=True, text=True)
+        return ["java", "-Xss64m", "-cp", d, "Main"], (r.stderr if r.returncode else ""), d
+    path = os.path.join(d, "main.cpp")
+    open(path, "w", encoding="utf-8").write(source)
+    exe = os.path.join(d, "main")
+    if mode == "wsl":
+        r = subprocess.run(["wsl", "-e", "g++", "-std=c++17", "-O2", "-o", _wsl_path(exe), _wsl_path(path)],
+                           capture_output=True, text=True)
+        return ["wsl", "-e", _wsl_path(exe)], (r.stderr if r.returncode else ""), d
+    r = subprocess.run(["g++", "-std=c++17", "-O2", "-o", exe, path], capture_output=True, text=True)
+    return [exe], (r.stderr if r.returncode else ""), d
+
+def run_compiled(cmd, stdin):
+    try:
+        r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=30, encoding="utf-8")
+        return r.returncode, split_output(r.stdout)[1], r.stderr.strip()
+    except subprocess.TimeoutExpired:
+        return -1, "", "TIMEOUT"
+
+def verify_compiled(problems):
+    """Every problem: the starter (with default returns) compiles and the harness prints a result.
+    Problems with a `--- java` / `--- cpp` reference: it must match the Python answers on every test."""
+    have = toolchains()
+    errors, notes = [], []
+    for lang in beet_langs.LANGS:
+        if lang not in have:
+            notes.append("skipped %s checks: %s not found" % (lang, "javac/java" if lang == "java" else "g++"))
+    programs = []  # (problem, kind, lang, source)
+    for p in problems:
+        for lang in have:
+            if lang in p["sections"]:
+                programs.append((p, "reference", lang, assemble(p, lang, p["sections"][lang])))
+            stub = gen_starter(p, lang, stub=True)
+            if stub is not None:
+                programs.append((p, "starter", lang, assemble(p, lang, stub)))
+            elif lang not in p["sections"]:
+                errors.append("%s: custom %s starter needs a `--- %s` reference to be checked" % (p["slug"], lang, lang))
+    counts = {}
+
+    def one(job):
+        p, kind, lang, source = job
+        cmd, err, d = compile_program(lang, source, have[lang])
+        try:
+            if err:
+                return ["%s %s (%s) does not compile:\n%s" % (p["slug"], kind, lang, err[-1500:])]
+            tests = list(enumerate(p["tests"])) if kind == "reference" else [(0, p["tests"][0])]
+            out = []
+            for i, t in tests:
+                code, res, e = run_compiled(cmd, t)
+                if code != 0 or not res:
+                    out.append("%s %s (%s) test %d failed to run: %s" % (p["slug"], kind, lang, i, e[-600:]))
+                    continue
+                try:
+                    json.loads(res)
+                except ValueError:
+                    out.append("%s %s (%s) test %d printed invalid JSON: %s" % (p["slug"], kind, lang, i, res[:200]))
+                    continue
+                if kind == "reference" and p["expected"][i] is not None:
+                    out.append({"id": "%s#%d %s-vs-py" % (p["slug"], i, lang), "mode": p.get("compare", "exact"),
+                                "input": t, "expected": p["expected"][i], "actual": res})
+            return out
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    checks = []
+    with cf.ThreadPoolExecutor(max_workers=max(4, (os.cpu_count() or 4))) as ex:
+        for job, res in zip(programs, ex.map(one, programs)):
+            counts[job[2]] = counts.get(job[2], 0) + 1
+            for r in res:
+                (checks if isinstance(r, dict) else errors).append(r)
+    errors += compare_all(checks)
+    refs = {lang: sum(1 for p in problems if lang in p["sections"]) for lang in have}
+    for lang in have:
+        notes.append("%s: %d programs compiled and ran (%d problems with a reference solution)" % (lang, counts.get(lang, 0), refs[lang]))
+    return errors, notes
 
 # ----------------------------------------------------------------------------
 # Build
@@ -446,7 +568,7 @@ def build(problems):
     slugs = ", ".join("'%s'" % p["slug"] for p in problems)
     out.append("delete from public.problems where slug not in (%s);" % slugs)
     for p in problems:
-        starter = {lang: gen_starter(p, lang) for lang in ("python", "javascript")}
+        starter = {lang: gen_starter(p, lang) for lang in ALL_LANGS}
         tags = "{" + ",".join(t.strip() for t in p.get("tags", "").split(",") if t.strip()) + "}"
         out.append("")
         out.append("-- %d. %s" % (p["order"], p["title"]))
@@ -463,13 +585,13 @@ def build(problems):
             p["slug"], dq(t), dq(e), "false" if i < SAMPLES else "true", i + 1)
             for i, (t, e) in enumerate(zip(p["tests"], p["expected"]))]
         out.append("insert into public.test_cases (problem_id, input, expected_output, is_hidden, order_index) values\n  " + ",\n  ".join(rows) + ";")
-        for lang in ("python", "javascript"):
+        for lang in ALL_LANGS:
             out.append(
                 "insert into public.problem_runtime (problem_id, language, prelude, harness, reference) values "
                 "((select id from public.problems where slug = '%s'), '%s', %s, %s, %s)\n"
                 "on conflict (problem_id, language) do update set prelude = excluded.prelude, harness = excluded.harness, reference = excluded.reference;"
                 % (p["slug"], lang, dq(p["sections"].get("prelude." + lang, "")), dq(gen_harness(p, lang)),
-                   dq(p["sections"][lang])))
+                   dq(p["sections"].get(lang, ""))))
     out += ["", "commit;", ""]
     with open(os.path.join(ROOT, "supabase/seed.sql"), "w") as f:
         f.write("\n".join(out))
@@ -478,7 +600,9 @@ def build(problems):
           "// Shared code wrapped around every submission: PRELUDE + problem prelude + user code + HELPERS + harness.\n"
           "export const RUNTIME: Record<string, { prelude: string; helpers: string }> = %s;\n"
           % json.dumps({"python": {"prelude": PY_PRELUDE, "helpers": PY_HELPERS},
-                        "javascript": {"prelude": JS_PRELUDE, "helpers": JS_HELPERS}}, indent=2))
+                        "javascript": {"prelude": JS_PRELUDE, "helpers": JS_HELPERS},
+                        "java": {"prelude": beet_langs.JAVA_PRELUDE, "helpers": beet_langs.JAVA_HELPERS},
+                        "cpp": {"prelude": beet_langs.CPP_PRELUDE, "helpers": beet_langs.CPP_HELPERS}}, indent=2))
     with open(os.path.join(ROOT, "supabase/functions/run-code/runtime.ts"), "w") as f:
         f.write(rt)
 
@@ -491,6 +615,11 @@ def main():
         counts[p["difficulty"]] = counts.get(p["difficulty"], 0) + 1
     print("%d problems %s, %d tests" % (len(problems), counts, sum(len(p["tests"]) for p in problems)))
     errors = verify(problems)
+    if not errors and os.environ.get("BEET_SKIP_COMPILED") != "1":
+        more, notes = verify_compiled(problems)
+        errors += more
+        for n in notes:
+            print(n)
     for e in errors:
         print("FAIL", e)
     if errors:

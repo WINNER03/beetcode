@@ -429,12 +429,50 @@ class Trie {
     search(word) { return this.words.has(word); }
     startsWith(prefix) { for (const w of this.words) if (w.startsWith(prefix)) return true; return false; }
 }
+--- java
+class Trie {
+    private Map<Character, Trie> kids = new HashMap<>();
+    private boolean end;
+    public Trie() {}
+    public void insert(String word) {
+        Trie n = this;
+        for (char c : word.toCharArray()) n = n.kids.computeIfAbsent(c, k -> new Trie());
+        n.end = true;
+    }
+    private Trie walk(String s) {
+        Trie n = this;
+        for (char c : s.toCharArray()) { n = n.kids.get(c); if (n == null) return null; }
+        return n;
+    }
+    public boolean search(String word) { Trie n = walk(word); return n != null && n.end; }
+    public boolean startsWith(String prefix) { return walk(prefix) != null; }
+}
+--- cpp
+class Trie {
+    map<char, Trie*> kids;
+    bool end = false;
+    Trie* walk(const string& s) {
+        Trie* n = this;
+        for (char c : s) { auto it = n->kids.find(c); if (it == n->kids.end()) return nullptr; n = it->second; }
+        return n;
+    }
+public:
+    Trie() {}
+    void insert(string word) {
+        Trie* n = this;
+        for (char c : word) { if (!n->kids.count(c)) n->kids[c] = new Trie(); n = n->kids[c]; }
+        n->end = true;
+    }
+    bool search(string word) { Trie* n = walk(word); return n && n->end; }
+    bool startsWith(string prefix) { return walk(prefix) != nullptr; }
+};
 
 === spiral-matrix
 title: Spiral Matrix
 difficulty: medium
 tags: array, matrix, simulation
 sig: spiralOrder(matrix: int[][]) -> int[]
+java-lists: return
 --- description
 Given an `m x n` matrix, return all of its elements in **clockwise spiral** order, starting at the top-left corner.
 
@@ -499,12 +537,30 @@ var rotate = function(matrix) {
     const n = matrix.length, copy = matrix.map(r => r.slice());
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) matrix[j][n - 1 - i] = copy[i][j];
 };
+--- java
+class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) { int t = matrix[i][j]; matrix[i][j] = matrix[j][i]; matrix[j][i] = t; }
+        for (int[] row : matrix) for (int a = 0, b = n - 1; a < b; a++, b--) { int t = row[a]; row[a] = row[b]; row[b] = t; }
+    }
+}
+--- cpp
+class Solution {
+public:
+    void rotate(vector<vector<int>>& matrix) {
+        int n = matrix.size();
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) swap(matrix[i][j], matrix[j][i]);
+        for (auto& row : matrix) reverse(row.begin(), row.end());
+    }
+};
 
 === letter-combinations-of-a-phone-number
 title: Letter Combinations of a Phone Number
 difficulty: medium
 tags: string, backtracking
 sig: letterCombinations(digits: str) -> str[]
+java-lists: return
 compare: unordered
 --- description
 On a phone keypad, digits map to letters: `2: abc, 3: def, 4: ghi, 5: jkl, 6: mno, 7: pqrs, 8: tuv, 9: wxyz`.
@@ -534,6 +590,36 @@ var letterCombinations = function(digits) {
     let out = [''];
     for (const d of digits) out = out.flatMap(p => keys[d].split('').map(c => p + c));
     return out;
+};
+--- java
+class Solution {
+    public List<String> letterCombinations(String digits) {
+        List<String> out = new ArrayList<>();
+        if (digits.isEmpty()) return out;
+        String[] keys = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+        out.add("");
+        for (char d : digits.toCharArray()) {
+            List<String> next = new ArrayList<>();
+            for (String p : out) for (char c : keys[d - '0'].toCharArray()) next.add(p + c);
+            out = next;
+        }
+        return out;
+    }
+}
+--- cpp
+class Solution {
+public:
+    vector<string> letterCombinations(string digits) {
+        if (digits.empty()) return {};
+        const string keys[] = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+        vector<string> out{""};
+        for (char d : digits) {
+            vector<string> next;
+            for (auto& p : out) for (char c : keys[d - '0']) next.push_back(p + c);
+            out = next;
+        }
+        return out;
+    }
 };
 
 === one-edit-distance
@@ -623,6 +709,7 @@ title: Combination Sum
 difficulty: medium
 tags: array, backtracking
 sig: combinationSum(candidates: int[], target: int) -> int[][]
+java-lists: return
 compare: unordered_nested
 --- description
 Given an array of **distinct** positive integers `candidates` and a `target`, return every unique combination of candidates that adds up to `target`. Each candidate may be used **any number of times**.
@@ -668,6 +755,7 @@ title: Subsets
 difficulty: medium
 tags: array, backtracking, bit-manipulation
 sig: subsets(nums: int[]) -> int[][]
+java-lists: return
 compare: unordered_nested
 --- description
 Given an array of **distinct** integers `nums`, return all of its subsets (the power set), including the empty set. There must be no duplicate subsets, and the answer can be in any order.
@@ -773,6 +861,24 @@ var lowestCommonAncestor = function(root, p, q) {
     let y = q;
     while (!anc.has(y)) y = parent.get(y);
     return y;
+};
+--- java
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == p || root == q) return root;
+        TreeNode l = lowestCommonAncestor(root.left, p, q), r = lowestCommonAncestor(root.right, p, q);
+        return l == null ? r : r == null ? l : root;
+    }
+}
+--- cpp
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        if (!root || root == p || root == q) return root;
+        TreeNode* l = lowestCommonAncestor(root->left, p, q);
+        TreeNode* r = lowestCommonAncestor(root->right, p, q);
+        return !l ? r : !r ? l : root;
+    }
 };
 
 === daily-temperatures
