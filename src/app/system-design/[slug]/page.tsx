@@ -219,13 +219,13 @@ export default async function DesignLessonPage({ params }: { params: Promise<{ s
 
       <nav className="mt-8 grid gap-3 border-t border-zinc-800 pt-6 sm:grid-cols-2">
         {prev ? (
-          <Link href={`/system-design/${prev.slug}`} className="rounded-xl border border-zinc-800 p-4 hover:border-zinc-600">
+          <Link href={`/system-design/${prev.slug}`} className="beet-lift rounded-xl border border-zinc-800 p-4 hover:border-zinc-600">
             <span className="text-xs text-zinc-500">{sd.previous}</span>
             <span className="mt-1 block font-medium">{prev.title}</span>
           </Link>
         ) : <span />}
         {next && (
-          <Link href={`/system-design/${next.slug}`} className="rounded-xl border border-zinc-800 p-4 text-right hover:border-zinc-600">
+          <Link href={`/system-design/${next.slug}`} className="beet-lift rounded-xl border border-zinc-800 p-4 text-right hover:border-zinc-600">
             <span className="text-xs text-zinc-500">{sd.next}</span>
             <span className="mt-1 block font-medium">{next.title}</span>
           </Link>

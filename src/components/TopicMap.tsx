@@ -76,7 +76,7 @@ export default function TopicMap({ progress, active, locale }: { progress: Recor
             >
               {label(n.tag)}
             </text>
-            <rect x={n.x + 12} y={n.y + 46} width={barW} height={7} rx={3.5} className="fill-zinc-100" />
+            <rect x={n.x + 12} y={n.y + 46} width={barW} height={7} rx={3.5} className="beet-track fill-zinc-100" />
             {solved > 0 && (
               <rect
                 x={n.x + 12} y={n.y + 46} height={7} rx={3.5} className="fill-rose-500"

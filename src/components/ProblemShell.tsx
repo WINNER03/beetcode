@@ -14,6 +14,7 @@ import InterviewPanel, { type InterviewContext } from "@/components/InterviewPan
 import DiscussionBoard from "@/components/community/DiscussionBoard";
 import DiscussionThread from "@/components/community/DiscussionThread";
 import CompeteBanner from "@/components/compete/CompeteBanner";
+import { useTheme } from "@/lib/useTheme";
 
 const LANGUAGES = [
   { id: "python", label: "Python3" },
@@ -103,6 +104,7 @@ export default function ProblemShell(props: Props) {
   const { problemId, params, samples, starterCode, initialDrafts, signedIn } = props;
   const supabase = useRef(createClient()).current;
   const { t } = useI18n();
+  const editorTheme = useTheme();
 
   // ---------------------------------------------------------------- editor + autosave
   const [language, setLanguage] = useState(
@@ -371,7 +373,7 @@ export default function ProblemShell(props: Props) {
             </div>
             <div className="min-h-0 flex-1">
               <Editor
-                language={language} value={code} onChange={onChange} onMount={onMount} theme="vs-dark"
+                language={language} value={code} onChange={onChange} onMount={onMount} theme={editorTheme === "light" ? "light" : "vs-dark"}
                 options={{ fontSize: 14, minimap: { enabled: false }, scrollBeyondLastLine: false, tabSize: 4, automaticLayout: true }}
               />
             </div>

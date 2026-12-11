@@ -47,7 +47,7 @@ export default function RoadmapGraph({ nodes, signedIn }: { nodes: RoadmapNodeVi
       <button
         key={n.id}
         onClick={() => setOpen(n.id)}
-        className={`flex flex-col justify-center rounded-xl border bg-zinc-900 px-3 py-2 text-left transition-colors hover:border-rose-500 hover:bg-zinc-800 ${
+        className={`beet-lift flex flex-col justify-center rounded-xl border bg-zinc-900 px-3 py-2 text-left transition-colors hover:border-rose-500 hover:bg-zinc-800 ${
           complete ? "border-emerald-500/70" : s > 0 ? "border-rose-500/60" : "border-zinc-700"
         } ${open === n.id ? "ring-2 ring-rose-500" : ""} ${extra}`}
       >
