@@ -2,7 +2,7 @@
 // (supabase/migrations/20261213000000_certificates.sql); drawn by components/certificate.
 
 /** Who signs every certificate. Set name to the founder's name as it should be printed. */
-export const SIGNER = { name: "", title: "CEO & Founder, Beetcode" };
+export const SIGNER = { name: "Jean Claude Adjanohoun", title: "CEO & Founder, Beetcode" };
 
 export type Certificate = {
   id: string;

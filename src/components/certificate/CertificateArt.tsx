@@ -83,7 +83,7 @@ const CertificateArt = forwardRef<SVGSVGElement, Props>(function CertificateArt(
         <text x="400" y="960" fontSize="22" fill="#71717a">{text.issued}</text>
 
         {SIGNER.name && (
-          <text x={W - 400} y="902" fontSize="54" fill="#18181b" fontFamily="'Segoe Script', 'Brush Script MT', 'Lucida Handwriting', cursive">{SIGNER.name}</text>
+          <text x={W - 400} y="902" fontSize={Math.min(54, Math.floor(820 / SIGNER.name.length))} fill="#18181b" fontFamily="'Segoe Script', 'Brush Script MT', 'Lucida Handwriting', cursive">{SIGNER.name}</text>
         )}
         <line x1={W - 560} y1="924" x2={W - 240} y2="924" stroke="#a1a1aa" strokeWidth="2" />
         {SIGNER.name && <text x={W - 400} y="960" fontSize="24" fontWeight="600" fill="#18181b">{SIGNER.name}</text>}
