@@ -28,7 +28,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { locale, t } = await getI18n();
   const saved = (await cookies()).get(THEME_COOKIE)?.value;
   const theme = isTheme(saved) ? saved : "dark";
-  const daily = user ? await getDaily(supabase) : null;
+  const [daily, handle] = user
+    ? await Promise.all([getDaily(supabase), supabase.from("profiles").select("username").maybeSingle()])
+    : [null, null];
+  const username = (handle?.data as { username: string } | null)?.username ?? null;
 
   const navLinks = [
     { href: "/problems", label: t.nav.problems },
@@ -66,7 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <ThemeToggle initial={theme} />
                 <LanguageSwitcher />
                 {user ? (
-                  <UserMenu email={user.email ?? ""} avatar={avatarUrl(user)} initial={avatarInitial(user)} />
+                  <UserMenu username={username} email={user.email ?? ""} avatar={avatarUrl(user)} initial={avatarInitial(user)} />
                 ) : (
                   <Link href="/login" className="whitespace-nowrap rounded-md bg-rose-600 px-3 py-1.5 text-white transition-colors hover:bg-rose-500">
                     {t.nav.signIn}

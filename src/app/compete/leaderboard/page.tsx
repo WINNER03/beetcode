@@ -9,7 +9,7 @@ export async function generateMetadata() {
   return { title: `${t.compete.leaderboard.title} · Beetcode` };
 }
 
-type Row = { rank: number; is_me: boolean | null; name: string; avatar: string | null; solved: number; easy: number; medium: number; hard: number; points: number };
+type Row = { rank: number; is_me: boolean | null; name: string; username: string | null; avatar: string | null; solved: number; easy: number; medium: number; hard: number; points: number };
 const MEDAL = ["text-amber-300", "text-zinc-300", "text-orange-400"];
 
 export default async function Leaderboard({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
@@ -76,7 +76,9 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                   <td className="px-4 py-2.5">
                     <span className="flex items-center gap-2.5">
                       <Avatar src={r.avatar} initial={r.name.trim()[0]?.toUpperCase() ?? "?"} size={26} />
-                      <span className="truncate font-medium">{r.name}</span>
+                      {r.username
+                        ? <Link href={`/u/${r.username}`} className="truncate font-medium hover:text-rose-400 hover:underline">{r.name}</Link>
+                        : <span className="truncate font-medium">{r.name}</span>}
                       {r.is_me && <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase">{l.you}</span>}
                     </span>
                   </td>

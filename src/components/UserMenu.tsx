@@ -8,7 +8,7 @@ import SignOutButton from "@/components/SignOutButton";
 import { useI18n } from "@/lib/i18n/client";
 
 // Header avatar that opens a small account menu (email, settings, sign out).
-export default function UserMenu({ email, avatar, initial }: { email: string; avatar: string | null; initial: string }) {
+export default function UserMenu({ username, email, avatar, initial }: { username: string | null; email: string; avatar: string | null; initial: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -46,7 +46,12 @@ export default function UserMenu({ email, avatar, initial }: { email: string; av
             <Avatar src={avatar} initial={initial} size={40} />
             <span className="truncate text-sm text-zinc-200">{email}</span>
           </div>
-          <Link href="/achievements" className="mt-1 block rounded-md px-2 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100">
+          {username && (
+            <Link href={`/u/${username}`} className="mt-1 block rounded-md px-2 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100">
+              {t.profile.myProfile}
+            </Link>
+          )}
+          <Link href="/achievements" className="block rounded-md px-2 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100">
             {t.achievements.nav}
           </Link>
           <Link href="/settings" className="block rounded-md px-2 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100">
