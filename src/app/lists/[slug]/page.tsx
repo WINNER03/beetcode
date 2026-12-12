@@ -5,6 +5,8 @@ import { findList } from "@/lib/study/lists";
 import { ROADMAP } from "@/lib/study/roadmap";
 import { StatusDot } from "@/components/RoadmapGraph";
 import { getI18n } from "@/lib/i18n/server";
+import { createClient } from "@/lib/supabase/server";
+import ClaimCertificate from "@/components/certificate/ClaimCertificate";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -34,6 +36,13 @@ export default async function ListPage({ params }: { params: Promise<{ slug: str
   const all = sections.flatMap((s) => s.rows);
   const solved = all.filter((r) => r.status === "solved").length;
   const next = all.find((r) => r.status !== "solved");
+  let certId: string | null = null;
+  if (user) {
+    const { data } = await (await createClient()).from("certificates").select("id").eq("list_slug", list.slug).maybeSingle();
+    certId = (data as { id: string } | null)?.id ?? null;
+  }
+  const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
+  const defaultName = [meta.full_name, meta.name].find((v): v is string => typeof v === "string" && v.trim().length > 1) ?? "";
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-8">
@@ -66,6 +75,10 @@ export default async function ListPage({ params }: { params: Promise<{ slug: str
           </div>
         )}
       </div>
+
+      {user && (
+        <ClaimCertificate list={list.slug} total={all.length} complete={all.length > 0 && solved === all.length} certId={certId} defaultName={defaultName} />
+      )}
 
       {sections.map((s) => {
         const done = s.rows.filter((r) => r.status === "solved").length;
