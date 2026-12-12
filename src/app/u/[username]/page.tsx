@@ -19,7 +19,10 @@ async function load(username: string) {
   if (!USERNAME_RE.test(handle)) return null;
   const supabase = await createClient();
   const { data } = await supabase.rpc("public_profile", { handle });
-  return { supabase, profile: (data as PublicProfile | null) ?? null };
+  const profile = (data as PublicProfile | null) ?? null;
+  // Accounts without a name get "Beetcoder 1a2b" from public_name(); the username reads better.
+  if (profile && /^Beetcoder [0-9a-f]{4}$/.test(profile.name)) profile.name = profile.username;
+  return { supabase, profile };
 }
 
 export async function generateMetadata({ params }: Params) {
@@ -45,7 +48,11 @@ export default async function ProfilePage({ params }: Params) {
   const { locale, t } = await getI18n();
   const dateLocale = DATE_LOCALE[locale];
 
-  const { data: problems } = await supabase.from("problems").select("id, difficulty, tags");
+  const [{ data: problems }, { data: certData }] = await Promise.all([
+    supabase.from("problems").select("id, difficulty, tags"),
+    supabase.rpc("profile_certificates", { handle: p.username }),
+  ]);
+  const certs = (certData ?? []) as { id: string; list_title: string; problems: number; issued_at: string }[];
   const all = (problems ?? []) as { id: number; difficulty: "easy" | "medium" | "hard"; tags: string[] }[];
   const solved = new Set(p.solved_ids);
   const byDiff = (["easy", "medium", "hard"] as const).map((d) => ({
@@ -178,6 +185,28 @@ export default async function ProfilePage({ params }: Params) {
               <p className="mt-4 text-xs text-zinc-500">{t.profile.dailyDone(p.streak.total)}</p>
             </section>
           </div>
+
+          {/* --------------------------------------------------------- certificates */}
+          {certs.length > 0 && (
+            <section className="beet-rise-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+              <h2 className="font-semibold">{t.certificate.certificates}</h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {certs.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/certificate/${c.id}`} className="beet-lift flex items-center gap-3 rounded-xl border border-rose-500/30 bg-gradient-to-br from-rose-500/10 to-orange-400/10 p-3 hover:border-rose-500/60">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 via-fuchsia-500 to-orange-400 text-xl" aria-hidden="true">🎓</span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{c.list_title}</span>
+                        <span className="block text-xs text-zinc-400">
+                          {t.profile.problemsSolved(c.problems)} · {new Date(c.issued_at).toLocaleDateString(dateLocale, { month: "short", year: "numeric", timeZone: "UTC" })}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* -------------------------------------------------------------- heatmap */}
           <section className="beet-rise-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">

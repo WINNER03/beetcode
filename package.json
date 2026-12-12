@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "problems:verify": "python3 scripts/beet.py verify",
-    "problems:build": "python3 scripts/beet.py build"
+    "problems:build": "python3 scripts/beet.py build",
+    "lists:sql": "node scripts/study-lists-sql.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
