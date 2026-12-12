@@ -98,6 +98,28 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
    Ambient background: drifting beet glows over a faint grid that fades out toward the edges
    --------------------------------------------------------------------------------------------- */
 .beet-bg { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; }
+.beet-slide {
+  position: absolute; inset: -4%; background-size: cover; background-position: center;
+  opacity: 0; filter: saturate(0.8) blur(2px); will-change: transform, opacity;
+  animation: beet-slide 48s linear infinite backwards;
+}
+/* 6 slides x 8s: fade in, hold while panning sideways, fade out into the next one */
+@keyframes beet-slide {
+  0%   { opacity: 0; transform: translateX(3%) scale(1.08); }
+  4%   { opacity: 1; }
+  17%  { opacity: 1; }
+  21%  { opacity: 0; transform: translateX(-3%) scale(1.02); }
+  100% { opacity: 0; transform: translateX(-3%) scale(1.02); }
+}
+.beet-scrim {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-zinc-950) 80%, transparent), color-mix(in oklab, var(--color-zinc-950) 95%, transparent) 70%);
+}
+html.light .beet-scrim {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-zinc-950) 88%, transparent), color-mix(in oklab, var(--color-zinc-950) 96%, transparent) 70%);
+}
 .beet-bg-grid {
   position: absolute; inset: 0;
   background-image:
@@ -150,6 +172,8 @@ html.light .beet-gradient-text { background-image: linear-gradient(90deg, #e11d4
 
 @media (prefers-reduced-motion: reduce) {
   .beet-blob, .beet-page, .beet-rise, .beet-rise-2, .beet-rise-3, .beet-rise-4, .beet-gradient-text, .beet-wave { animation: none !important; }
+  .beet-slide { animation: none !important; transform: none; }
+  .beet-slide:first-child { opacity: 1; }
   .beet-lift:hover { transform: none; }
 }
 
