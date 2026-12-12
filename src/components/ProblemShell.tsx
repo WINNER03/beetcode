@@ -3,6 +3,7 @@
 // The problem page workspace. Behaves like LeetCode (panels, Testcase / Test Result console,
 // Run vs Submit, Submissions history, shortcuts) but uses Beetcode's own look.
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { createClient } from "@/lib/supabase/client";
@@ -53,6 +54,7 @@ type Props = {
   initialLanguage: string | null;
   initiallySolved: boolean;
   signedIn: boolean;
+  isDaily?: boolean;
   prevSlug: string | null;
   nextSlug: string | null;
   description: React.ReactNode;
@@ -105,6 +107,7 @@ export default function ProblemShell(props: Props) {
   const supabase = useRef(createClient()).current;
   const { t } = useI18n();
   const editorTheme = useTheme();
+  const router = useRouter();
 
   // ---------------------------------------------------------------- editor + autosave
   const [language, setLanguage] = useState(
@@ -239,7 +242,10 @@ export default function ProblemShell(props: Props) {
     });
     setRunning(null);
     setSubmitResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data);
-    if (data?.status === "accepted") setSolved(true);
+    if (data?.status === "accepted") {
+      setSolved(true);
+      if (props.isDaily) router.refresh(); // update the streak in the header
+    }
     setSubsVersion((v) => v + 1);
   }
 
@@ -352,7 +358,7 @@ export default function ProblemShell(props: Props) {
                 onLoad={(s) => { flush(); setLanguage(s.language); setCode(s.code); save(s.language, s.code); }}
               />
             )}
-            {leftTab === "result" && <SubmitPanel result={submitResult} running={running === "submit"} params={params} />}
+            {leftTab === "result" && <SubmitPanel result={submitResult} running={running === "submit"} params={params} isDaily={!!props.isDaily} />}
           </div>
         </section>
 
@@ -538,7 +544,7 @@ function RunPanel({ result, running, params, active, setActive }: {
   );
 }
 
-function SubmitPanel({ result, running, params }: { result: SubmitResult | ApiError | null; running: boolean; params: string[] }) {
+function SubmitPanel({ result, running, params, isDaily }: { result: SubmitResult | ApiError | null; running: boolean; params: string[]; isDaily: boolean }) {
   const { t } = useI18n();
   if (running || !result) return <p className="flex items-center gap-2 p-5 text-zinc-400"><Spinner /> {t.problem.judging}</p>;
   if ("error" in result) return <p className="p-5 text-red-400">{result.error}</p>;
@@ -547,6 +553,17 @@ function SubmitPanel({ result, running, params }: { result: SubmitResult | ApiEr
     <div className="p-5">
       <p className={`text-2xl font-semibold ${statusColor(result.status)}`}>{t.problem.status[result.status] ?? result.status}</p>
       <p className="mb-5 mt-1 text-sm text-zinc-400">{t.problem.passed(result.passed, result.total)}</p>
+      {ok && isDaily && (
+        <Link href="/achievements" className="beet-rise beet-daily mb-5 block rounded-xl p-[1px]">
+          <span className="flex items-center gap-3 rounded-[11px] bg-zinc-950/90 px-4 py-3">
+            <span className="beet-flame text-2xl" aria-hidden="true">🔥</span>
+            <span>
+              <span className="block font-semibold">{t.daily.complete}</span>
+              <span className="text-sm text-zinc-400">{t.daily.seeStreak}</span>
+            </span>
+          </span>
+        </Link>
+      )}
       {ok ? (
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border border-zinc-800 p-4">

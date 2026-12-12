@@ -3,12 +3,16 @@ import { loadProblems } from "@/lib/problems";
 import TopicMap, { type TopicProgress } from "@/components/TopicMap";
 import { getI18n } from "@/lib/i18n/server";
 import Greeting from "@/components/Greeting";
+import DailyCard from "@/components/daily/DailyCard";
+import { getDaily } from "@/lib/daily";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { user, rows, lastProblem } = await loadProblems();
   const { locale, t } = await getI18n();
+  const daily = await getDaily(await createClient());
 
   // Solved / total per tag, for the topic map
   const topics: Record<string, TopicProgress> = {};
@@ -59,6 +63,7 @@ export default async function Home() {
               </Link>
             )}
           </div>
+          {daily && <div className="beet-rise-4 mt-10 max-w-xl"><DailyCard daily={daily} signedIn={!!user} /></div>}
         </div>
         <div className="beet-rise-3 flex justify-center lg:justify-end">
           <TopicMap progress={topics} locale={locale} />

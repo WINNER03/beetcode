@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { compact, formatArgs } from "@/lib/format";
 import ProblemShell from "@/components/ProblemShell";
 import { getI18n } from "@/lib/i18n/server";
+import { getDaily } from "@/lib/daily";
 
 export const dynamic = "force-dynamic";
 
@@ -27,10 +28,12 @@ export default async function ProblemPage({ params }: { params: Promise<{ slug: 
   if (!problem) notFound();
 
   // Only sample tests are readable by clients (RLS); hidden ones never leave the server.
-  const [{ data: samples }, { data: neighbors }] = await Promise.all([
+  const [{ data: samples }, { data: neighbors }, daily] = await Promise.all([
     supabase.from("test_cases").select("input, expected_output").eq("problem_id", problem.id).order("order_index"),
     supabase.from("problems").select("slug, order_index").in("order_index", [problem.order_index - 1, problem.order_index + 1]),
+    getDaily(supabase),
   ]);
+  const isDaily = daily?.problem?.id === problem.id;
 
   // Restore where the user left off: last language + saved drafts
   let drafts: Record<string, string> = {};
@@ -50,6 +53,11 @@ export default async function ProblemPage({ params }: { params: Promise<{ slug: 
     <>
       <h1 className="text-2xl font-semibold">{problem.order_index}. {problem.title}</h1>
       <div className="mb-5 mt-3 flex flex-wrap items-center gap-2 text-xs">
+        {isDaily && (
+          <span className="flex items-center gap-1 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 px-2.5 py-0.5 font-medium text-white">
+            📅 {t.daily.chip}
+          </span>
+        )}
         <span className={`rounded-full px-2.5 py-0.5 ${diffColor[problem.difficulty]}`}>{t.difficulty[problem.difficulty as keyof typeof t.difficulty]}</span>
         {problem.tags.map((tag: string) => (
           <span key={tag} className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-zinc-400">{t.topic(tag)}</span>
@@ -83,6 +91,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ slug: 
       initialLanguage={lastLanguage}
       initiallySolved={solved}
       signedIn={!!user}
+      isDaily={isDaily}
       prevSlug={neighbors?.find((n) => n.order_index === problem.order_index - 1)?.slug ?? null}
       nextSlug={neighbors?.find((n) => n.order_index === problem.order_index + 1)?.slug ?? null}
       description={description}

@@ -46,7 +46,10 @@ export default function UserMenu({ email, avatar, initial }: { email: string; av
             <Avatar src={avatar} initial={initial} size={40} />
             <span className="truncate text-sm text-zinc-200">{email}</span>
           </div>
-          <Link href="/settings" className="mt-1 block rounded-md px-2 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100">
+          <Link href="/achievements" className="mt-1 block rounded-md px-2 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100">
+            {t.achievements.nav}
+          </Link>
+          <Link href="/settings" className="block rounded-md px-2 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100">
             {t.account.settings}
           </Link>
           <SignOutButton className="block w-full rounded-md px-2 py-2 text-left text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100" />

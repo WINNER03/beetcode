@@ -152,3 +152,25 @@ html.light .beet-gradient-text { background-image: linear-gradient(90deg, #e11d4
   .beet-blob, .beet-page, .beet-rise, .beet-rise-2, .beet-rise-3, .beet-rise-4, .beet-gradient-text, .beet-wave { animation: none !important; }
   .beet-lift:hover { transform: none; }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Daily challenge: animated gradient border, flickering flame, glowing earned badges
+   --------------------------------------------------------------------------------------------- */
+.beet-daily {
+  background: linear-gradient(120deg, #e11d48, #f97316, #c026d3, #e11d48);
+  background-size: 300% 300%;
+  animation: beet-border 6s ease infinite;
+  box-shadow: 0 10px 40px -18px rgba(225, 29, 72, 0.6);
+}
+html.light .beet-daily > * { background-color: rgba(255, 255, 255, 0.92); }
+@keyframes beet-border { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.beet-flame { display: inline-block; transform-origin: 50% 90%; animation: beet-flicker 1.6s ease-in-out infinite; }
+@keyframes beet-flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.7)); }
+  50% { transform: scale(1.12) rotate(3deg); filter: drop-shadow(0 0 9px rgba(249, 115, 22, 0.9)); }
+}
+.beet-badge-glow { animation: beet-glow 3s ease-in-out infinite; }
+@keyframes beet-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); } 50% { box-shadow: 0 0 22px 2px rgba(251, 191, 36, 0.35); } }
+@media (prefers-reduced-motion: reduce) {
+  .beet-daily, .beet-flame, .beet-badge-glow { animation: none !important; }
+}
