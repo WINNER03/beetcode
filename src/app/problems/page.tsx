@@ -2,6 +2,8 @@ import Link from "next/link";
 import { loadProblems } from "@/lib/problems";
 import PracticeBoard from "@/components/PracticeBoard";
 import ActivityCalendar from "@/components/ActivityCalendar";
+import DailyCard from "@/components/daily/DailyCard";
+import { getDaily } from "@/lib/daily";
 import { getI18n } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,7 @@ const DIFFS = [
 export default async function Problems({ searchParams }: { searchParams: Promise<{ topic?: string; difficulty?: string; company?: string }> }) {
   const { topic = "", difficulty = "all", company = "" } = await searchParams;
   const { supabase, user, rows, lastProblem } = await loadProblems();
+  const daily = await getDaily(supabase);
   const { t } = await getI18n();
 
   // Days with an accepted submission drive the calendar and the streaks
@@ -92,6 +95,7 @@ export default async function Problems({ searchParams }: { searchParams: Promise
           ) : null}
         </div>
 
+        {daily && <DailyCard daily={daily} signedIn={!!user} />}
         <ActivityCalendar solvedAt={(accepted ?? []).map((s) => s.created_at as string)} signedIn={!!user} />
       </aside>
     </main>

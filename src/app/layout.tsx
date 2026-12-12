@@ -10,6 +10,8 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SiteFooter from "@/components/SiteFooter";
 import ThemeToggle from "@/components/ThemeToggle";
 import BackgroundFX from "@/components/BackgroundFX";
+import StreakFlame from "@/components/daily/StreakFlame";
+import { getDaily } from "@/lib/daily";
 import { THEME_COOKIE, isTheme } from "@/lib/theme";
 import "./globals.css";
 
@@ -26,6 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { locale, t } = await getI18n();
   const saved = (await cookies()).get(THEME_COOKIE)?.value;
   const theme = isTheme(saved) ? saved : "dark";
+  const daily = user ? await getDaily(supabase) : null;
 
   const navLinks = [
     { href: "/problems", label: t.nav.problems },
@@ -57,6 +60,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <div className="hidden items-center gap-5 lg:flex">{navLinks}</div>
               </div>
               <nav className="flex shrink-0 items-center gap-3 text-sm text-zinc-400 sm:gap-4">
+                {daily?.me && (
+                  <StreakFlame streak={daily.me.streak} done={daily.me.solved_today} title={t.daily.flameTitle(daily.me.streak, daily.me.solved_today)} />
+                )}
                 <ThemeToggle initial={theme} />
                 <LanguageSwitcher />
                 {user ? (
