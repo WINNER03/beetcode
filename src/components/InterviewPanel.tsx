@@ -7,6 +7,7 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useI18n } from "@/lib/i18n/client";
+import InterviewFlowMap from "@/components/InterviewFlowMap";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Action = "start" | "reply" | "finish";
@@ -137,6 +138,11 @@ export default function InterviewPanel({
           {busy ? t.interview.thinking : t.interview.start}
         </button>
         <p className="mt-4 text-xs text-zinc-600">{t.interview.poweredBy}</p>
+        <section className="mt-8 border-t border-zinc-800 pt-6">
+          <h3 className="text-center font-semibold">{t.interviewFlow.title}</h3>
+          <p className="mb-4 mt-1 text-center text-xs text-zinc-500">{t.interviewFlow.intro}</p>
+          <InterviewFlowMap text={t.interviewFlow} compact />
+        </section>
       </div>
     );
   }

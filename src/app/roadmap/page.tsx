@@ -3,6 +3,7 @@ import { loadProblems } from "@/lib/problems";
 import { ROADMAP } from "@/lib/study/roadmap";
 import { findLesson } from "@/lib/learn";
 import RoadmapGraph, { type RoadmapNodeView } from "@/components/RoadmapGraph";
+import InterviewFlowMap from "@/components/InterviewFlowMap";
 import { getI18n } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,11 @@ export default async function RoadmapPage() {
       <div className="mt-8">
         <RoadmapGraph nodes={nodes} signedIn={!!user} />
       </div>
+      <section id="interview-flow" className="mt-14 rounded-2xl border border-zinc-800 bg-zinc-900/70 px-5 py-8">
+        <h2 className="text-center text-2xl font-bold">{t.interviewFlow.title}</h2>
+        <p className="mb-6 mt-2 text-center text-zinc-400">{t.interviewFlow.intro}</p>
+        <InterviewFlowMap text={t.interviewFlow} />
+      </section>
     </main>
   );
 }

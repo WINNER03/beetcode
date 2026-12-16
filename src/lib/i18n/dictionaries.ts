@@ -374,6 +374,26 @@ const en = {
     retry: "Try again",
   },
 
+  interviewFlow: {
+    title: "How a coding interview goes",
+    intro: "The five steps interviewers expect, and where you loop back.",
+    start: "Problem given",
+    done: "Done",
+    yes: "Yes",
+    no: "No",
+    steps: [
+      { title: "Clarify", points: ["Ask about the input format", "Ask about constraints and sizes", "Ask about edge cases"] },
+      { title: "Discuss approaches", points: ["Brute force and its time complexity", "An improved approach with a better complexity", "Other options and their trade-offs"] },
+      { title: "Get buy-in", points: ["Agree on one approach with your interviewer before writing any code"] },
+      { title: "Code while talking", points: ["Explain what each line does", "Keep communicating as you go"] },
+      { title: "Dry run", points: ["Pick a test case", "Trace the code step by step", "Update the variables like a debugger would"] },
+    ],
+    agree: "Agreed on an approach?",
+    agreeNo: "Keep discussing approaches (step 2)",
+    bug: "Bug found in the dry run?",
+    bugYes: "Fix the code (step 4) and run it again",
+  },
+
   login: {
     welcome: "Welcome back", create: "Create your account", email: "Email", password: "Password",
     signIn: "Sign in", signUp: "Sign up", github: "Continue with GitHub",
@@ -955,6 +975,26 @@ const fr: Dict = {
       network: "Problème de connexion. Veuillez réessayer.",
     } as Record<string, string>,
     retry: "Réessayer",
+  },
+
+  interviewFlow: {
+    title: "Le déroulé d'un entretien de code",
+    intro: "Les cinq étapes attendues par les recruteurs, et quand revenir en arrière.",
+    start: "Problème posé",
+    done: "Terminé",
+    yes: "Oui",
+    no: "Non",
+    steps: [
+      { title: "Clarifier", points: ["Demander le format des entrées", "Demander les contraintes et les tailles", "Demander les cas limites"] },
+      { title: "Discuter des approches", points: ["La force brute et sa complexité en temps", "Une approche améliorée, de meilleure complexité", "D'autres options et leurs compromis"] },
+      { title: "Obtenir l'accord", points: ["Se mettre d'accord avec le recruteur sur une approche avant d'écrire du code"] },
+      { title: "Coder en expliquant", points: ["Expliquer ce que fait chaque ligne", "Communiquer tout au long du code"] },
+      { title: "Exécution à la main", points: ["Choisir un cas de test", "Suivre le code pas à pas", "Mettre à jour les variables comme un débogueur"] },
+    ],
+    agree: "Approche validée ?",
+    agreeNo: "Continuer à discuter des approches (étape 2)",
+    bug: "Bug trouvé pendant l'exécution ?",
+    bugYes: "Corriger le code (étape 4) et relancer",
   },
 
   login: {
