@@ -1,6 +1,6 @@
 "use client";
 
-// Visual debugger: plays back a recorded run of the user's Python or JavaScript code, one step at a time.
+// Visual debugger: plays back a recorded run of the user's code (Python, JavaScript, Java or C++), one step at a time.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { buildHeaps, labels, preview, roots, same, setVizLanguage, type Trace, type Value } from "@/lib/viz";
@@ -30,7 +30,7 @@ export default function Visualizer({ code, language, caseCount, initialCase, loa
   const codeRef = useRef<HTMLDivElement>(null);
   const loadRef = useRef(load);
   loadRef.current = load;
-  const supported = language === "python" || language === "javascript";
+  const supported = ["python", "javascript", "java", "cpp"].includes(language);
   setVizLanguage(language); // previews print values the way this language does
 
   // ------------------------------------------------------------ load a case
