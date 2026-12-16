@@ -1,3 +1,4 @@
+import NewsletterCard from "@/components/NewsletterCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -68,6 +69,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       </section>
 
       {lesson.slug === "big-o" && <BigOChart labels={t.learn.chart} />}
+      {lesson.slug === "big-o" && <NewsletterCard t={t} className="mt-6" />}
       {SORTING_TABLE_LESSONS.has(lesson.slug) && <SortingTable labels={t.learn.sorting} current={lesson.slug} />}
 
       <section className="mt-8">
