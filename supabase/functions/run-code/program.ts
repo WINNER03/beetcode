@@ -32,7 +32,8 @@ export function prepareJava(code: string): [string, string] {
 }
 
 // beforeHarness: extra code placed after the helpers, right before the harness runs (the visual debugger's tracer).
-export function assemble(language: string, rt: Runtime, code: string, beforeHarness = "") {
+// beforeCode: extra code placed right before the user's code (the C++ tracer, which that code calls).
+export function assemble(language: string, rt: Runtime, code: string, beforeHarness = "", beforeCode = "") {
   const base = RUNTIME[language];
   let prelude = base.prelude;
   if (language === "java") {
@@ -40,7 +41,7 @@ export function assemble(language: string, rt: Runtime, code: string, beforeHarn
     if (imports) prelude = prelude.replace(/\n$/, " " + imports + "\n");
     code = body;
   }
-  const head = prelude + (rt.prelude ? rt.prelude + "\n" : "");
+  const head = prelude + (rt.prelude ? rt.prelude + "\n" : "") + (beforeCode ? beforeCode + "\n" : "");
   return { source: head + code + "\n" + base.helpers + beforeHarness + rt.harness, offset: head.split("\n").length - 1 };
 }
 

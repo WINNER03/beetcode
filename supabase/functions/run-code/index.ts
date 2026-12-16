@@ -7,9 +7,10 @@
 // POST { problemId, language, code, mode: "submit" }
 //   Runs every test (including hidden ones), stops reporting at the first failure like LeetCode,
 //   saves the submission and progress.
-// POST { problemId, language: "python" | "javascript", code, mode: "trace", test: string }
-//   Visual debugger: runs one test with a step recorder (tracer.ts for Python, jstracer.ts for
-//   JavaScript, which instruments the code with acorn) and returns every step
+// POST { problemId, language, code, mode: "trace", test: string }
+//   Visual debugger: runs one test with a step recorder (tracer.ts for Python; jstracer.ts for
+//   JavaScript, which instruments the code with acorn; typedtracer.ts for Java and C++, which
+//   instruments it with tree-sitter) and returns every step
 //   (line, call stack, variables, data structures). Nothing is saved.
 //
 // Program sent to Judge0:
@@ -22,7 +23,25 @@ import { assemble, COMPILER_OPTIONS, dec, enc, fixLineNumbers, type Runtime } fr
 import { check, splitOutput } from "./compare.ts";
 import { pythonTracer, TRACE_MARKER } from "./tracer.ts";
 import { instrumentJs, jsTracerRuntime } from "./jstracer.ts";
+import { cppTracerRuntime, expandCppMacros, instrumentCpp, instrumentJava, javaTracerRuntime } from "./typedtracer.ts";
+import { parserFor } from "./treesitter.ts";
 import * as acorn from "npm:acorn@8";
+
+// Java and C++ code with step hooks spliced in (typedtracer.ts), or null when it cannot be parsed
+async function instrumentTyped(language: "java" | "cpp", code: string): Promise<string | null> {
+  try {
+    const parser = await parserFor(language);
+    const src = language === "cpp" ? expandCppMacros(code) : code;
+    const tree = parser.parse(src);
+    const out = tree ? (language === "cpp" ? instrumentCpp(tree.rootNode, src) : instrumentJava(tree.rootNode, src)) : null;
+    tree?.delete();
+    parser.delete();
+    return out;
+  } catch (e) {
+    console.error("visualizer: tree-sitter failed", e);
+    return null;
+  }
+}
 
 // Drop an echoed instrumented source line (and the ^ marker under it) from a Node error
 const hideRecorder = (text: string | null) => {
@@ -105,7 +124,6 @@ Deno.serve(async (req) => {
   if (!LANGUAGE_IDS[language] || !RUNTIME[language]) return json({ error: "Unsupported language" }, 400);
   if (typeof code !== "string" || code.length > 50_000) return json({ error: "Invalid code" }, 400);
   if (mode !== "run" && mode !== "submit" && mode !== "trace") return json({ error: "Invalid mode" }, 400);
-  if (mode === "trace" && language !== "python" && language !== "javascript") return json({ error: "The visualizer supports Python and JavaScript." }, 400);
 
   // Service role: can read hidden tests, harnesses and reference solutions
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -162,13 +180,27 @@ Deno.serve(async (req) => {
       const input = String(body.test ?? "");
       const bad = badInput(input, 0);
       if (bad) return json({ error: bad }, 400);
-      let traced = user_; // a JS syntax error runs as is, so Node reports it like a normal Run
+      let traced = user_; // code we cannot instrument runs as is, so the user sees their own errors
+      let instrumented = true;
       if (language === "python") traced = assemble(language, rt, code, pythonTracer(user_.offset + 1, user_.offset + userLines));
-      else {
+      else if (language === "javascript") {
         const inst = instrumentJs(code, acorn.parse as never);
         if ("code" in inst) traced = assemble(language, rt, inst.code, jsTracerRuntime());
+        else instrumented = false;
+      } else {
+        const out = await instrumentTyped(language as "java" | "cpp", code);
+        if (out === null) instrumented = false;
+        else traced = language === "cpp" ? assemble(language, rt, out, "", cppTracerRuntime()) : assemble(language, rt, out, javaTracerRuntime());
       }
-      const r = await judge(traced.source, language, input, 5);
+      let r = await judge(traced.source, language, input, 5);
+      // Java and C++: when the instrumented program does not build, build the user's own code to show
+      // their real compiler errors. If that builds, it is the instrumenting that failed: say so.
+      if ((language === "java" || language === "cpp") && (r.status.id === 6 || !instrumented)) {
+        const plain = instrumented ? await judge(user_.source, language, input, 5) : r;
+        if (plain.status.id !== 6) return json({ error: "The visualizer could not follow this code. Use Run to see its output." }, 422);
+        r = plain;
+        traced = user_;
+      }
       const raw = r.stdout ?? "";
       const at = raw.indexOf(TRACE_MARKER);
       let trace: { truncated: boolean; steps: unknown[] } = { truncated: false, steps: [] };

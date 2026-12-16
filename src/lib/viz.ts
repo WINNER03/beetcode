@@ -3,7 +3,7 @@
 
 export type Value = number | boolean | null | string | { r: number } | { s: string };
 export type HeapObj =
-  | { t: "list" | "tuple" | "deque" | "set"; v: Value[]; n: number }
+  | { t: "list" | "tuple" | "deque" | "set"; c?: string; v: Value[]; n: number } // c: the type (Java, C++)
   | { t: "dict"; c?: string; v: [Value, Value][]; n: number }
   | { t: "node"; v: Value; next: Value }
   | { t: "tree"; v: Value; l: Value; r: Value }
@@ -106,16 +106,20 @@ export function cellPointers(frame: Frame | undefined, rows: number, cols: numbe
 }
 
 // Values are written the way the traced language prints them. Only one visualizer is open at a time.
+let lang = "python";
 let js = false;
-export const setVizLanguage = (language: string) => { js = language === "javascript"; };
+export const setVizLanguage = (language: string) => { lang = language; js = language === "javascript"; };
 export const isJsViz = () => js;
+/** How the traced language writes "no value": None, null or nullptr. */
+export const nullWord = () => (lang === "python" ? "None" : lang === "cpp" ? "nullptr" : "null");
 
 /** Short text for a value, e.g. [2, 7, 11], {2: 0}, ListNode(1) (JS: null, true, "a", Map(1) {2 => 0}). */
 export function preview(v: Value, heap: Heap, depth = 0): string {
-  if (v === null) return js ? "null" : "None";
-  if (typeof v === "boolean") return js ? String(v) : v ? "True" : "False";
+  const py = lang === "python";
+  if (v === null) return nullWord();
+  if (typeof v === "boolean") return py ? (v ? "True" : "False") : String(v);
   if (typeof v === "number") return String(v);
-  if (typeof v === "string") return js ? JSON.stringify(v) : JSON.stringify(v).replace(/^"|"$/g, "'");
+  if (typeof v === "string") return py ? JSON.stringify(v).replace(/^"|"$/g, "'") : JSON.stringify(v);
   if ("s" in v) return v.s;
   const o = heap.get(v.r);
   if (!o) return "…";
@@ -124,7 +128,7 @@ export function preview(v: Value, heap: Heap, depth = 0): string {
   switch (o.t) {
     case "list": return `[${items(o.v, o.n)}]`;
     case "tuple": return `(${items(o.v, o.n)})`;
-    case "deque": return `deque([${items(o.v, o.n)}])`;
+    case "deque": return py ? `deque([${items(o.v, o.n)}])` : `[${items(o.v, o.n)}]`;
     case "set": return js ? `Set(${o.n}) {${items(o.v, o.n)}}` : o.n ? `{${items(o.v, o.n)}}` : "set()";
     case "dict":
       if (o.c === "Map") return `Map(${o.n}) {${o.v.slice(0, 6).map(([k, x]) => `${preview(k, heap, depth + 1)} => ${preview(x, heap, depth + 1)}`).join(", ")}${o.n > 6 ? ", …" : ""}}`;
