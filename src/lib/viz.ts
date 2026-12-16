@@ -105,12 +105,17 @@ export function cellPointers(frame: Frame | undefined, rows: number, cols: numbe
   return out;
 }
 
-/** Short text for a value, e.g. [2, 7, 11], {2: 0}, ListNode(1). */
+// Values are written the way the traced language prints them. Only one visualizer is open at a time.
+let js = false;
+export const setVizLanguage = (language: string) => { js = language === "javascript"; };
+export const isJsViz = () => js;
+
+/** Short text for a value, e.g. [2, 7, 11], {2: 0}, ListNode(1) (JS: null, true, "a", Map(1) {2 => 0}). */
 export function preview(v: Value, heap: Heap, depth = 0): string {
-  if (v === null) return "None";
-  if (typeof v === "boolean") return v ? "True" : "False";
+  if (v === null) return js ? "null" : "None";
+  if (typeof v === "boolean") return js ? String(v) : v ? "True" : "False";
   if (typeof v === "number") return String(v);
-  if (typeof v === "string") return JSON.stringify(v).replace(/^"|"$/g, "'");
+  if (typeof v === "string") return js ? JSON.stringify(v) : JSON.stringify(v).replace(/^"|"$/g, "'");
   if ("s" in v) return v.s;
   const o = heap.get(v.r);
   if (!o) return "…";
@@ -120,8 +125,11 @@ export function preview(v: Value, heap: Heap, depth = 0): string {
     case "list": return `[${items(o.v, o.n)}]`;
     case "tuple": return `(${items(o.v, o.n)})`;
     case "deque": return `deque([${items(o.v, o.n)}])`;
-    case "set": return o.n ? `{${items(o.v, o.n)}}` : "set()";
-    case "dict": return `{${o.v.slice(0, 6).map(([k, x]) => `${preview(k, heap, depth + 1)}: ${preview(x, heap, depth + 1)}`).join(", ")}${o.n > 6 ? ", …" : ""}}`;
+    case "set": return js ? `Set(${o.n}) {${items(o.v, o.n)}}` : o.n ? `{${items(o.v, o.n)}}` : "set()";
+    case "dict":
+      if (o.c === "Map") return `Map(${o.n}) {${o.v.slice(0, 6).map(([k, x]) => `${preview(k, heap, depth + 1)} => ${preview(x, heap, depth + 1)}`).join(", ")}${o.n > 6 ? ", …" : ""}}`;
+      if (o.c === "Object") return `{${o.v.slice(0, 6).map(([k, x]) => `${typeof k === "string" && /^[A-Za-z_$][\w$]*$/.test(k) ? k : preview(k, heap, depth + 1)}: ${preview(x, heap, depth + 1)}`).join(", ")}${o.n > 6 ? ", …" : ""}}`;
+      return `{${o.v.slice(0, 6).map(([k, x]) => `${preview(k, heap, depth + 1)}: ${preview(x, heap, depth + 1)}`).join(", ")}${o.n > 6 ? ", …" : ""}}`;
     case "node": return `ListNode(${preview(o.v, heap, depth + 1)})`;
     case "tree": return `TreeNode(${preview(o.v, heap, depth + 1)})`;
     case "obj": return o.c;
