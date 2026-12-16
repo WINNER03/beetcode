@@ -9,6 +9,7 @@ import { LANGUAGE_LABEL, USERNAME_RE, type PublicProfile } from "@/lib/profile";
 import Avatar from "@/components/Avatar";
 import Heatmap from "@/components/profile/Heatmap";
 import ShareButton from "@/components/profile/ShareButton";
+import CommunityStats, { type ProfileStats } from "@/components/profile/CommunityStats";
 
 export const dynamic = "force-dynamic";
 
@@ -48,10 +49,17 @@ export default async function ProfilePage({ params }: Params) {
   const { locale, t } = await getI18n();
   const dateLocale = DATE_LOCALE[locale];
 
-  const [{ data: problems }, { data: certData }] = await Promise.all([
+  const [{ data: problems }, { data: certData }, { data: statsData }] = await Promise.all([
     supabase.from("problems").select("id, difficulty, tags"),
     supabase.rpc("profile_certificates", { handle: p.username }),
+    supabase.rpc("profile_stats", { handle: p.username }),
+    // Count this visit (signed-in visitors other than the owner, once a day; ignored otherwise)
+    p.is_me ? null : supabase.rpc("record_profile_view", { handle: p.username }).then(() => null, () => null),
   ]);
+  const stats = (statsData as ProfileStats | null) ?? {
+    views: 0, views_week: 0, solutions: 0, solutions_week: 0, discuss: 0, discuss_week: 0,
+    reputation: 0, reputation_week: 0, max_streak: p.streak.best, years: [],
+  };
   const certs = (certData ?? []) as { id: string; list_title: string; problems: number; issued_at: string }[];
   const all = (problems ?? []) as { id: number; difficulty: "easy" | "medium" | "hard"; tags: string[] }[];
   const solved = new Set(p.solved_ids);
@@ -127,9 +135,10 @@ export default async function ProfilePage({ params }: Params) {
             )}
             <ShareButton path={`/u/${p.username}`} title={`${p.name} · Beetcode`} />
           </div>
+          <CommunityStats stats={stats} t={t} />
         </aside>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* -------------------------------------------------------- solved + badges */}
           <div className="grid gap-6 md:grid-cols-2">
             <section className="beet-rise-2 flex flex-col justify-center rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
@@ -210,7 +219,7 @@ export default async function ProfilePage({ params }: Params) {
 
           {/* -------------------------------------------------------------- heatmap */}
           <section className="beet-rise-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-            <Heatmap activity={p.activity} t={t} dateLocale={dateLocale} />
+            <Heatmap handle={p.username} initial={p.activity} years={stats.years} longestStreak={stats.max_streak} />
           </section>
 
           {/* ------------------------------------------------- languages + recent */}
