@@ -45,15 +45,18 @@ const CertificateArt = forwardRef<SVGSVGElement, Props>(function CertificateArt(
       ))}
 
       {/* brand */}
-      <g transform="translate(676 112) scale(0.15)">
-        <g transform="translate(-46 -52)">
-          <path d="M250 192 C 214 142 160 120 124 130 C 140 178 196 206 250 192 Z" fill="url(#cLeaf)" />
-          <path d="M262 192 C 300 138 356 116 392 126 C 376 176 318 206 262 192 Z" fill="url(#cLeaf)" />
-          <path d="M256 194 C 236 150 240 106 268 74 C 294 114 286 160 260 194 Z" fill="url(#cLeaf)" />
-          <path d="M244 436 L256 472 L268 436 Z" fill="#be123c" />
-          <rect x="120" y="190" width="272" height="250" rx="64" fill="url(#cBeet)" />
-          <g fill="none" stroke="#fff1f2" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M178 278 L222 316 L178 354" /><path d="M246 360 L316 360" />
+      <g transform="translate(676 112) scale(0.136)">
+        <g transform="translate(-24 -8)">
+          <path d="M250 112 C 222 72 178 54 146 62 C 158 100 204 124 250 112 Z" fill="url(#cLeaf)" />
+          <path d="M262 112 C 292 68 338 50 370 58 C 358 98 310 124 262 112 Z" fill="url(#cLeaf)" />
+          <path d="M256 114 C 238 80 242 44 266 16 C 288 48 282 86 260 114 Z" fill="url(#cLeaf)" />
+          <rect x="48" y="104" width="416" height="356" rx="72" fill="#18181b" stroke="url(#cBeet)" strokeWidth="24" />
+          <path d="M60 176 L 60 172 C 60 136 86 116 120 116 L 392 116 C 426 116 452 136 452 172 L 452 176 Z" fill="url(#cBeet)" />
+          <circle cx="112" cy="146" r="13" fill="#fff1f2" />
+          <circle cx="152" cy="146" r="13" fill="#fff1f2" opacity="0.7" />
+          <circle cx="192" cy="146" r="13" fill="#fff1f2" opacity="0.45" />
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="40">
+            <path d="M128 244 L 200 302 L 128 360" stroke="#fb7185" /><path d="M240 370 L 368 370" stroke="#4ade80" />
           </g>
         </g>
       </g>
