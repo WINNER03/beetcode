@@ -25,9 +25,9 @@ const CertificateArt = forwardRef<SVGSVGElement, Props>(function CertificateArt(
         <linearGradient id="cRose" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#e11d48" /><stop offset="0.5" stopColor="#c026d3" /><stop offset="1" stopColor="#f97316" />
         </linearGradient>
-        <radialGradient id="cBeet" cx="40%" cy="35%" r="75%">
-          <stop offset="0" stopColor="#fb7185" /><stop offset="0.55" stopColor="#e11d48" /><stop offset="1" stopColor="#9f1239" />
-        </radialGradient>
+        <linearGradient id="cFrame" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fb7185" /><stop offset="0.5" stopColor="#e11d48" /><stop offset="1" stopColor="#a21caf" />
+        </linearGradient>
         <linearGradient id="cLeaf" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#15803d" /><stop offset="1" stopColor="#4ade80" />
         </linearGradient>
@@ -45,18 +45,21 @@ const CertificateArt = forwardRef<SVGSVGElement, Props>(function CertificateArt(
       ))}
 
       {/* brand */}
-      <g transform="translate(676 112) scale(0.136)">
-        <g transform="translate(-24 -8)">
-          <path d="M250 112 C 222 72 178 54 146 62 C 158 100 204 124 250 112 Z" fill="url(#cLeaf)" />
-          <path d="M262 112 C 292 68 338 50 370 58 C 358 98 310 124 262 112 Z" fill="url(#cLeaf)" />
-          <path d="M256 114 C 238 80 242 44 266 16 C 288 48 282 86 260 114 Z" fill="url(#cLeaf)" />
-          <rect x="48" y="104" width="416" height="356" rx="72" fill="#18181b" stroke="url(#cBeet)" strokeWidth="24" />
-          <path d="M60 176 L 60 172 C 60 136 86 116 120 116 L 392 116 C 426 116 452 136 452 172 L 452 176 Z" fill="url(#cBeet)" />
-          <circle cx="112" cy="146" r="13" fill="#fff1f2" />
-          <circle cx="152" cy="146" r="13" fill="#fff1f2" opacity="0.7" />
-          <circle cx="192" cy="146" r="13" fill="#fff1f2" opacity="0.45" />
+      <g transform="translate(676 112) scale(0.123)">
+        <g transform="translate(0 14)">
+          <path d="M248 120 C 214 70 160 50 122 60 C 136 106 194 136 248 120 Z" fill="url(#cLeaf)" />
+          <path d="M264 120 C 300 66 356 46 394 56 C 380 104 322 136 264 120 Z" fill="url(#cLeaf)" />
+          <path d="M256 124 C 234 82 238 36 268 4 C 296 42 290 90 260 124 Z" fill="url(#cLeaf)" />
+          <rect x="40" y="108" width="432" height="372" rx="84" fill="url(#cFrame)" />
+          <rect x="68" y="172" width="376" height="280" rx="48" fill="#18181b" />
+          <circle cx="104" cy="142" r="13" fill="#fff" />
+          <circle cx="144" cy="142" r="13" fill="#fff" opacity="0.75" />
+          <circle cx="184" cy="142" r="13" fill="#fff" opacity="0.5" />
           <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="40">
-            <path d="M128 244 L 200 302 L 128 360" stroke="#fb7185" /><path d="M240 370 L 368 370" stroke="#4ade80" />
+            <path d="M124 240 L 196 300 L 124 360" stroke="#fb7185" /><path d="M236 372 L 356 372" stroke="#4ade80" />
+          </g>
+          <g strokeLinecap="round" strokeWidth="18" opacity="0.6">
+            <path d="M240 236 L 300 236" stroke="#f0abfc" /><path d="M326 236 L 392 236" stroke="#fda4af" /><path d="M262 290 L 372 290" stroke="#a5b4fc" />
           </g>
         </g>
       </g>
