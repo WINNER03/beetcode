@@ -196,10 +196,19 @@ export default async function ProfilePage({ params }: Params) {
           </div>
 
           {/* --------------------------------------------------------- certificates */}
-          {certs.length > 0 && (
+          {(certs.length > 0 || p.is_me) && (
             <section className="beet-rise-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
               <h2 className="font-semibold">{t.certificate.certificates}</h2>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {certs.length === 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-zinc-700 p-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-xl grayscale" aria-hidden="true">🎓</span>
+                  <p className="min-w-0 flex-1 text-sm text-zinc-400">{t.certificate.emptyProfile}</p>
+                  <Link href="/lists" className="rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-rose-500">
+                    {t.certificate.browseLists} →
+                  </Link>
+                </div>
+              )}
+              <ul className="mt-4 grid gap-3 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
                 {certs.map((c) => (
                   <li key={c.id}>
                     <Link href={`/certificate/${c.id}`} className="beet-lift flex items-center gap-3 rounded-xl border border-rose-500/30 bg-gradient-to-br from-rose-500/10 to-orange-400/10 p-3 hover:border-rose-500/60">

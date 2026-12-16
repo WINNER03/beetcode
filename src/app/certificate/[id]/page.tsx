@@ -37,6 +37,16 @@ export default async function CertificatePage({ params }: Params) {
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const url = `${proto}://${host}/certificate/${c.id}`;
   const ct = t.certificate;
+  // The owner always gets a link to their own profile, even while it is private (RLS lets them read their row)
+  let profileHandle = c.username;
+  if (!profileHandle && c.is_mine) {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: me } = await supabase.from("profiles").select("username").eq("user_id", user.id).maybeSingle();
+      profileHandle = (me?.username as string | undefined) ?? null;
+    }
+  }
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-10">
@@ -46,7 +56,11 @@ export default async function CertificatePage({ params }: Params) {
           <span className="font-semibold text-emerald-300">{ct.verified}</span>
           <span className="text-zinc-300"> · {ct.verifiedNote(c.recipient, c.list_title, date)}</span>
         </p>
-        {c.username && <Link href={`/u/${c.username}`} className="text-rose-400 hover:underline">{ct.viewProfile} →</Link>}
+        {profileHandle && (
+          <Link href={`/u/${profileHandle}`} className="text-rose-400 hover:underline">
+            {c.is_mine ? t.profile.myProfile : ct.viewProfile} →
+          </Link>
+        )}
       </div>
 
       <CertificateView
