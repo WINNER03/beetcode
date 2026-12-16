@@ -2,7 +2,7 @@
 
 // Pictures of the objects in one visual-debugger step. Variables from the current frame are
 // "hot" labels (rose); those from outer frames (the recursion path) are dimmer.
-import { cellPointers, isRef, pointers, preview, same, type Frame, type Heap, type HeapObj, type Value } from "@/lib/viz";
+import { cellPointers, isJsViz, isRef, pointers, preview, same, type Frame, type Heap, type HeapObj, type Value } from "@/lib/viz";
 
 export type Ctx = {
   heap: Heap;
@@ -189,7 +189,7 @@ function ChainView({ id, ctx }: { id: number; ctx: Ctx }) {
             </div>
           );
         })}
-        <span className="mb-3 font-mono text-xs text-zinc-500">{loop !== null ? `↺ #${loop}` : "None"}</span>
+        <span className="mb-3 font-mono text-xs text-zinc-500">{loop !== null ? `↺ #${loop}` : isJsViz() ? "null" : "None"}</span>
       </div>
     </div>
   );
@@ -281,11 +281,11 @@ export function StructureView({ id, ctx, depth = 0 }: { id: number; ctx: Ctx; de
 export function kindLabel(o: HeapObj | undefined): string {
   if (!o) return "";
   switch (o.t) {
-    case "list": return `list · ${o.n}`;
+    case "list": return `${isJsViz() ? "array" : "list"} · ${o.n}`;
     case "tuple": return `tuple · ${o.n}`;
     case "deque": return `deque · ${o.n}`;
-    case "set": return `set · ${o.n}`;
-    case "dict": return `${o.c ?? "dict"} · ${o.n}`;
+    case "set": return `${isJsViz() ? "Set" : "set"} · ${o.n}`;
+    case "dict": return `${o.c === "Object" ? "object" : o.c ?? "dict"} · ${o.n}`;
     case "node": return "linked list";
     case "tree": return "binary tree";
     case "obj": return o.c;

@@ -1,9 +1,9 @@
 "use client";
 
-// Visual debugger: plays back a recorded run of the user's Python code, one step at a time.
+// Visual debugger: plays back a recorded run of the user's Python or JavaScript code, one step at a time.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
-import { buildHeaps, labels, preview, roots, same, type Trace, type Value } from "@/lib/viz";
+import { buildHeaps, labels, preview, roots, same, setVizLanguage, type Trace, type Value } from "@/lib/viz";
 import { kindLabel, Names, Scalar, StructureView, type Ctx } from "./Structures";
 
 type Props = {
@@ -30,7 +30,8 @@ export default function Visualizer({ code, language, caseCount, initialCase, loa
   const codeRef = useRef<HTMLDivElement>(null);
   const loadRef = useRef(load);
   loadRef.current = load;
-  const python = language === "python";
+  const supported = language === "python" || language === "javascript";
+  setVizLanguage(language); // previews print values the way this language does
 
   // ------------------------------------------------------------ load a case
   const run = useCallback(async (c: number) => {
@@ -41,7 +42,7 @@ export default function Visualizer({ code, language, caseCount, initialCase, loa
     else setTrace(r);
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (python) run(initialCase); }, []);
+  useEffect(() => { if (supported) run(initialCase); }, []);
 
   const steps = useMemo(() => trace?.steps ?? [], [trace]);
   const heaps = useMemo(() => buildHeaps(steps), [steps]);
@@ -110,7 +111,7 @@ export default function Visualizer({ code, language, caseCount, initialCase, loa
           {z.title}
           <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-300">{z.beta}</span>
         </span>
-        {python && caseCount > 1 && (
+        {supported && caseCount > 1 && (
           <div className="ml-4 flex gap-1">
             {Array.from({ length: caseCount }, (_, c) => (
               <button key={c} onClick={() => run(c)} disabled={loading}
@@ -126,7 +127,7 @@ export default function Visualizer({ code, language, caseCount, initialCase, loa
         </button>
       </div>
 
-      {!python ? (
+      {!supported ? (
         <div className="m-auto max-w-md p-6 text-center text-zinc-300">{z.pythonOnly}</div>
       ) : loading ? (
         <div className="m-auto flex items-center gap-3 text-zinc-400">

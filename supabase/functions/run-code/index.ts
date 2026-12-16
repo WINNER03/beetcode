@@ -7,8 +7,9 @@
 // POST { problemId, language, code, mode: "submit" }
 //   Runs every test (including hidden ones), stops reporting at the first failure like LeetCode,
 //   saves the submission and progress.
-// POST { problemId, language: "python", code, mode: "trace", test: string }
-//   Visual debugger: runs one test with a step recorder (tracer.ts) and returns every step
+// POST { problemId, language: "python" | "javascript", code, mode: "trace", test: string }
+//   Visual debugger: runs one test with a step recorder (tracer.ts for Python, jstracer.ts for
+//   JavaScript, which instruments the code with acorn) and returns every step
 //   (line, call stack, variables, data structures). Nothing is saved.
 //
 // Program sent to Judge0:
@@ -20,6 +21,20 @@ import { RUNTIME } from "./runtime.ts";
 import { assemble, COMPILER_OPTIONS, dec, enc, fixLineNumbers, type Runtime } from "./program.ts";
 import { check, splitOutput } from "./compare.ts";
 import { pythonTracer, TRACE_MARKER } from "./tracer.ts";
+import { instrumentJs, jsTracerRuntime } from "./jstracer.ts";
+import * as acorn from "npm:acorn@8";
+
+// Drop an echoed instrumented source line (and the ^ marker under it) from a Node error
+const hideRecorder = (text: string | null) => {
+  if (!text) return text;
+  const out: string[] = [];
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].includes("__vz")) { out.push(lines[i]); continue; }
+    if (/^\s*\^+\s*$/.test(lines[i + 1] ?? "")) i++;
+  }
+  return out.join("\n");
+};
 
 const JUDGE0_URL = Deno.env.get("JUDGE0_URL") ?? "https://judge0-ce.p.rapidapi.com";
 const JUDGE0_KEY = Deno.env.get("JUDGE0_KEY") ?? ""; // RapidAPI key, empty if self-hosted
@@ -90,7 +105,7 @@ Deno.serve(async (req) => {
   if (!LANGUAGE_IDS[language] || !RUNTIME[language]) return json({ error: "Unsupported language" }, 400);
   if (typeof code !== "string" || code.length > 50_000) return json({ error: "Invalid code" }, 400);
   if (mode !== "run" && mode !== "submit" && mode !== "trace") return json({ error: "Invalid mode" }, 400);
-  if (mode === "trace" && language !== "python") return json({ error: "The visualizer supports Python for now." }, 400);
+  if (mode === "trace" && language !== "python" && language !== "javascript") return json({ error: "The visualizer supports Python and JavaScript." }, 400);
 
   // Service role: can read hidden tests, harnesses and reference solutions
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -147,7 +162,12 @@ Deno.serve(async (req) => {
       const input = String(body.test ?? "");
       const bad = badInput(input, 0);
       if (bad) return json({ error: bad }, 400);
-      const traced = assemble(language, rt, code, pythonTracer(user_.offset + 1, user_.offset + userLines));
+      let traced = user_; // a JS syntax error runs as is, so Node reports it like a normal Run
+      if (language === "python") traced = assemble(language, rt, code, pythonTracer(user_.offset + 1, user_.offset + userLines));
+      else {
+        const inst = instrumentJs(code, acorn.parse as never);
+        if ("code" in inst) traced = assemble(language, rt, inst.code, jsTracerRuntime());
+      }
       const r = await judge(traced.source, language, input, 5);
       const raw = r.stdout ?? "";
       const at = raw.indexOf(TRACE_MARKER);
@@ -162,7 +182,8 @@ Deno.serve(async (req) => {
         status: trace.truncated ? "truncated" : finished ? "finished" : STATUS_KEY(r.status.id, false, false),
         truncated: trace.truncated, steps: trace.steps,
         output: result, stdout,
-        stderr: fixLineNumbers(r.status.id === 6 ? r.compile_output : r.stderr, traced.offset, userLines, language),
+        // Node echoes the throwing source line, which is instrumented: hide the recorder's code
+        stderr: hideRecorder(fixLineNumbers(r.status.id === 6 ? r.compile_output : r.stderr, traced.offset, userLines, language)),
       });
     }
 
