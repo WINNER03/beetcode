@@ -7,6 +7,9 @@
 // POST { problemId, language, code, mode: "submit" }
 //   Runs every test (including hidden ones), stops reporting at the first failure like LeetCode,
 //   saves the submission and progress.
+// POST { problemId, language: "python", code, mode: "trace", test: string }
+//   Visual debugger: runs one test with a step recorder (tracer.ts) and returns every step
+//   (line, call stack, variables, data structures). Nothing is saved.
 //
 // Program sent to Judge0:
 //   RUNTIME prelude + problem prelude + USER CODE + RUNTIME helpers + problem harness
@@ -16,6 +19,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { RUNTIME } from "./runtime.ts";
 import { assemble, COMPILER_OPTIONS, dec, enc, fixLineNumbers, type Runtime } from "./program.ts";
 import { check, splitOutput } from "./compare.ts";
+import { pythonTracer, TRACE_MARKER } from "./tracer.ts";
 
 const JUDGE0_URL = Deno.env.get("JUDGE0_URL") ?? "https://judge0-ce.p.rapidapi.com";
 const JUDGE0_KEY = Deno.env.get("JUDGE0_KEY") ?? ""; // RapidAPI key, empty if self-hosted
@@ -45,7 +49,7 @@ type Judge0Result = {
   status: { id: number; description: string }; time: string | null; memory: number | null;
 };
 
-async function judge(source: string, language: string, stdin: string): Promise<Judge0Result> {
+async function judge(source: string, language: string, stdin: string, cpuSeconds = 3): Promise<Judge0Result> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (JUDGE0_KEY) {
     headers["X-RapidAPI-Key"] = JUDGE0_KEY;
@@ -53,7 +57,7 @@ async function judge(source: string, language: string, stdin: string): Promise<J
   }
   const body: Record<string, unknown> = {
     source_code: enc(source), language_id: LANGUAGE_IDS[language], stdin: enc(stdin),
-    cpu_time_limit: 3, memory_limit: 256000,
+    cpu_time_limit: cpuSeconds, memory_limit: 256000,
   };
   if (COMPILER_OPTIONS[language]) body.compiler_options = COMPILER_OPTIONS[language];
   const res = await fetch(`${JUDGE0_URL}/submissions?base64_encoded=true&wait=true`, {
@@ -85,7 +89,8 @@ Deno.serve(async (req) => {
   const { problemId, language, code, mode } = body;
   if (!LANGUAGE_IDS[language] || !RUNTIME[language]) return json({ error: "Unsupported language" }, 400);
   if (typeof code !== "string" || code.length > 50_000) return json({ error: "Invalid code" }, 400);
-  if (mode !== "run" && mode !== "submit") return json({ error: "Invalid mode" }, 400);
+  if (mode !== "run" && mode !== "submit" && mode !== "trace") return json({ error: "Invalid mode" }, 400);
+  if (mode === "trace" && language !== "python") return json({ error: "The visualizer supports Python for now." }, 400);
 
   // Service role: can read hidden tests, harnesses and reference solutions
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -126,7 +131,41 @@ Deno.serve(async (req) => {
   };
   const runOne = async (input: string, expected: string) => grade(await judge(user_.source, language, input), input, expected);
 
+  // Same shape check as Run: a JSON array with one value per parameter
+  const badInput = (inp: string, i: number) => {
+    if (inp.length > MAX_TEST_CHARS) return `Case ${i + 1} is too large.`;
+    let parsed: unknown;
+    try { parsed = JSON.parse(inp); } catch { return `Case ${i + 1}: every value must be valid JSON.`; }
+    const nParams = (problem.params as string[]).length;
+    if (!Array.isArray(parsed) || parsed.length !== nParams) return `Case ${i + 1}: expected ${nParams} value(s).`;
+    return null;
+  };
+
   try {
+    // ---------------------------------------------------------------- TRACE
+    if (mode === "trace") {
+      const input = String(body.test ?? "");
+      const bad = badInput(input, 0);
+      if (bad) return json({ error: bad }, 400);
+      const traced = assemble(language, rt, code, pythonTracer(user_.offset + 1, user_.offset + userLines));
+      const r = await judge(traced.source, language, input, 5);
+      const raw = r.stdout ?? "";
+      const at = raw.indexOf(TRACE_MARKER);
+      let trace: { truncated: boolean; steps: unknown[] } = { truncated: false, steps: [] };
+      if (at >= 0) {
+        try { trace = JSON.parse(raw.slice(at + TRACE_MARKER.length)); } catch { /* cut off: show what ran */ }
+      }
+      const [stdout, result] = splitOutput(at >= 0 ? raw.slice(0, at) : raw);
+      const finished = (r.status.id === 3 || r.status.id === 4) && result !== "";
+      return json({
+        mode, input,
+        status: trace.truncated ? "truncated" : finished ? "finished" : STATUS_KEY(r.status.id, false, false),
+        truncated: trace.truncated, steps: trace.steps,
+        output: result, stdout,
+        stderr: fixLineNumbers(r.status.id === 6 ? r.compile_output : r.stderr, traced.offset, userLines, language),
+      });
+    }
+
     // ------------------------------------------------------------------ RUN
     if (mode === "run") {
       let inputs: string[];
@@ -138,13 +177,9 @@ Deno.serve(async (req) => {
         inputs = (data ?? []).map((t) => t.input);
       }
 
-      // Validate shape: a JSON array with one value per parameter
-      const nParams = (problem.params as string[]).length;
       for (const [i, inp] of inputs.entries()) {
-        if (inp.length > MAX_TEST_CHARS) return json({ error: `Case ${i + 1} is too large.` }, 400);
-        let parsed: unknown;
-        try { parsed = JSON.parse(inp); } catch { return json({ error: `Case ${i + 1}: every value must be valid JSON.` }, 400); }
-        if (!Array.isArray(parsed) || parsed.length !== nParams) return json({ error: `Case ${i + 1}: expected ${nParams} value(s).` }, 400);
+        const bad = badInput(inp, i);
+        if (bad) return json({ error: bad }, 400);
       }
 
       // Expected output comes from the hidden reference solution (Python), run alongside the user's code

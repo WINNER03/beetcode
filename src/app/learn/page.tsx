@@ -1,3 +1,4 @@
+import NewsletterCard from "@/components/NewsletterCard";
 import Link from "next/link";
 import { CATEGORIES, LESSONS } from "@/lib/learn";
 import { LESSON_VIDEOS } from "@/lib/learn/videos";
@@ -26,6 +27,8 @@ export default async function Learn() {
         </p>
         {t.learn.contentNote && <p className="mt-2 text-sm text-zinc-500">{t.learn.contentNote}</p>}
       </header>
+
+      <NewsletterCard t={t} className="mt-6" />
 
       <section id="courses" className="mt-8 scroll-mt-20">
         <div className="flex flex-wrap items-baseline justify-between gap-3">

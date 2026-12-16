@@ -31,7 +31,8 @@ export function prepareJava(code: string): [string, string] {
   return [imports.join(" "), body];
 }
 
-export function assemble(language: string, rt: Runtime, code: string) {
+// beforeHarness: extra code placed after the helpers, right before the harness runs (the visual debugger's tracer).
+export function assemble(language: string, rt: Runtime, code: string, beforeHarness = "") {
   const base = RUNTIME[language];
   let prelude = base.prelude;
   if (language === "java") {
@@ -40,7 +41,7 @@ export function assemble(language: string, rt: Runtime, code: string) {
     code = body;
   }
   const head = prelude + (rt.prelude ? rt.prelude + "\n" : "");
-  return { source: head + code + "\n" + base.helpers + rt.harness, offset: head.split("\n").length - 1 };
+  return { source: head + code + "\n" + base.helpers + beforeHarness + rt.harness, offset: head.split("\n").length - 1 };
 }
 
 // Error messages should point at the user's own line numbers, not the assembled file's.

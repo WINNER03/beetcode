@@ -16,6 +16,8 @@ import DiscussionBoard from "@/components/community/DiscussionBoard";
 import DiscussionThread from "@/components/community/DiscussionThread";
 import CompeteBanner from "@/components/compete/CompeteBanner";
 import { useTheme } from "@/lib/useTheme";
+import Visualizer from "@/components/viz/Visualizer";
+import type { Trace } from "@/lib/viz";
 
 const LANGUAGES = [
   { id: "python", label: "Python3" },
@@ -232,6 +234,22 @@ export default function ProblemShell(props: Props) {
     setRunResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data);
   }
 
+  // ---------------------------------------------------------------- visual debugger (Python)
+  const [viz, setViz] = useState<{ code: string; case: number } | null>(null);
+  function openViz() {
+    if (!signedIn) return requireLogin();
+    flush();
+    setViz({ code, case: activeCase });
+  }
+  const loadTrace = useCallback(async (c: number): Promise<Trace | { error: string }> => {
+    const j = joinInput(cases[c] ?? [], t);
+    if (!j.ok) return { error: t.problem.caseError(c + 1, j.error) };
+    const { data, error } = await supabase.functions.invoke<Trace>("run-code", {
+      body: { problemId, language, code: viz?.code ?? code, mode: "trace", test: j.input },
+    });
+    return error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data;
+  }, [cases, t, supabase, problemId, language, viz, code]);
+
   async function submit() {
     if (running) return;
     if (!signedIn) return requireLogin();
@@ -298,6 +316,13 @@ export default function ProblemShell(props: Props) {
           {props.nextSlug ? <Link href={`/problems/${props.nextSlug}`} className="rounded px-1.5 hover:bg-zinc-800 hover:text-zinc-100" title={t.problem.next}>›</Link> : <span className="px-1.5 opacity-30">›</span>}
         </div>
         <div className="mx-auto flex gap-2">
+          <button
+            onClick={openViz} title={t.viz.buttonTitle}
+            className="hidden items-center gap-1.5 rounded-md border border-zinc-700 px-3 py-1.5 text-zinc-200 hover:border-rose-500/60 hover:text-zinc-50 sm:flex"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 text-rose-400" aria-hidden="true"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+            {t.viz.button}
+          </button>
           <button
             onClick={run} disabled={!!running} title={t.problem.runTitle}
             className="flex items-center gap-1.5 rounded-md bg-zinc-800 px-4 py-1.5 hover:bg-zinc-700 disabled:opacity-50"
@@ -406,6 +431,12 @@ export default function ProblemShell(props: Props) {
           </div>
         </section>
       </div>
+      {viz && (
+        <Visualizer
+          code={viz.code} language={language} caseCount={cases.length} initialCase={viz.case}
+          load={loadTrace} onClose={() => setViz(null)}
+        />
+      )}
     </div>
   );
 }
