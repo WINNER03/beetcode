@@ -1,5 +1,6 @@
 // AI mock interviewer: prompt building and the OpenAI chat completions call. Server-only.
 import "server-only";
+import { createHash } from "crypto";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 export type InterviewAction = "start" | "reply" | "finish";
@@ -76,22 +77,32 @@ export function buildMessages(system: string, history: ChatMessage[], action: In
 // OpenAI-style chat completions: OpenAI itself, or any compatible API (Meta Muse Spark, Gemini…).
 // Base URL and model are settings so they can change without a code change.
 export function aiConfig() {
+  const baseUrl = (process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
   return {
     apiKey: process.env.OPENAI_API_KEY ?? "",
-    baseUrl: (process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, ""),
+    baseUrl,
     model: process.env.OPENAI_MODEL ?? "gpt-4.1-mini",
+    // Reasoning models (Meta Muse Spark) think before answering, at "high" effort by default, which makes chat
+    // replies slow. A live interview needs quick, short turns, so ask for less unless a setting says otherwise.
+    reasoningEffort: process.env.AI_REASONING_EFFORT ?? (baseUrl.includes("api.meta.ai") ? "low" : ""),
   };
 }
 
 // Calls the model with streaming on and returns a stream of plain text chunks.
-export async function streamChat(messages: ReturnType<typeof buildMessages>, signal: AbortSignal) {
-  const { apiKey, baseUrl, model } = aiConfig();
-  // OpenAI's newer models want max_completion_tokens; other compatible APIs expect the classic max_tokens
-  const limit = baseUrl.includes("api.openai.com") ? { max_completion_tokens: 900 } : { max_tokens: 900 };
+// userId is hashed and sent as safety_identifier, so the provider can flag abuse without learning who it is.
+export async function streamChat(messages: ReturnType<typeof buildMessages>, signal: AbortSignal, userId?: string) {
+  const { apiKey, baseUrl, model, reasoningEffort } = aiConfig();
+  const safety = userId ? { safety_identifier: createHash("sha256").update(`beetcode:${userId}`).digest("hex").slice(0, 32) } : {};
   const res = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, messages, stream: true, ...limit }),
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream", Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model, messages, stream: true,
+      // Reasoning tokens count toward this cap too, so leave room beyond the ~900 tokens of visible reply
+      max_completion_tokens: reasoningEffort ? 4000 : 900,
+      ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
+      ...safety,
+    }),
     signal,
   });
   if (!res.ok || !res.body) {
