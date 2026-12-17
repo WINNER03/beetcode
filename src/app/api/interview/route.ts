@@ -63,7 +63,7 @@ export async function POST(req: Request) {
   });
 
   try {
-    const stream = await streamChat(buildMessages(system, messages, action), req.signal);
+    const stream = await streamChat(buildMessages(system, messages, action), req.signal, user.id);
     return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("interview: model call failed", e);
