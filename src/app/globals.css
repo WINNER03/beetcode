@@ -35,7 +35,15 @@ body {
    mirrored (zinc-950 page -> white, zinc-100 text -> near black) and bright accent tints get their
    deeper counterparts, so every page flips without per-component changes.
    --------------------------------------------------------------------------------------------- */
-html.dark { color-scheme: dark; }
+/* Dark mode text is a soft light grey instead of near-white: pure white on black (and on the photo
+   background) was too bright and tiring to read. Headings stay a step lighter than body text. */
+html.dark {
+  color-scheme: dark;
+  --color-zinc-50: oklch(91% 0.004 286.32);
+  --color-zinc-100: oklch(87.5% 0.005 286.3);
+  --color-zinc-200: oklch(84% 0.006 286.29);
+  --color-zinc-300: oklch(79.5% 0.008 286.2);
+}
 html.light {
   color-scheme: light;
   --color-zinc-950: oklch(100% 0 0);
@@ -106,7 +114,7 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
    fully visible underneath, so the page never dips to black between photos. Each photo pans slowly. */
 .beet-slide {
   position: absolute; inset: -4%; background-size: cover; background-position: center;
-  filter: saturate(1.2) contrast(1.05);
+  filter: saturate(0.95) brightness(0.85);
 }
 .beet-pan { animation: beet-pan 12s linear forwards; }
 @keyframes beet-pan {
@@ -116,8 +124,8 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 .beet-scrim {
   position: absolute; inset: 0;
   background:
-    linear-gradient(to right, color-mix(in oklab, var(--color-zinc-950) 40%, transparent), transparent 55%),
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-zinc-950) 50%, transparent), color-mix(in oklab, var(--color-zinc-950) 74%, transparent) 75%);
+    linear-gradient(to right, color-mix(in oklab, var(--color-zinc-950) 50%, transparent), transparent 60%),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-zinc-950) 64%, transparent), color-mix(in oklab, var(--color-zinc-950) 82%, transparent) 75%);
 }
 html.light .beet-scrim {
   background:
