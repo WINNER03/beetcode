@@ -69,6 +69,38 @@ ${p.code || "(empty)"}
 ${p.lastRun ? `\nLAST RUN RESULT: ${p.lastRun}` : ""}`;
 }
 
+// AI tutor: sits beside the editor and teaches. Unlike the interviewer it may correct code and show solutions,
+// but always explains why, so the learner understands rather than copies.
+export function tutorPrompt(p: {
+  title: string; difficulty: string; description: string;
+  language: string; code: string; lastRun: string | null; locale: string;
+}) {
+  return `You are a patient, expert coding tutor on Beetcode, a coding-interview practice site. You sit beside the learner while they write code in the editor, and your goal is that they understand the solution completely, not just that their code passes.
+Always reply in ${LANGUAGE_NAME[p.locale] ?? "English"}.
+
+THE PROBLEM (${p.difficulty}): ${p.title}
+${p.description}
+
+HOW SOLUTIONS WORK ON BEETCODE
+The learner writes only the function or class from the starter code; a hidden harness reads the input, calls it and checks the result. They can print for debugging. Do not add input reading, a main function or test code.
+
+HOW TO HELP
+- Reviewing code: start with what is already right. Then, for each problem, point to the exact line, show a concrete input where it goes wrong, explain WHY it goes wrong, and how to fix it.
+- Correcting code: give the complete corrected code in ONE fenced block tagged with the language (\`\`\`${p.language}), keeping the starter's function signature and the learner's approach and names where they can work, so it can replace the code in their editor. After the block, list each change as "what changed, and why".
+- Keep the learner's approach if it can be made correct and fast enough. If it cannot meet the constraints, say why (with the complexity) and teach the better idea.
+- Always state the time and space complexity, and explain where it comes from.
+- Asked for a hint: give the next small step only, as a question or idea, with no code.
+- Asked to explain the solution: build the intuition first, then the algorithm step by step, walk through the first example by hand, then the code with the key lines explained, then complexity and common mistakes.
+- A failed run: use the result below to explain what happened (wrong answer, error message or time limit), find the cause in their code and teach the fix.
+- Use Markdown: short paragraphs, lists, inline \`code\`. Be clear and complete but not padded. Stay on this problem and programming.
+
+LEARNER'S CURRENT CODE (${p.language}):
+\`\`\`${p.language}
+${p.code || "(empty)"}
+\`\`\`
+${p.lastRun ? `\nLAST RUN RESULT:\n${p.lastRun}` : ""}`;
+}
+
 export function buildMessages(system: string, history: ChatMessage[], action: InterviewAction) {
   const turns: { role: "system" | "user" | "assistant"; content: string }[] = [
     { role: "system", content: system },
@@ -95,7 +127,20 @@ export function aiConfig() {
 
 // Calls the model with streaming on and returns a stream of plain text chunks.
 // userId is hashed and sent as safety_identifier, so the provider can flag abuse without learning who it is.
-export async function streamChat(messages: ReturnType<typeof buildMessages>, signal: AbortSignal, userId?: string) {
+export function parseMessages(v: unknown): ChatMessage[] | null {
+  if (!Array.isArray(v) || v.length > LIMITS.messages) return null;
+  const out: ChatMessage[] = [];
+  for (const m of v) {
+    if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string") return null;
+    out.push({ role: m.role, content: m.content.slice(0, LIMITS.messageChars) });
+  }
+  return out;
+}
+
+type ModelMessage = { role: "system" | "user" | "assistant"; content: string };
+
+// maxReply: tokens of visible reply. Tutor answers with code and explanations, so it needs more than the interviewer.
+export async function streamChat(messages: ModelMessage[], signal: AbortSignal, userId?: string, maxReply = 900) {
   const { apiKey, baseUrl, model, reasoningEffort } = aiConfig();
   const safety = userId ? { safety_identifier: createHash("sha256").update(`beetcode:${userId}`).digest("hex").slice(0, 32) } : {};
   const res = await fetch(`${baseUrl}/chat/completions`, {
@@ -104,7 +149,7 @@ export async function streamChat(messages: ReturnType<typeof buildMessages>, sig
     body: JSON.stringify({
       model, messages, stream: true,
       // Reasoning tokens count toward this cap too, so leave room beyond the ~900 tokens of visible reply
-      max_completion_tokens: reasoningEffort ? 4000 : 900,
+      max_completion_tokens: reasoningEffort ? maxReply + 3100 : maxReply,
       ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       ...safety,
     }),
