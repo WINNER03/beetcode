@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useI18n } from "@/lib/i18n/client";
 import { NEWSLETTER_URL } from "@/components/NewsletterCard";
+import Slogan from "@/components/Slogan";
+import Wordmark from "@/components/Wordmark";
 
 // Replace these with Beetcode's own profile URLs
 const SOCIAL_LINKS = [
@@ -44,11 +46,12 @@ export default function SiteFooter() {
     <footer className="mt-16 border-t border-zinc-800">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-5 py-8 sm:flex-row sm:justify-between">
         <div className="text-center sm:text-left">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-lg font-semibold">
+          <Link href="/" className="inline-flex items-center gap-1 text-xl" aria-label="Beetcode">
             {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG */}
-            <img src="/beetcode-logo.svg" alt="" width={24} height={24} className="h-6 w-6" />
-            <span><span className="text-rose-500">Beet</span>code</span>
+            <img src="/beetcode-logo.svg" alt="" width={30} height={30} className="h-[30px] w-[30px]" />
+            <Wordmark />
           </Link>
+          <Slogan className="mt-1 text-base" />
           <p className="mt-1 text-sm text-zinc-500">{t.footer.tagline}</p>
           <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-sky-400 hover:text-sky-300">
             {t.footer.newsletter} →

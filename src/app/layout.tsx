@@ -8,6 +8,7 @@ import UserMenu from "@/components/UserMenu";
 import { avatarUrl, avatarInitial } from "@/lib/avatar";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SiteFooter from "@/components/SiteFooter";
+import Wordmark from "@/components/Wordmark";
 import ThemeToggle from "@/components/ThemeToggle";
 import BackgroundFX from "@/components/BackgroundFX";
 import StreakFlame from "@/components/daily/StreakFlame";
@@ -56,10 +57,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md">
             <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-5">
               <div className="flex min-w-0 items-center gap-6">
-                <Link href="/" className="flex shrink-0 items-center gap-1.5 text-lg font-semibold">
+                <Link href="/" className="flex shrink-0 items-center gap-1 text-xl" aria-label="Beetcode">
                   {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG */}
-                  <img src="/beetcode-logo.svg" alt="" width={26} height={26} className="h-[26px] w-[26px]" />
-                  <span><span className="text-rose-500">Beet</span>code</span>
+                  <img src="/beetcode-logo.svg" alt="" width={32} height={32} className="h-8 w-8" />
+                  <Wordmark />
                 </Link>
                 <div className="hidden items-center gap-5 lg:flex">{navLinks}</div>
               </div>
