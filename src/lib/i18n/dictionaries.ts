@@ -24,7 +24,7 @@ const FR_TOPICS: Record<string, string> = {
 };
 
 const en = {
-  nav: { problems: "Problems", roadmap: "Roadmap", community: "Community", compete: "Compete", learn: "Learn", systemDesign: "System Design", bootcamp: "Bootcamp", signIn: "Sign in", signOut: "Sign out", language: "Language", lightMode: "Switch to light mode", darkMode: "Switch to dark mode" },
+  nav: { problems: "Problems", roadmap: "Roadmap", community: "Community", compete: "Compete", learn: "Learn", systemDesign: "System Design", bootcamp: "Bootcamp", interview: "Interview", signIn: "Sign in", signOut: "Sign out", language: "Language", lightMode: "Switch to light mode", darkMode: "Switch to dark mode" },
   compete: {
     eyebrow: "Compete",
     title: "Test yourself under pressure",
@@ -372,6 +372,29 @@ const en = {
       network: "Connection problem. Please try again.",
     } as Record<string, string>,
     retry: "Try again",
+    voice: {
+      toggle: "Voice", on: "Voice is on: the interviewer speaks, then listens. Talk, then pause and your answer is sent.",
+      mic: "Speak", micStop: "Stop listening", listening: "Listening… pause when you are done", speaking: "Speaking…",
+      stopSpeaking: "Stop speaking", replay: "Play aloud",
+      unsupported: "Talking needs Chrome, Edge or Safari. You can still type, and replies can still be read aloud.",
+      blocked: "Microphone access is blocked. Allow it in your browser's site settings, then try again.",
+      privacy: "Your browser turns your speech into text and may send the audio to its own speech service.",
+    },
+    page: {
+      eyebrow: "AI mock interview",
+      title: "Talk to an AI interviewer",
+      intro: "Pick a problem and the interviewer runs a real coding interview with you: it presents the problem, answers your questions, asks for your approach and its complexity, watches your code and gives hints only when you are stuck. Type, or switch on voice and talk to it out loud.",
+      features: [
+        { icon: "🎙", title: "Talk out loud", body: "Switch on voice: the interviewer speaks its questions and listens to your answers, like a real call." },
+        { icon: "</>", title: "It sees your code", body: "Write in the editor next to the chat in Python, JavaScript, Java or C++. The interviewer follows along." },
+        { icon: "📋", title: "Get a scorecard", body: "End the interview for scores on communication, problem solving, coding and testing, with what to work on next." },
+      ],
+      pickTitle: "Start an interview",
+      pickIntro: "Get a random problem at the level you want, or choose one from the list.",
+      random: "Random problem →", count: (n: number) => `${n} problems`,
+      allTitle: "Or choose a problem",
+      signIn: "Sign in to talk to the interviewer.",
+    },
   },
 
   interviewFlow: {
@@ -627,7 +650,7 @@ const en = {
 export type Dict = typeof en;
 
 const fr: Dict = {
-  nav: { problems: "Problèmes", roadmap: "Feuille de route", community: "Communauté", compete: "Compétition", learn: "Apprendre", systemDesign: "Conception de systèmes", bootcamp: "Bootcamp", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue", lightMode: "Passer en mode clair", darkMode: "Passer en mode sombre" },
+  nav: { problems: "Problèmes", roadmap: "Feuille de route", community: "Communauté", compete: "Compétition", learn: "Apprendre", systemDesign: "Conception de systèmes", bootcamp: "Bootcamp", interview: "Entretien", signIn: "Se connecter", signOut: "Se déconnecter", language: "Langue", lightMode: "Passer en mode clair", darkMode: "Passer en mode sombre" },
   compete: {
     eyebrow: "Compétition",
     title: "Testez-vous sous pression",
@@ -975,6 +998,29 @@ const fr: Dict = {
       network: "Problème de connexion. Veuillez réessayer.",
     } as Record<string, string>,
     retry: "Réessayer",
+    voice: {
+      toggle: "Voix", on: "La voix est activée : le recruteur parle, puis vous écoute. Parlez, puis marquez une pause et votre réponse est envoyée.",
+      mic: "Parler", micStop: "Arrêter l'écoute", listening: "Écoute… faites une pause quand vous avez fini", speaking: "Lecture…",
+      stopSpeaking: "Arrêter la lecture", replay: "Écouter",
+      unsupported: "Pour parler, utilisez Chrome, Edge ou Safari. Vous pouvez toujours écrire, et les réponses peuvent être lues à voix haute.",
+      blocked: "L'accès au micro est bloqué. Autorisez-le dans les paramètres du site de votre navigateur, puis réessayez.",
+      privacy: "Votre navigateur transforme votre voix en texte et peut envoyer l'audio à son propre service vocal.",
+    },
+    page: {
+      eyebrow: "Entretien blanc IA",
+      title: "Parlez à un recruteur IA",
+      intro: "Choisissez un problème et le recruteur mène avec vous un vrai entretien technique : il présente le problème, répond à vos questions, vous demande votre approche et sa complexité, suit votre code et ne donne des indices que si vous bloquez. Écrivez, ou activez la voix et parlez-lui à voix haute.",
+      features: [
+        { icon: "🎙", title: "Parlez à voix haute", body: "Activez la voix : le recruteur pose ses questions à l'oral et écoute vos réponses, comme lors d'un vrai appel." },
+        { icon: "</>", title: "Il voit votre code", body: "Écrivez dans l'éditeur à côté du chat, en Python, JavaScript, Java ou C++. Le recruteur suit votre travail." },
+        { icon: "📋", title: "Obtenez une évaluation", body: "Terminez l'entretien pour obtenir des notes sur la communication, la résolution, le code et les tests, avec les points à travailler." },
+      ],
+      pickTitle: "Commencer un entretien",
+      pickIntro: "Obtenez un problème au hasard au niveau voulu, ou choisissez-en un dans la liste.",
+      random: "Problème au hasard →", count: (n: number) => `${n} problèmes`,
+      allTitle: "Ou choisissez un problème",
+      signIn: "Connectez-vous pour parler au recruteur.",
+    },
   },
 
   interviewFlow: {

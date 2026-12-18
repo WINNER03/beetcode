@@ -35,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   const navLinks = [
     { href: "/problems", label: t.nav.problems },
+    { href: "/interview", label: t.nav.interview },
     { href: "/roadmap", label: t.nav.roadmap },
     { href: "/learn", label: t.nav.learn },
     { href: "/compete", label: t.nav.compete },

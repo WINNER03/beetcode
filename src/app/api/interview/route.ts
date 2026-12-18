@@ -13,7 +13,7 @@ const fail = (status: number, error: string) => Response.json({ error }, { statu
 
 type Body = {
   problemId?: unknown; action?: unknown; messages?: unknown; language?: unknown;
-  code?: unknown; lastRun?: unknown; elapsedMin?: unknown; locale?: unknown;
+  code?: unknown; lastRun?: unknown; elapsedMin?: unknown; locale?: unknown; voice?: unknown;
 };
 
 function parseMessages(v: unknown): ChatMessage[] | null {
@@ -60,6 +60,7 @@ export async function POST(req: Request) {
     lastRun: typeof body.lastRun === "string" ? body.lastRun.slice(0, 500) : null,
     elapsedMin: Math.max(0, Math.min(600, Math.round(Number(body.elapsedMin) || 0))),
     locale: body.locale === "fr" ? "fr" : "en",
+    voice: body.voice === true,
   });
 
   try {
