@@ -9,7 +9,7 @@ import remarkGfm from "remark-gfm";
 import { useI18n } from "@/lib/i18n/client";
 import { useVoice } from "@/lib/useVoice";
 import InterviewFlowMap from "@/components/InterviewFlowMap";
-import { MicButton, ReplayButton, VoiceStatus, VoiceToggle } from "@/components/VoiceControls";
+import { MicButton, ReplayButton, VoicePicker, VoiceStatus, VoiceToggle } from "@/components/VoiceControls";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Action = "start" | "reply" | "finish";
@@ -218,6 +218,7 @@ export default function InterviewPanel({
       {!session.finished && (
         <div className="shrink-0 border-t border-zinc-800 p-3">
           <VoiceStatus v={voice} labels={vt} />
+          <VoicePicker v={voice} labels={vt} />
           <div className="flex gap-2">
             <textarea
               value={draft}

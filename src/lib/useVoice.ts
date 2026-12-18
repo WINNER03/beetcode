@@ -47,6 +47,49 @@ function chunks(text: string) {
   return out;
 }
 
+// ---------------------------------------------------------------- choosing a good voice
+// Browsers list many voices; the old offline ones (Windows David / Zira, eSpeak) sound robotic. Edge's
+// "Natural" voices, Chrome's "Google" voices and Safari's "Enhanced" / "Premium" voices sound human, but
+// they load a moment after the page, so wait for the list instead of taking the first voice offered.
+const PICK_KEY = "beetcode:tts-voice";
+
+function voiceScore(v: SpeechSynthesisVoice, region: string) {
+  const name = v.name.toLowerCase();
+  let s = 0;
+  if (name.includes("natural") || name.includes("neural")) s += 100;
+  if (name.includes("premium") || name.includes("enhanced")) s += 70;
+  if (name.includes("google")) s += 50;
+  if (name.includes("online")) s += 30;
+  if (!v.localService) s += 10;
+  if (v.lang.replace("_", "-").toLowerCase() === region) s += 20;
+  if (/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids/.test(name)) s -= 200;
+  return s;
+}
+
+let voicesReady: Promise<SpeechSynthesisVoice[]> | null = null;
+function loadVoices(): Promise<SpeechSynthesisVoice[]> {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return Promise.resolve([]);
+  const synth = window.speechSynthesis;
+  const now = synth.getVoices();
+  // Edge adds its online Natural voices after the first list, so give them a moment even when the list is not empty
+  if (now.some((v) => /natural|google/i.test(v.name))) return Promise.resolve(now);
+  voicesReady ??= new Promise((resolve) => {
+    const done = () => { synth.removeEventListener("voiceschanged", done); resolve(synth.getVoices()); };
+    synth.addEventListener("voiceschanged", done);
+    setTimeout(done, 1500);
+  });
+  return voicesReady.then(() => synth.getVoices());
+}
+
+// Voices for the page language, best sounding first
+function rankedVoices(all: SpeechSynthesisVoice[], locale: string) {
+  const lang = locale === "fr" ? "fr" : "en";
+  const region = locale === "fr" ? "fr-fr" : "en-us";
+  return all
+    .filter((v) => v.lang.toLowerCase().startsWith(lang))
+    .sort((a, b) => voiceScore(b, region) - voiceScore(a, region));
+}
+
 export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
   locale: string; storageKey: string;
   draft: string; setDraft: (text: string) => void;
@@ -57,7 +100,11 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [micBlocked, setMicBlocked] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [picked, setPicked] = useState(""); // voiceURI the learner chose, "" = best available
   const voiceRef = useRef(false);
+  const pickedRef = useRef("");
+  const speakToken = useRef(0);
   const recognition = useRef<Recognition | null>(null);
   const silence = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heard = useRef("");
@@ -71,17 +118,28 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
       const on = localStorage.getItem(storageKey) === "1";
       setVoice(on);
       voiceRef.current = on;
+      const saved = localStorage.getItem(PICK_KEY) ?? "";
+      setPicked(saved);
+      pickedRef.current = saved;
     } catch {}
+    let alive = true;
+    const refresh = () => loadVoices().then((all) => { if (alive) setVoices(rankedVoices(all, locale)); });
+    refresh();
+    const synth = typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
+    synth?.addEventListener("voiceschanged", refresh);
     return () => {
+      alive = false;
+      synth?.removeEventListener("voiceschanged", refresh);
       recognition.current?.abort();
       if (silence.current) clearTimeout(silence.current);
       if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     };
-  }, [storageKey]);
+  }, [storageKey, locale]);
 
   const sttLang = locale === "fr" ? "fr-FR" : "en-US";
 
   function stopSpeaking() {
+    speakToken.current++;
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(null);
   }
@@ -142,24 +200,45 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
     if (recognition.current) stopListening(false);
     const synth = window.speechSynthesis;
     synth.cancel();
-    const lang = locale === "fr" ? "fr" : "en";
-    const voices = synth.getVoices().filter((x) => x.lang.toLowerCase().startsWith(lang));
-    const best = voices.find((x) => /natural|online|google/i.test(x.name)) ?? voices[0];
     const parts = chunks(speakable(text));
     if (!parts.length) return;
     setSpeaking(index);
-    parts.forEach((part, i) => {
-      const u = new SpeechSynthesisUtterance(part);
-      u.lang = sttLang;
-      if (best) u.voice = best;
-      if (i === parts.length - 1) {
-        u.onend = () => {
-          setSpeaking(null);
-          if (thenListen && voiceRef.current) startListening();
-        };
-      }
-      synth.speak(u);
+    const token = ++speakToken.current;
+    // Wait for the full voice list, so the first reply does not fall back to a robotic default voice
+    loadVoices().then((all) => {
+      if (token !== speakToken.current) return; // stopped or replaced meanwhile
+      const ranked = rankedVoices(all, locale);
+      const chosen = ranked.find((x) => x.voiceURI === pickedRef.current) ?? ranked[0];
+      parts.forEach((part, i) => {
+        const u = new SpeechSynthesisUtterance(part);
+        u.lang = chosen?.lang ?? sttLang;
+        if (chosen) u.voice = chosen;
+        if (i === parts.length - 1) {
+          u.onend = () => {
+            if (token !== speakToken.current) return;
+            setSpeaking(null);
+            if (thenListen && voiceRef.current) startListening();
+          };
+        }
+        synth.speak(u);
+      });
     });
+  }
+
+  // Choose a voice ("" = best available) and play a short sample in it
+  function pickVoice(uri: string) {
+    setPicked(uri);
+    pickedRef.current = uri;
+    try { localStorage.setItem(PICK_KEY, uri); } catch {}
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    speakToken.current++;
+    setSpeaking(null);
+    const chosen = voices.find((x) => x.voiceURI === uri) ?? voices[0];
+    const u = new SpeechSynthesisUtterance(locale === "fr" ? "Bonjour, voici ma voix." : "Hi, this is how I sound.");
+    if (chosen) { u.voice = chosen; u.lang = chosen.lang; }
+    synth.speak(u);
   }
 
   function toggleVoice() {
@@ -180,7 +259,7 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
   }
 
   return {
-    voice, voiceRef, canListen, listening, speaking, micBlocked,
-    speak, stopSpeaking, startListening, stopListening, toggleVoice, reset,
+    voice, voiceRef, canListen, listening, speaking, micBlocked, voices, picked,
+    speak, stopSpeaking, startListening, stopListening, toggleVoice, reset, pickVoice,
   };
 }

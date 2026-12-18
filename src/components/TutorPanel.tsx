@@ -8,7 +8,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useI18n } from "@/lib/i18n/client";
 import { useVoice } from "@/lib/useVoice";
-import { MicButton, ReplayButton, VoiceStatus, VoiceToggle } from "@/components/VoiceControls";
+import { MicButton, ReplayButton, VoicePicker, VoiceStatus, VoiceToggle } from "@/components/VoiceControls";
 
 type Message = { role: "user" | "assistant"; content: string };
 export type TutorContext = { language: string; code: string; lastRun: string | null; lastRunFailed: boolean };
@@ -221,6 +221,7 @@ export default function TutorPanel({
           </p>
         )}
         <VoiceStatus v={voice} labels={vt} />
+        <VoicePicker v={voice} labels={vt} />
         <div className="mb-2 flex flex-wrap gap-1.5">
           {ACTIONS.filter((a) => a !== "failed" || ctx.lastRunFailed).map((a) => (
             <button

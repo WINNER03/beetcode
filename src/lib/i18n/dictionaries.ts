@@ -379,6 +379,7 @@ const en = {
       unsupported: "Talking needs Chrome, Edge or Safari. You can still type, and replies can still be read aloud.",
       blocked: "Microphone access is blocked. Allow it in your browser's site settings, then try again.",
       privacy: "Your browser turns your speech into text and may send the audio to its own speech service.",
+      voiceLabel: "Voice:", autoVoice: "Most natural available",
     },
     page: {
       eyebrow: "AI mock interview",
@@ -1030,6 +1031,7 @@ const fr: Dict = {
       unsupported: "Pour parler, utilisez Chrome, Edge ou Safari. Vous pouvez toujours écrire, et les réponses peuvent être lues à voix haute.",
       blocked: "L'accès au micro est bloqué. Autorisez-le dans les paramètres du site de votre navigateur, puis réessayez.",
       privacy: "Votre navigateur transforme votre voix en texte et peut envoyer l'audio à son propre service vocal.",
+      voiceLabel: "Voix :", autoVoice: "La plus naturelle disponible",
     },
     page: {
       eyebrow: "Entretien blanc IA",
