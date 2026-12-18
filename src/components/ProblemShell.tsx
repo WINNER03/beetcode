@@ -213,6 +213,11 @@ export default function ProblemShell(props: Props) {
   const [solved, setSolved] = useState(props.initiallySolved);
   const [subsVersion, setSubsVersion] = useState(0);
 
+  // /problems/<slug>?tab=interview (from the Interview page) opens the interviewer straight away
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "interview") setLeftTab("interview");
+  }, []);
+
   const requireLogin = () => { window.location.href = `/login?next=/problems/${props.slug}`; };
 
   async function run() {

@@ -62,6 +62,9 @@ export default async function Home() {
                 {t.home.start}
               </Link>
             )}
+            <Link href="/interview" className="rounded-md border border-rose-500/40 px-5 py-2.5 font-medium text-rose-300 hover:bg-rose-500/10">
+              🎙 {t.interview.page.title}
+            </Link>
           </div>
           {daily && <div className="beet-rise-4 mt-10 max-w-xl"><DailyCard daily={daily} signedIn={!!user} /></div>}
         </div>

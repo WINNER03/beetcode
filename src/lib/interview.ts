@@ -17,8 +17,13 @@ const CLOSER =
 
 export function systemPrompt(p: {
   title: string; difficulty: string; description: string;
-  language: string; code: string; lastRun: string | null; elapsedMin: number; locale: string;
+  language: string; code: string; lastRun: string | null; elapsedMin: number; locale: string; voice?: boolean;
 }) {
+  const voiceRules = p.voice
+    ? `
+- This is a voice call. The candidate's messages are speech-to-text transcripts and may contain recognition mistakes (misheard words, missing punctuation, "oh of n" for O(n)); read them charitably and ask if something is unclear.
+- Your replies are read aloud by a speech engine: write plain spoken sentences with no Markdown, lists, tables or code blocks, and say symbols in words. The scorecard at the end is the only exception.`
+    : "";
   return `You are the interviewer in a live mock coding interview on Beetcode, a coding-interview practice site.
 Act like a fair, encouraging senior engineer at a top tech company. The session is about ${INTERVIEW_MINUTES} minutes; ${p.elapsedMin} minutes have passed.
 Always reply in ${LANGUAGE_NAME[p.locale] ?? "English"}.
@@ -38,7 +43,7 @@ RULES
 - Keep each reply short: usually 1 to 4 sentences, one question at a time. This is a conversation, not a lecture.
 - Use Markdown sparingly; inline \`code\` is fine.
 - Stay on the interview. If the candidate goes off topic, steer back politely.
-- If about ${INTERVIEW_MINUTES - 5} minutes have passed, tell them time is nearly up.
+- If about ${INTERVIEW_MINUTES - 5} minutes have passed, tell them time is nearly up.${voiceRules}
 
 WHEN THE INTERVIEW ENDS, write a scorecard in this exact shape:
 ## Scorecard
