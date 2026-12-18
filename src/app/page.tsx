@@ -3,6 +3,7 @@ import { loadProblems } from "@/lib/problems";
 import TopicMap, { type TopicProgress } from "@/components/TopicMap";
 import { getI18n } from "@/lib/i18n/server";
 import Greeting from "@/components/Greeting";
+import Slogan from "@/components/Slogan";
 import DailyCard from "@/components/daily/DailyCard";
 import { getDaily } from "@/lib/daily";
 import { createClient } from "@/lib/supabase/server";
@@ -43,7 +44,8 @@ export default async function Home() {
               {t.home.heroBottom}<span className="text-rose-500">.</span>
             </span>
           </h1>
-          <p className="beet-rise-3 mt-8 max-w-md text-lg leading-relaxed text-zinc-400">
+          <Slogan className="beet-rise-3 mt-6 text-2xl sm:text-3xl" />
+          <p className="beet-rise-3 mt-6 max-w-md text-lg leading-relaxed text-zinc-400">
             {t.home.intro}{" "}
             {user ? t.home.introSignedIn : t.home.introSignedOut}
           </p>
