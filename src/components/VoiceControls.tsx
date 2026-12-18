@@ -49,6 +49,30 @@ export function MicButton({ v, labels, disabled }: { v: Voice; labels: Labels; d
   );
 }
 
+// Which voice reads the replies: the best one by default, or the learner's choice (plays a sample)
+export function VoicePicker({ v, labels }: { v: Voice; labels: Labels }) {
+  if (!v.voice || v.voices.length < 2) return null;
+  const nice = (name: string) => name.replace(/^Microsoft\s+/, "").replace(/\s+-\s+.*$/, "").replace(/\s*\(Natural\)/i, "");
+  const human = (name: string) => /natural|neural|premium|enhanced|google/i.test(name);
+  return (
+    <label className="mb-2 flex items-center gap-2 text-xs text-zinc-500">
+      {labels.voiceLabel}
+      <select
+        value={v.picked}
+        onChange={(e) => v.pickVoice(e.target.value)}
+        className="min-w-0 max-w-[16rem] flex-1 rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-zinc-200 outline-none focus:border-rose-500"
+      >
+        <option value="">{labels.autoVoice}</option>
+        {v.voices.map((x) => (
+          <option key={x.voiceURI} value={x.voiceURI}>
+            {human(x.name) ? "★ " : ""}{nice(x.name)} ({x.lang})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 // Play / stop button shown next to each reply
 export function ReplayButton({ v, labels, text, index }: { v: Voice; labels: Labels; text: string; index: number }) {
   return v.speaking === index ? (
