@@ -102,19 +102,16 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
    Ambient background: drifting beet glows over a faint grid that fades out toward the edges
    --------------------------------------------------------------------------------------------- */
 .beet-bg { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; }
+/* Two photo layers (see BackgroundFX): the next photo fades in ON TOP of the current one, which stays
+   fully visible underneath, so the page never dips to black between photos. Each photo pans slowly. */
 .beet-slide {
   position: absolute; inset: -4%; background-size: cover; background-position: center;
-  opacity: 0; filter: saturate(1.2) contrast(1.05); will-change: transform, opacity;
-  animation: beet-slide 140s linear infinite backwards;
+  filter: saturate(1.2) contrast(1.05);
 }
-/* 20 slides x 7s = 140s: fade in, hold while panning and zooming slowly, fade out into the next one.
-   5% of the loop is one slide's turn; the fade-out overlaps the next slide's fade-in. */
-@keyframes beet-slide {
-  0%    { opacity: 0; transform: translateX(3%) scale(1.1); }
-  1.1%  { opacity: 1; }
-  5%    { opacity: 1; }
-  6.1%  { opacity: 0; transform: translateX(-3%) scale(1.02); }
-  100%  { opacity: 0; transform: translateX(-3%) scale(1.02); }
+.beet-pan { animation: beet-pan 12s linear forwards; }
+@keyframes beet-pan {
+  from { transform: translateX(2%) scale(1.08); }
+  to   { transform: translateX(-2%) scale(1.02); }
 }
 .beet-scrim {
   position: absolute; inset: 0;
@@ -135,10 +132,11 @@ html.light .beet-scrim {
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
 }
-.beet-blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.22; will-change: transform; }
-.beet-blob-1 { width: 42rem; height: 42rem; left: -12rem; top: -14rem; background: #e11d48; animation: beet-drift-1 26s ease-in-out infinite alternate; }
-.beet-blob-2 { width: 34rem; height: 34rem; right: -10rem; top: 18%; background: #c026d3; opacity: 0.16; animation: beet-drift-2 32s ease-in-out infinite alternate; }
-.beet-blob-3 { width: 30rem; height: 30rem; left: 30%; bottom: -16rem; background: #f97316; opacity: 0.12; animation: beet-drift-3 38s ease-in-out infinite alternate; }
+/* Soft glows drawn as radial gradients: a blur filter on large moving elements made weaker GPUs flicker */
+.beet-blob { position: absolute; border-radius: 9999px; opacity: 0.22; background: radial-gradient(closest-side, var(--glow) 0%, color-mix(in oklab, var(--glow) 45%, transparent) 45%, transparent 100%); }
+.beet-blob-1 { width: 42rem; height: 42rem; left: -12rem; top: -14rem; --glow: #e11d48; animation: beet-drift-1 26s ease-in-out infinite alternate; }
+.beet-blob-2 { width: 34rem; height: 34rem; right: -10rem; top: 18%; --glow: #c026d3; opacity: 0.16; animation: beet-drift-2 32s ease-in-out infinite alternate; }
+.beet-blob-3 { width: 30rem; height: 30rem; left: 30%; bottom: -16rem; --glow: #f97316; opacity: 0.12; animation: beet-drift-3 38s ease-in-out infinite alternate; }
 html.light .beet-blob { opacity: 0.14; }
 html.light .beet-blob-2, html.light .beet-blob-3 { opacity: 0.1; }
 @keyframes beet-drift-1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(14rem, 8rem) scale(1.15); } }
@@ -149,7 +147,8 @@ html.light .beet-blob-2, html.light .beet-blob-3 { opacity: 0.1; }
    Motion: pages slide in on navigation, content rises in, greeting text shimmers
    --------------------------------------------------------------------------------------------- */
 .beet-page { animation: beet-page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-@keyframes beet-page-in { from { opacity: 0; transform: translateY(14px); } }
+/* Slide only, no fade: fading the whole page in from transparent looked like a blink on every click */
+@keyframes beet-page-in { from { transform: translateY(10px); } }
 .beet-rise { animation: beet-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .beet-rise-2 { animation: beet-rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .beet-rise-3 { animation: beet-rise 0.7s 0.16s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
@@ -179,7 +178,6 @@ html.light .beet-gradient-text { background-image: linear-gradient(90deg, #e11d4
 @media (prefers-reduced-motion: reduce) {
   .beet-blob, .beet-page, .beet-rise, .beet-rise-2, .beet-rise-3, .beet-rise-4, .beet-gradient-text, .beet-wave { animation: none !important; }
   .beet-slide { animation: none !important; transform: none; }
-  .beet-slide:first-child { opacity: 1; }
   .beet-lift:hover { transform: none; }
 }
 
