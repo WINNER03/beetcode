@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import {
-  LIMITS, buildMessages, aiConfig, streamChat, systemPrompt,
-  type ChatMessage, type InterviewAction,
+  LIMITS, buildMessages, aiConfig, parseMessages, streamChat, systemPrompt,
+  type InterviewAction,
 } from "@/lib/interview";
 
 export const runtime = "nodejs";
@@ -15,16 +15,6 @@ type Body = {
   problemId?: unknown; action?: unknown; messages?: unknown; language?: unknown;
   code?: unknown; lastRun?: unknown; elapsedMin?: unknown; locale?: unknown; voice?: unknown;
 };
-
-function parseMessages(v: unknown): ChatMessage[] | null {
-  if (!Array.isArray(v) || v.length > LIMITS.messages) return null;
-  const out: ChatMessage[] = [];
-  for (const m of v) {
-    if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string") return null;
-    out.push({ role: m.role, content: m.content.slice(0, LIMITS.messageChars) });
-  }
-  return out;
-}
 
 export async function POST(req: Request) {
   if (!aiConfig().apiKey) return fail(503, "not_configured");

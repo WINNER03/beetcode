@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n/client";
 import type { Dict } from "@/lib/i18n/dictionaries";
 import { DATE_LOCALE } from "@/lib/i18n/config";
 import InterviewPanel, { type InterviewContext } from "@/components/InterviewPanel";
+import TutorPanel, { type TutorContext } from "@/components/TutorPanel";
 import DiscussionBoard from "@/components/community/DiscussionBoard";
 import DiscussionThread from "@/components/community/DiscussionThread";
 import CompeteBanner from "@/components/compete/CompeteBanner";
@@ -208,14 +209,18 @@ export default function ProblemShell(props: Props) {
   const [runResult, setRunResult] = useState<RunResult | ApiError | null>(null);
   const [resultCase, setResultCase] = useState(0);
   const [submitResult, setSubmitResult] = useState<SubmitResult | ApiError | null>(null);
-  const [leftTab, setLeftTab] = useState<"description" | "interview" | "discuss" | "submissions" | "result">("description");
+  const [leftTab, setLeftTab] = useState<"description" | "tutor" | "interview" | "discuss" | "submissions" | "result">("description");
+  // Counts finished runs and submits, so the tutor can react to a failure
+  const [runEvent, setRunEvent] = useState(0);
+  const lastAttempt = useRef<"run" | "submit" | null>(null);
   const [thread, setThread] = useState<number | null>(null);
   const [solved, setSolved] = useState(props.initiallySolved);
   const [subsVersion, setSubsVersion] = useState(0);
 
-  // /problems/<slug>?tab=interview (from the Interview page) opens the interviewer straight away
+  // /problems/<slug>?tab=interview (from the Interview page) or ?tab=tutor opens that panel straight away
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tab") === "interview") setLeftTab("interview");
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab === "interview" || tab === "tutor") setLeftTab(tab);
   }, []);
 
   const requireLogin = () => { window.location.href = `/login?next=/problems/${props.slug}`; };
@@ -237,6 +242,8 @@ export default function ProblemShell(props: Props) {
     setRunning(null);
     setResultCase(0);
     setRunResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data);
+    lastAttempt.current = "run";
+    setRunEvent((n) => n + 1);
   }
 
   // ---------------------------------------------------------------- visual debugger (Python)
@@ -259,7 +266,8 @@ export default function ProblemShell(props: Props) {
     if (running) return;
     if (!signedIn) return requireLogin();
     flush();
-    setRunning("submit"); setLeftTab("result"); setSubmitResult(null);
+    // Stay on the tutor if it is open, so it can explain a failure; the Result tab still appears
+    setRunning("submit"); setLeftTab((tab) => (tab === "tutor" ? tab : "result")); setSubmitResult(null);
     const { data, error } = await supabase.functions.invoke<SubmitResult>("run-code", {
       body: { problemId, language, code, mode: "submit" },
     });
@@ -270,6 +278,8 @@ export default function ProblemShell(props: Props) {
       if (props.isDaily) router.refresh(); // update the streak in the header
     }
     setSubsVersion((v) => v + 1);
+    lastAttempt.current = "submit";
+    setRunEvent((n) => n + 1);
   }
 
   // Keyboard shortcuts: Ctrl/Cmd + ' runs, Ctrl/Cmd + Enter submits (same as LeetCode)
@@ -304,6 +314,40 @@ export default function ProblemShell(props: Props) {
     }
     return { language, code, lastRun };
   }, []);
+
+  // ---------------------------------------------------------------- AI tutor context
+  // The tutor gets the full detail of the latest attempt: the failing input, expected and actual output, errors.
+  const tutorContext = useCallback((): TutorContext => {
+    const { language, code, runResult, submitResult } = latest.current;
+    const cut = (s: string | null | undefined, n: number) => (s ? (s.length > n ? `${s.slice(0, n)}…` : s) : "");
+    const describe = (c: Case) => [
+      `Input: ${cut(c.input, 400)}`,
+      `Expected: ${cut(c.expected, 300)}`,
+      `Output: ${cut(c.output, 300) || "(none)"}`,
+      c.stdout ? `Stdout: ${cut(c.stdout, 300)}` : "",
+      c.stderr ? `Error: ${cut(c.stderr, 600)}` : "",
+    ].filter(Boolean).join("\n");
+    const result = lastAttempt.current === "submit" ? submitResult : lastAttempt.current === "run" ? runResult : null;
+    if (!result) return { language, code, lastRun: null, lastRunFailed: false };
+    if (!("mode" in result)) return { language, code, lastRun: `The run could not start: ${result.error}`, lastRunFailed: true };
+    if (result.mode === "submit") {
+      const failed = result.status !== "accepted";
+      const head = `Submitted: ${result.status}, ${result.passed}/${result.total} tests passed`;
+      return { language, code, lastRun: failed && result.failedCase ? `${head}\nFirst failing test:\n${describe(result.failedCase)}` : head, lastRunFailed: failed };
+    }
+    const bad = result.cases.find((c) => !c.passed);
+    const head = `Ran the sample tests: ${result.status}, ${result.cases.filter((c) => c.passed).length}/${result.cases.length} passed`;
+    return { language, code, lastRun: bad ? `${head}\nFirst failing test:\n${describe(bad)}` : head, lastRunFailed: !!bad || result.status !== "accepted" };
+  }, []);
+
+  // The tutor's corrected code replaces the editor content and is saved like typed code
+  function applyTutorCode(next: string) {
+    setCode(next);
+    setSaveState("unsaved");
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    save(language, next);
+  }
 
   // ---------------------------------------------------------------- layout
   const h = useSplit(45, "x");
@@ -353,6 +397,7 @@ export default function ProblemShell(props: Props) {
             onChange={(t) => setLeftTab(t as typeof leftTab)}
             tabs={[
               { id: "description", label: t.problem.tabs.description },
+              { id: "tutor", label: t.tutor.tab },
               { id: "interview", label: t.interview.tab },
               { id: "discuss", label: t.problem.tabs.discuss },
               { id: "submissions", label: t.problem.tabs.submissions },
@@ -363,7 +408,13 @@ export default function ProblemShell(props: Props) {
           <div className={leftTab === "interview" ? "min-h-0 flex-1" : "hidden"}>
             <InterviewPanel problemId={problemId} slug={props.slug} signedIn={signedIn} getContext={interviewContext} />
           </div>
-          <div className={leftTab === "interview" ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
+          <div className={leftTab === "tutor" ? "min-h-0 flex-1" : "hidden"}>
+            <TutorPanel
+              problemId={problemId} slug={props.slug} signedIn={signedIn} active={leftTab === "tutor"}
+              runEvent={runEvent} getContext={tutorContext} applyCode={applyTutorCode}
+            />
+          </div>
+          <div className={leftTab === "interview" || leftTab === "tutor" ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
             {leftTab === "description" && (
               <div className="p-5">
                 {solved && <p className="mb-2 text-xs font-medium text-emerald-400">{t.problem.solved}</p>}

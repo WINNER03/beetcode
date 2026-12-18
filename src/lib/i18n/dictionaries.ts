@@ -397,6 +397,29 @@ const en = {
     },
   },
 
+  tutor: {
+    tab: "AI Tutor",
+    title: "AI Tutor",
+    intro: "Your tutor sits beside the editor and sees your code. It reviews it, corrects mistakes and explains why each fix works, so you understand the solution instead of just copying it.",
+    actions: {
+      review: { label: "Review my code", ask: "Review my current code. What is right, what is wrong or could be better, and why? If it needs fixing, show the corrected code and explain every change." },
+      failed: { label: "Why did it fail?", ask: "My last run failed. Explain what went wrong and why, then show how to fix my code and explain the fix." },
+      hint: { label: "Give me a hint", ask: "Give me a hint for my next step, without writing the code for me." },
+      explain: { label: "Explain the solution", ask: "Explain how to solve this problem step by step so I understand it fully: the intuition, the algorithm, a walk-through of the first example, then the code with the key lines explained, and the complexity." },
+      complexity: { label: "Complexity?", ask: "What are the time and space complexity of my current code, and why? Can it be improved?" },
+    },
+    autoFail: "Explain failed runs automatically",
+    autoAsk: "My code just failed when I ran it. Explain why, and how to fix it.",
+    placeholder: "Ask about your code… (Enter to send, Shift + Enter for a new line)",
+    send: "Send", you: "You", tutor: "Tutor", thinking: "Looking at your code…", clear: "Clear chat",
+    apply: "Apply to editor", applied: "Applied", copy: "Copy", copied: "Copied",
+    applyConfirm: "Replace the code in your editor with the tutor's version? You can undo it with Ctrl + Z or \"Restore my code\".",
+    restore: "Restore my code", restored: "Your previous code is back in the editor.",
+    appliedNote: "The tutor's code is in your editor. Read the explanation, then run it.",
+    signIn: "Sign in to get help from the AI tutor.",
+    poweredBy: "AI tutor. It can make mistakes, so check its reasoning, and your code is sent to an AI provider. It shares the daily AI message limit with the interviewer.",
+  },
+
   interviewFlow: {
     title: "How a coding interview goes",
     intro: "The five steps interviewers expect, and where you loop back.",
@@ -1021,6 +1044,29 @@ const fr: Dict = {
       allTitle: "Ou choisissez un problème",
       signIn: "Connectez-vous pour parler au recruteur.",
     },
+  },
+
+  tutor: {
+    tab: "Tuteur IA",
+    title: "Tuteur IA",
+    intro: "Votre tuteur est à côté de l'éditeur et voit votre code. Il le relit, corrige les erreurs et explique pourquoi chaque correction fonctionne, pour que vous compreniez la solution au lieu de la copier.",
+    actions: {
+      review: { label: "Relire mon code", ask: "Relis mon code actuel. Qu'est-ce qui est juste, qu'est-ce qui est faux ou pourrait être mieux, et pourquoi ? S'il faut le corriger, montre le code corrigé et explique chaque changement." },
+      failed: { label: "Pourquoi ça échoue ?", ask: "Ma dernière exécution a échoué. Explique ce qui n'a pas marché et pourquoi, puis montre comment corriger mon code et explique la correction." },
+      hint: { label: "Un indice", ask: "Donne-moi un indice pour la prochaine étape, sans écrire le code à ma place." },
+      explain: { label: "Expliquer la solution", ask: "Explique comment résoudre ce problème étape par étape pour que je le comprenne parfaitement : l'intuition, l'algorithme, le déroulé du premier exemple, puis le code avec les lignes clés expliquées, et la complexité." },
+      complexity: { label: "Complexité ?", ask: "Quelle est la complexité en temps et en espace de mon code actuel, et pourquoi ? Peut-on l'améliorer ?" },
+    },
+    autoFail: "Expliquer automatiquement les échecs",
+    autoAsk: "Mon code vient d'échouer à l'exécution. Explique pourquoi et comment le corriger.",
+    placeholder: "Posez une question sur votre code… (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)",
+    send: "Envoyer", you: "Vous", tutor: "Tuteur", thinking: "Lecture de votre code…", clear: "Effacer",
+    apply: "Appliquer dans l'éditeur", applied: "Appliqué", copy: "Copier", copied: "Copié",
+    applyConfirm: "Remplacer le code de votre éditeur par la version du tuteur ? Vous pourrez annuler avec Ctrl + Z ou « Restaurer mon code ».",
+    restore: "Restaurer mon code", restored: "Votre code précédent est de retour dans l'éditeur.",
+    appliedNote: "Le code du tuteur est dans votre éditeur. Lisez l'explication, puis exécutez-le.",
+    signIn: "Connectez-vous pour obtenir l'aide du tuteur IA.",
+    poweredBy: "Tuteur IA. Il peut se tromper, vérifiez son raisonnement ; votre code est envoyé à un fournisseur d'IA. Il partage la limite quotidienne de messages IA avec le recruteur.",
   },
 
   interviewFlow: {
