@@ -9,7 +9,7 @@ const DAILY_LIMIT = Number(process.env.AI_DAILY_MESSAGE_LIMIT ?? 60);
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
-type Body = { problemId?: unknown; messages?: unknown; language?: unknown; code?: unknown; lastRun?: unknown; locale?: unknown };
+type Body = { problemId?: unknown; messages?: unknown; language?: unknown; code?: unknown; lastRun?: unknown; locale?: unknown; voice?: unknown };
 
 export async function POST(req: Request) {
   if (!aiConfig().apiKey) return fail(503, "not_configured");
@@ -42,6 +42,7 @@ export async function POST(req: Request) {
     code: typeof body.code === "string" ? body.code.slice(0, LIMITS.codeChars) : "",
     lastRun: typeof body.lastRun === "string" ? body.lastRun.slice(0, 2000) : null,
     locale: body.locale === "fr" ? "fr" : "en",
+    voice: body.voice === true,
   });
 
   try {

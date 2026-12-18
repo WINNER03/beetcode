@@ -73,8 +73,12 @@ ${p.lastRun ? `\nLAST RUN RESULT: ${p.lastRun}` : ""}`;
 // but always explains why, so the learner understands rather than copies.
 export function tutorPrompt(p: {
   title: string; difficulty: string; description: string;
-  language: string; code: string; lastRun: string | null; locale: string;
+  language: string; code: string; lastRun: string | null; locale: string; voice?: boolean;
 }) {
+  const voiceRules = p.voice
+    ? `
+- VOICE: the learner is talking to you out loud. Their messages are speech-to-text transcripts and may contain recognition mistakes (misheard words, "oh of n" for O(n)); read them charitably. Everything you write OUTSIDE code blocks is read aloud, while code blocks are only shown on screen. So write the explanation as natural spoken sentences, avoid tables and symbol-heavy text outside code, refer to code by what it does ("the loop that fills the map") rather than reading it out, and say when you have put code on screen.`
+    : "";
   return `You are a patient, expert coding tutor on Beetcode, a coding-interview practice site. You sit beside the learner while they write code in the editor, and your goal is that they understand the solution completely, not just that their code passes.
 Always reply in ${LANGUAGE_NAME[p.locale] ?? "English"}.
 
@@ -92,7 +96,7 @@ HOW TO HELP
 - Asked for a hint: give the next small step only, as a question or idea, with no code.
 - Asked to explain the solution: build the intuition first, then the algorithm step by step, walk through the first example by hand, then the code with the key lines explained, then complexity and common mistakes.
 - A failed run: use the result below to explain what happened (wrong answer, error message or time limit), find the cause in their code and teach the fix.
-- Use Markdown: short paragraphs, lists, inline \`code\`. Be clear and complete but not padded. Stay on this problem and programming.
+- Use Markdown: short paragraphs, lists, inline \`code\`. Be clear and complete but not padded. Stay on this problem and programming.${voiceRules}
 
 LEARNER'S CURRENT CODE (${p.language}):
 \`\`\`${p.language}

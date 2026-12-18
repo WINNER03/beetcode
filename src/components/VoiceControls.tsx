@@ -1,0 +1,59 @@
+"use client";
+
+// Buttons and status line for useVoice, shared by the interviewer and tutor panels
+import type { useVoice } from "@/lib/useVoice";
+import type { Dict } from "@/lib/i18n/dictionaries";
+
+type Voice = ReturnType<typeof useVoice>;
+type Labels = Dict["interview"]["voice"];
+
+export function VoiceToggle({ v, label }: { v: Voice; label: string }) {
+  return (
+    <button
+      onClick={v.toggleVoice}
+      aria-pressed={v.voice}
+      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+        v.voice ? "border-rose-500 bg-rose-600 text-white" : "border-zinc-700 text-zinc-400 hover:text-zinc-100"
+      }`}
+    >
+      🎙 {label}
+    </button>
+  );
+}
+
+export function VoiceStatus({ v, labels }: { v: Voice; labels: Labels }) {
+  if (!(v.listening || v.speaking !== null || v.micBlocked || (v.voice && !v.canListen))) return null;
+  return (
+    <p className={`mb-2 flex items-center gap-2 text-xs ${v.micBlocked ? "text-red-400" : "text-rose-300"}`}>
+      {v.listening && <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />}
+      {v.micBlocked ? labels.blocked : v.listening ? labels.listening : v.speaking !== null ? labels.speaking : labels.unsupported}
+      {v.speaking !== null && <button onClick={v.stopSpeaking} className="text-rose-400 underline">■ {labels.stopSpeaking}</button>}
+    </p>
+  );
+}
+
+export function MicButton({ v, labels, disabled }: { v: Voice; labels: Labels; disabled: boolean }) {
+  if (!v.canListen) return null;
+  return (
+    <button
+      onClick={() => (v.listening ? v.stopListening(false) : v.startListening())}
+      disabled={disabled}
+      title={v.listening ? labels.micStop : labels.mic}
+      aria-label={v.listening ? labels.micStop : labels.mic}
+      className={`rounded-md border px-3 py-2 text-sm transition-colors disabled:opacity-50 ${
+        v.listening ? "border-rose-500 bg-rose-600/20 text-rose-300" : "border-zinc-700 text-zinc-300 hover:border-rose-500 hover:text-rose-300"
+      }`}
+    >
+      {v.listening ? "■" : "🎙"}
+    </button>
+  );
+}
+
+// Play / stop button shown next to each reply
+export function ReplayButton({ v, labels, text, index }: { v: Voice; labels: Labels; text: string; index: number }) {
+  return v.speaking === index ? (
+    <button onClick={v.stopSpeaking} className="text-rose-400 hover:underline">■ {labels.stopSpeaking}</button>
+  ) : (
+    <button onClick={() => v.speak(text, index, false)} className="text-zinc-500 hover:text-rose-300" title={labels.replay} aria-label={labels.replay}>🔊</button>
+  );
+}

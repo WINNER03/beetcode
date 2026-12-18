@@ -7,6 +7,8 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useI18n } from "@/lib/i18n/client";
+import { useVoice } from "@/lib/useVoice";
+import { MicButton, ReplayButton, VoiceStatus, VoiceToggle } from "@/components/VoiceControls";
 
 type Message = { role: "user" | "assistant"; content: string };
 export type TutorContext = { language: string; code: string; lastRun: string | null; lastRunFailed: boolean };
@@ -42,6 +44,8 @@ export default function TutorPanel({
   const [note, setNote] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const seenRun = useRef(runEvent);
+  const vt = t.interview.voice;
+  const voice = useVoice({ locale, storageKey: "beetcode:tutor-voice", draft, setDraft, onSend: (text) => ask(text) });
 
   useEffect(() => {
     try {
@@ -76,7 +80,7 @@ export default function TutorPanel({
       const res = await fetch("/api/tutor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problemId, messages: history, locale, language: ctx.language, code: ctx.code, lastRun: ctx.lastRun }),
+        body: JSON.stringify({ problemId, messages: history, locale, voice: voice.voiceRef.current, language: ctx.language, code: ctx.code, lastRun: ctx.lastRun }),
       });
       if (!res.ok || !res.body) return fail((await res.json().catch(() => null))?.error ?? "model_error");
       const reader = res.body.getReader();
@@ -89,6 +93,7 @@ export default function TutorPanel({
         setMessages([...history, { role: "assistant", content: reply }]);
       }
       if (!reply.trim()) fail("model_error");
+      else if (voice.voiceRef.current) voice.speak(reply, history.length, true);
     } catch {
       fail("network");
     } finally {
@@ -122,6 +127,7 @@ export default function TutorPanel({
   }
 
   function send() {
+    voice.reset();
     const text = draft;
     setDraft("");
     ask(text);
@@ -142,6 +148,7 @@ export default function TutorPanel({
     <div className="flex h-full flex-col">
       <div className="flex h-10 shrink-0 items-center gap-3 border-b border-zinc-800 px-4 text-sm">
         <span className="font-medium">🧑‍🏫 {tt.title}</span>
+        <VoiceToggle v={voice} label={vt.toggle} />
         <label className="ml-auto flex cursor-pointer items-center gap-1.5 text-xs text-zinc-400">
           <input
             type="checkbox" checked={auto} className="accent-rose-600"
@@ -160,12 +167,18 @@ export default function TutorPanel({
         {messages.length === 0 && (
           <div className="text-sm">
             <p className="leading-relaxed text-zinc-300">{tt.intro}</p>
+            <p className="mt-3 text-xs leading-relaxed text-rose-300/90">{voice.voice ? (voice.canListen ? tt.voiceOn : vt.unsupported) : tt.voiceHint}</p>
           </div>
         )}
         {messages.map((m, i) => (
           <div key={i} className={m.role === "user" ? "flex justify-end" : ""}>
             <div className={m.role === "user" ? "max-w-[85%] rounded-lg bg-rose-600/20 px-3 py-2 text-sm text-zinc-100" : "text-sm text-zinc-200"}>
-              <p className="mb-1 text-xs font-medium text-zinc-500">{m.role === "user" ? tt.you : tt.tutor}</p>
+              <p className="mb-1 flex items-center gap-2 text-xs font-medium text-zinc-500">
+                {m.role === "user" ? tt.you : tt.tutor}
+                {m.role === "assistant" && m.content && !(busy && i === messages.length - 1) && (
+                  <ReplayButton v={voice} labels={vt} text={m.content} index={i} />
+                )}
+              </p>
               {m.role === "assistant" ? (
                 m.content ? (
                   <div className="interview-md space-y-2 leading-relaxed">
@@ -207,10 +220,11 @@ export default function TutorPanel({
             {undo !== null && <button onClick={restore} className="text-rose-400 underline">↶ {tt.restore}</button>}
           </p>
         )}
+        <VoiceStatus v={voice} labels={vt} />
         <div className="mb-2 flex flex-wrap gap-1.5">
           {ACTIONS.filter((a) => a !== "failed" || ctx.lastRunFailed).map((a) => (
             <button
-              key={a} onClick={() => ask(tt.actions[a].ask)} disabled={busy}
+              key={a} onClick={() => { voice.reset(); ask(tt.actions[a].ask); }} disabled={busy}
               className={`rounded-full border px-3 py-1 text-xs transition-colors disabled:opacity-40 ${
                 a === "failed" ? "border-red-500/50 text-red-300 hover:bg-red-500/10" : "border-zinc-700 text-zinc-300 hover:border-rose-500/60 hover:text-rose-300"
               }`}
@@ -228,14 +242,17 @@ export default function TutorPanel({
             rows={2}
             className="min-h-[2.5rem] flex-1 resize-none rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm outline-none focus:border-rose-500"
           />
-          <button
-            onClick={send} disabled={busy || !draft.trim()}
-            className="self-end rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-50"
-          >
-            {tt.send}
-          </button>
+          <div className="flex flex-col justify-end gap-2">
+            <MicButton v={voice} labels={vt} disabled={busy} />
+            <button
+              onClick={send} disabled={busy || !draft.trim()}
+              className="rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-50"
+            >
+              {tt.send}
+            </button>
+          </div>
         </div>
-        <p className="mt-1.5 text-[11px] text-zinc-600">{tt.poweredBy}</p>
+        <p className="mt-1.5 text-[11px] text-zinc-600">{tt.poweredBy}{voice.canListen && (voice.voice || voice.listening) ? ` ${vt.privacy}` : ""}</p>
       </div>
     </div>
   );
