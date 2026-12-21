@@ -1120,3 +1120,137 @@ public:
         return n % 2 ? all[n / 2] : (all[n / 2 - 1] + (double)all[n / 2]) / 2;
     }
 };
+
+=== remove-invalid-parentheses
+title: Remove Invalid Parentheses
+difficulty: hard
+tags: string, backtracking, breadth-first-search
+sig: removeInvalidParentheses(s: str) -> str[]
+java-lists: return
+compare: unordered
+--- description
+You get a string `s` made of lowercase letters and the brackets `(` and `)`. Delete as **few brackets as possible** so that the brackets in what remains are balanced: every `(` is closed by a later `)`, and no `)` appears without an open `(` before it. Letters are never deleted.
+
+Return **every distinct string** you can reach with that smallest number of deletions, in any order. If every bracket has to go, the answer may be just the letters, or `""`.
+
+**Constraints**
+- `1 <= s.length <= 25`
+- `s` contains only lowercase English letters, `(` and `)`.
+- At most `20` characters of `s` are brackets.
+
+**Hint:** first count how many `(` and how many `)` must be removed, then backtrack, removing only that many of each and skipping repeated brackets.
+--- tests
+["()())()"] => ["(())()","()()()"]
+["(a)())()"] => ["(a())()","(a)()()"]
+[")("] => [""]
+["x"] => ["x"]
+["(("] => [""]
+["()"] => ["()"]
+["n)"] => ["n"]
+["((a)"]
+[")(f"]
+["(()(("]
+["))((a)b)(("]
+["()((((()"]
+["(r(()()("]
+["((()((s((((()"]
+[")()))())))"]
+["a(b(c)d)e)f(g"]
+--- python
+class Solution:
+    def removeInvalidParentheses(self, s):
+        def valid(t):
+            bal = 0
+            for c in t:
+                if c == '(':
+                    bal += 1
+                elif c == ')':
+                    bal -= 1
+                    if bal < 0:
+                        return False
+            return bal == 0
+        level = {s}
+        while True:
+            found = [t for t in level if valid(t)]
+            if found:
+                return found
+            level = {t[:i] + t[i + 1:] for t in level for i in range(len(t)) if t[i] in '()'}
+--- javascript
+var removeInvalidParentheses = function(s) {
+    let left = 0, right = 0;
+    for (const c of s) {
+        if (c === '(') left++;
+        else if (c === ')') { if (left > 0) left--; else right++; }
+    }
+    const out = new Set();
+    const go = (i, l, r, open, cur) => {
+        if (i === s.length) { if (l === 0 && r === 0 && open === 0) out.add(cur); return; }
+        const c = s[i];
+        if (c === '(' && l > 0) go(i + 1, l - 1, r, open, cur);
+        if (c === ')' && r > 0) go(i + 1, l, r - 1, open, cur);
+        if (c === '(') go(i + 1, l, r, open + 1, cur + c);
+        else if (c === ')') { if (open > 0) go(i + 1, l, r, open - 1, cur + c); }
+        else go(i + 1, l, r, open, cur + c);
+    };
+    go(0, left, right, 0, '');
+    return Array.from(out);
+};
+--- java
+class Solution {
+    public List<String> removeInvalidParentheses(String s) {
+        int left = 0, right = 0;
+        for (char c : s.toCharArray()) {
+            if (c == '(') left++;
+            else if (c == ')') { if (left > 0) left--; else right++; }
+        }
+        Set<String> out = new LinkedHashSet<>();
+        go(s, 0, left, right, 0, new StringBuilder(), out);
+        return new ArrayList<>(out);
+    }
+
+    private void go(String s, int i, int l, int r, int open, StringBuilder cur, Set<String> out) {
+        if (i == s.length()) {
+            if (l == 0 && r == 0 && open == 0) out.add(cur.toString());
+            return;
+        }
+        char c = s.charAt(i);
+        if (c == '(' && l > 0) go(s, i + 1, l - 1, r, open, cur, out);
+        if (c == ')' && r > 0) go(s, i + 1, l, r - 1, open, cur, out);
+        cur.append(c);
+        if (c == '(') go(s, i + 1, l, r, open + 1, cur, out);
+        else if (c == ')') { if (open > 0) go(s, i + 1, l, r, open - 1, cur, out); }
+        else go(s, i + 1, l, r, open, cur, out);
+        cur.deleteCharAt(cur.length() - 1);
+    }
+}
+--- cpp
+class Solution {
+public:
+    vector<string> removeInvalidParentheses(string s) {
+        int left = 0, right = 0;
+        for (char c : s) {
+            if (c == '(') left++;
+            else if (c == ')') { if (left > 0) left--; else right++; }
+        }
+        set<string> out;
+        string cur;
+        go(s, 0, left, right, 0, cur, out);
+        return vector<string>(out.begin(), out.end());
+    }
+
+private:
+    void go(const string& s, int i, int l, int r, int open, string& cur, set<string>& out) {
+        if (i == (int)s.size()) {
+            if (l == 0 && r == 0 && open == 0) out.insert(cur);
+            return;
+        }
+        char c = s[i];
+        if (c == '(' && l > 0) go(s, i + 1, l - 1, r, open, cur, out);
+        if (c == ')' && r > 0) go(s, i + 1, l, r - 1, open, cur, out);
+        cur.push_back(c);
+        if (c == '(') go(s, i + 1, l, r, open + 1, cur, out);
+        else if (c == ')') { if (open > 0) go(s, i + 1, l, r, open - 1, cur, out); }
+        else go(s, i + 1, l, r, open, cur, out);
+        cur.pop_back();
+    }
+};
