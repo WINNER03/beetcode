@@ -22,11 +22,13 @@ export function VoiceToggle({ v, label }: { v: Voice; label: string }) {
 }
 
 export function VoiceStatus({ v, labels }: { v: Voice; labels: Labels }) {
-  if (!(v.listening || v.speaking !== null || v.micBlocked || (v.voice && !v.canListen))) return null;
+  if (!(v.listening || v.speaking !== null || v.micProblem || (v.voice && !v.canListen))) return null;
+  const problem = v.micProblem === "blocked" ? labels.blocked : v.micProblem === "nomic" ? labels.noMic
+    : v.micProblem === "network" ? labels.noService : "";
   return (
-    <p className={`mb-2 flex items-center gap-2 text-xs ${v.micBlocked ? "text-red-400" : "text-rose-300"}`}>
+    <p className={`mb-2 flex items-center gap-2 text-xs ${problem ? "text-red-400" : "text-rose-300"}`}>
       {v.listening && <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />}
-      {v.micBlocked ? labels.blocked : v.listening ? labels.listening : v.speaking !== null ? labels.speaking : labels.unsupported}
+      {problem || (v.listening ? labels.listening : v.speaking !== null ? labels.speaking : labels.unsupported)}
       {v.speaking !== null && <button onClick={v.stopSpeaking} className="text-rose-400 underline">■ {labels.stopSpeaking}</button>}
     </p>
   );
