@@ -1634,3 +1634,83 @@ var countComponents = function(n, edges) {
     }
     return c;
 };
+
+=== generate-parentheses
+title: Generate Parentheses
+difficulty: medium
+tags: string, backtracking, dynamic-programming
+sig: generateParenthesis(n: int) -> str[]
+java-lists: return
+compare: unordered
+--- description
+Given `n`, build **every string** made of `n` opening brackets `(` and `n` closing brackets `)` in which the brackets are balanced: reading left to right, you never close more than you have opened, and everything opened gets closed. Return them in any order.
+
+**Constraints**
+- `1 <= n <= 8`
+
+**Hint:** build the string one character at a time. You may add `(` while you still have some left, and `)` only while it closes something still open.
+--- tests
+[3] => ["((()))","(()())","(())()","()(())","()()()"]
+[1] => ["()"]
+[2] => ["(())","()()"]
+[4]
+[5]
+[6]
+[8]
+--- python
+class Solution:
+    def generateParenthesis(self, n):
+        out = []
+        def go(cur, opened, closed):
+            if len(cur) == 2 * n:
+                out.append(cur)
+                return
+            if opened < n:
+                go(cur + '(', opened + 1, closed)
+            if closed < opened:
+                go(cur + ')', opened, closed + 1)
+        go('', 0, 0)
+        return out
+--- javascript
+var generateParenthesis = function(n) {
+    const memo = [['']];
+    for (let k = 1; k <= n; k++) {
+        const list = [];
+        for (let i = 0; i < k; i++)
+            for (const a of memo[i])
+                for (const b of memo[k - 1 - i]) list.push('(' + a + ')' + b);
+        memo.push(list);
+    }
+    return memo[n];
+};
+--- java
+class Solution {
+    public List<String> generateParenthesis(int n) {
+        List<String> out = new ArrayList<>();
+        go(n, 0, 0, new StringBuilder(), out);
+        return out;
+    }
+
+    private void go(int n, int opened, int closed, StringBuilder cur, List<String> out) {
+        if (cur.length() == 2 * n) { out.add(cur.toString()); return; }
+        if (opened < n) { cur.append('('); go(n, opened + 1, closed, cur, out); cur.deleteCharAt(cur.length() - 1); }
+        if (closed < opened) { cur.append(')'); go(n, opened, closed + 1, cur, out); cur.deleteCharAt(cur.length() - 1); }
+    }
+}
+--- cpp
+class Solution {
+public:
+    vector<string> generateParenthesis(int n) {
+        vector<string> out;
+        string cur;
+        go(n, 0, 0, cur, out);
+        return out;
+    }
+
+private:
+    void go(int n, int opened, int closed, string& cur, vector<string>& out) {
+        if ((int)cur.size() == 2 * n) { out.push_back(cur); return; }
+        if (opened < n) { cur.push_back('('); go(n, opened + 1, closed, cur, out); cur.pop_back(); }
+        if (closed < opened) { cur.push_back(')'); go(n, opened, closed + 1, cur, out); cur.pop_back(); }
+    }
+};
