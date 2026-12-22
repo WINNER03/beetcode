@@ -8,6 +8,14 @@ import { useEffect, useRef, useState } from "react";
 
 // In voice mode the message is sent after this much silence
 const SILENCE_MS = 3500;
+// Browsers close the mic after ~5-10 s without speech; reopen it this many times in a row (about a minute)
+const MAX_RESTARTS = 8;
+// Recognition errors that will not fix themselves, shown to the learner
+export type MicProblem = "" | "blocked" | "nomic" | "network";
+const MIC_ERRORS: Record<string, MicProblem> = {
+  "not-allowed": "blocked", "service-not-allowed": "blocked",
+  "audio-capture": "nomic", network: "network", "language-not-supported": "network",
+};
 
 // Minimal typing for the Web Speech recognition API, which TypeScript's DOM library does not include
 type Recognition = {
@@ -99,7 +107,7 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
   const [canListen, setCanListen] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState<number | null>(null);
-  const [micBlocked, setMicBlocked] = useState(false);
+  const [micProblem, setMicProblem] = useState<MicProblem>("");
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [picked, setPicked] = useState(""); // voiceURI the learner chose, "" = best available
   const voiceRef = useRef(false);
@@ -108,6 +116,8 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
   const recognition = useRef<Recognition | null>(null);
   const silence = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heard = useRef("");
+  const wantListen = useRef(false); // the learner (or voice mode) wants the mic on
+  const restarts = useRef(0);
   // Speech callbacks outlive the render that created them, so they read these through refs
   const latest = useRef({ draft, setDraft, onSend });
   latest.current = { draft, setDraft, onSend };
@@ -129,6 +139,7 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
     synth?.addEventListener("voiceschanged", refresh);
     return () => {
       alive = false;
+      wantListen.current = false;
       synth?.removeEventListener("voiceschanged", refresh);
       recognition.current?.abort();
       if (silence.current) clearTimeout(silence.current);
@@ -145,6 +156,7 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
   }
 
   function stopListening(sendIt: boolean) {
+    wantListen.current = false;
     if (silence.current) clearTimeout(silence.current);
     silence.current = null;
     const rec = recognition.current;
@@ -157,21 +169,32 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
   }
 
   function startListening() {
-    const Rec = recognitionClass();
-    if (!Rec || recognition.current) return;
+    if (!recognitionClass() || recognition.current) return;
     stopSpeaking();
-    setMicBlocked(false);
+    setMicProblem("");
+    wantListen.current = true;
+    restarts.current = 0;
+    begin(latest.current.draft.trim());
+  }
+
+  // One recognition session. Browsers end a session on their own after some silence (or ~a minute of
+  // speech), so while the learner still wants the mic on, a new session picks up where this one stopped.
+  function begin(before: string) {
+    const Rec = recognitionClass();
+    if (!Rec) return;
     const rec = new Rec();
     rec.lang = sttLang;
     rec.continuous = true;
     rec.interimResults = true;
-    const before = latest.current.draft.trim();
     heard.current = before;
+    let saidSomething = false;
     rec.onresult = (e) => {
       let said = "";
       for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
       const text = [before, said.trim()].filter(Boolean).join(" ");
       heard.current = text;
+      saidSomething = saidSomething || !!said.trim();
+      restarts.current = 0;
       latest.current.setDraft(text);
       if (voiceRef.current) {
         if (silence.current) clearTimeout(silence.current);
@@ -179,10 +202,26 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
       }
     };
     rec.onerror = (e) => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") setMicBlocked(true);
+      const problem = MIC_ERRORS[e.error];
+      if (problem) {
+        setMicProblem(problem);
+        wantListen.current = false;
+      }
+      // "no-speech" and "aborted" are normal: onend restarts the session if the mic should stay on
     };
     rec.onend = () => {
-      if (recognition.current === rec) recognition.current = null;
+      if (recognition.current !== rec) return; // stopped on purpose
+      recognition.current = null;
+      // Voice mode: the learner spoke and the browser closed the session before the silence timer, so send now
+      if (voiceRef.current && saidSomething) return stopListening(true);
+      if (wantListen.current && restarts.current < MAX_RESTARTS) {
+        restarts.current++;
+        setTimeout(() => {
+          if (wantListen.current && !recognition.current) begin(heard.current.trim());
+        }, 250);
+        return;
+      }
+      wantListen.current = false;
       setListening(false);
     };
     recognition.current = rec;
@@ -191,6 +230,8 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
       setListening(true);
     } catch {
       recognition.current = null;
+      wantListen.current = false;
+      setListening(false);
     }
   }
 
@@ -249,6 +290,8 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
     if (!on) {
       stopSpeaking();
       stopListening(false);
+    } else {
+      startListening(); // hands-free: turning voice on opens the mic (and asks for permission the first time)
     }
   }
 
@@ -259,7 +302,7 @@ export function useVoice({ locale, storageKey, draft, setDraft, onSend }: {
   }
 
   return {
-    voice, voiceRef, canListen, listening, speaking, micBlocked, voices, picked,
+    voice, voiceRef, canListen, listening, speaking, micProblem, voices, picked,
     speak, stopSpeaking, startListening, stopListening, toggleVoice, reset, pickVoice,
   };
 }
