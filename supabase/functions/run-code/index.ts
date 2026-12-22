@@ -83,25 +83,55 @@ type Judge0Result = {
   status: { id: number; description: string }; time: string | null; memory: number | null;
 };
 
+// Optional second Judge0 server, used when the main one is down (for example a RapidAPI key
+// next to the free public server).
+const JUDGE0_FALLBACK_URL = Deno.env.get("JUDGE0_FALLBACK_URL") ?? "";
+const JUDGE0_FALLBACK_KEY = Deno.env.get("JUDGE0_FALLBACK_KEY") ?? "";
+const ENDPOINTS = [{ url: JUDGE0_URL, key: JUDGE0_KEY }]
+  .concat(JUDGE0_FALLBACK_URL ? [{ url: JUDGE0_FALLBACK_URL, key: JUDGE0_FALLBACK_KEY }] : []);
+
+// Every Judge0 server we tried was down or overloaded. Shown to the user as "try again soon".
+class RunnerDown extends Error {}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// Server outages and rate limits are worth retrying; anything else is a real error.
+const transient = (status: number) => status === 429 || status >= 500;
+
 async function judge(source: string, language: string, stdin: string, cpuSeconds = 3): Promise<Judge0Result> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (JUDGE0_KEY) {
-    headers["X-RapidAPI-Key"] = JUDGE0_KEY;
-    headers["X-RapidAPI-Host"] = new URL(JUDGE0_URL).host;
-  }
   const body: Record<string, unknown> = {
     source_code: enc(source), language_id: LANGUAGE_IDS[language], stdin: enc(stdin),
     cpu_time_limit: cpuSeconds, memory_limit: 256000,
   };
   if (COMPILER_OPTIONS[language]) body.compiler_options = COMPILER_OPTIONS[language];
-  const res = await fetch(`${JUDGE0_URL}/submissions?base64_encoded=true&wait=true`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`Judge0 error ${res.status}`);
-  const r = await res.json();
-  return { ...r, stdout: dec(r.stdout), stderr: dec(r.stderr), compile_output: dec(r.compile_output) };
+  let last = "";
+  for (const { url, key } of ENDPOINTS) {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (key) {
+      headers["X-RapidAPI-Key"] = key;
+      headers["X-RapidAPI-Host"] = new URL(url).host;
+    }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt) await sleep(1200);
+      let res: Response;
+      try {
+        res = await fetch(`${url}/submissions?base64_encoded=true&wait=true`, {
+          method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(25_000),
+        });
+      } catch (e) {
+        last = (e as Error).message;
+        continue;
+      }
+      if (res.ok) {
+        const r = await res.json();
+        return { ...r, stdout: dec(r.stdout), stderr: dec(r.stderr), compile_output: dec(r.compile_output) };
+      }
+      last = `Judge0 error ${res.status}`;
+      await res.body?.cancel();
+      if (!transient(res.status)) throw new Error(last);
+    }
+  }
+  console.error(`run-code: every Judge0 server failed (${last})`);
+  throw new RunnerDown(last);
 }
 
 const STATUS_KEY = (id: number, ranOk: boolean, passed: boolean) =>
@@ -283,6 +313,9 @@ Deno.serve(async (req) => {
       failedCase: firstFail, submission: saved,
     });
   } catch (e) {
+    if (e instanceof RunnerDown) {
+      return json({ error: "The code runner is temporarily down. Please try again in a minute.", code: "runner_down" }, 503);
+    }
     return json({ error: `Code runner unavailable: ${(e as Error).message}` }, 502);
   }
 });
