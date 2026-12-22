@@ -241,7 +241,7 @@ export default function ProblemShell(props: Props) {
     });
     setRunning(null);
     setResultCase(0);
-    setRunResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data);
+    setRunResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong, t.problem.runnerDown) } : data);
     lastAttempt.current = "run";
     setRunEvent((n) => n + 1);
   }
@@ -259,7 +259,7 @@ export default function ProblemShell(props: Props) {
     const { data, error } = await supabase.functions.invoke<Trace>("run-code", {
       body: { problemId, language, code: viz?.code ?? code, mode: "trace", test: j.input },
     });
-    return error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data;
+    return error || !data ? { error: await errorMessage(error, t.problem.somethingWrong, t.problem.runnerDown) } : data;
   }, [cases, t, supabase, problemId, language, viz, code]);
 
   async function submit() {
@@ -272,7 +272,7 @@ export default function ProblemShell(props: Props) {
       body: { problemId, language, code, mode: "submit" },
     });
     setRunning(null);
-    setSubmitResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong) } : data);
+    setSubmitResult(error || !data ? { error: await errorMessage(error, t.problem.somethingWrong, t.problem.runnerDown) } : data);
     if (data?.status === "accepted") {
       setSolved(true);
       if (props.isDaily) router.refresh(); // update the streak in the header
@@ -497,11 +497,15 @@ export default function ProblemShell(props: Props) {
   );
 }
 
-async function errorMessage(error: unknown, fallback: string): Promise<string> {
+async function errorMessage(error: unknown, fallback: string, runnerDown?: string): Promise<string> {
   // supabase-js FunctionsHttpError keeps the response in `context`
   const ctx = (error as { context?: Response })?.context;
   if (ctx && typeof ctx.json === "function") {
-    try { const body = await ctx.json(); if (body?.error) return body.error; } catch {}
+    try {
+      const body = await ctx.json();
+      if (body?.code === "runner_down" && runnerDown) return runnerDown;
+      if (body?.error) return body.error;
+    } catch {}
   }
   return (error as Error)?.message ?? fallback;
 }

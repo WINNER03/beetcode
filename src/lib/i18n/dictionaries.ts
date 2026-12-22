@@ -351,6 +351,7 @@ const en = {
     allSubmissions: "← All submissions", loadIntoEditor: "Load into editor", na: "N/A",
     ago: { s: (n: number) => `${n}s ago`, m: (n: number) => `${n}m ago`, h: (n: number) => `${n}h ago` },
     somethingWrong: "Something went wrong",
+    runnerDown: "Our code runner is busy or briefly down. Your code is saved; please try again in a minute.",
   },
 
   interview: {
@@ -1003,6 +1004,7 @@ const fr: Dict = {
     allSubmissions: "← Toutes les soumissions", loadIntoEditor: "Charger dans l'éditeur", na: "N/D",
     ago: { s: (n) => `il y a ${n} s`, m: (n) => `il y a ${n} min`, h: (n) => `il y a ${n} h` },
     somethingWrong: "Une erreur s'est produite",
+    runnerDown: "Notre exécuteur de code est surchargé ou brièvement indisponible. Votre code est enregistré ; réessayez dans une minute.",
   },
 
   interview: {
