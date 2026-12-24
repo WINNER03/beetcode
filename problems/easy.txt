@@ -1248,3 +1248,62 @@ public:
         return true;
     }
 };
+
+=== climbing-stairs
+title: Climbing Stairs
+difficulty: easy
+tags: dynamic-programming, math, memoization
+sig: climbStairs(n: int) -> int
+--- description
+A staircase has `n` steps. Each move takes you up either **1 step or 2 steps**. In how many different orders of moves can you reach the top?
+
+**Constraints**
+- `1 <= n <= 45`
+
+**Hint:** to stand on step `i`, your last move came from step `i - 1` or step `i - 2`.
+--- tests
+[2] => 2
+[3] => 3
+[1] => 1
+[4]
+[5]
+[10]
+[20]
+[38]
+[45]
+--- python
+class Solution:
+    def climbStairs(self, n):
+        a, b = 1, 1
+        for _ in range(n):
+            a, b = b, a + b
+        return a
+--- javascript
+var climbStairs = function(n) {
+    const memo = new Map();
+    const ways = (k) => {
+        if (k <= 1) return 1;
+        if (memo.has(k)) return memo.get(k);
+        const v = ways(k - 1) + ways(k - 2);
+        memo.set(k, v);
+        return v;
+    };
+    return ways(n);
+};
+--- java
+class Solution {
+    public int climbStairs(int n) {
+        int a = 1, b = 1;
+        for (int i = 0; i < n; i++) { int c = a + b; a = b; b = c; }
+        return a;
+    }
+}
+--- cpp
+class Solution {
+public:
+    int climbStairs(int n) {
+        long long a = 1, b = 1;
+        for (int i = 0; i < n; i++) { long long c = a + b; a = b; b = c; }
+        return (int)a;
+    }
+};

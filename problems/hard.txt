@@ -1254,3 +1254,113 @@ private:
         cur.pop_back();
     }
 };
+
+=== check-if-an-original-string-exists-given-two-encoded-strings
+title: Check if an Original String Exists Given Two Encoded Strings
+difficulty: hard
+tags: string, dynamic-programming
+sig: possiblyEquals(s1: str, s2: str) -> bool
+--- description
+A lowercase string can be **encoded** like this: cut it into any number of non-empty pieces, then replace some of the pieces (any you like, or none) with their length written as a number, and join everything back together. For example, `"beetcode"` cut into `["bee", "tc", "ode"]` can become `"3tc3"`, `"bee2ode"` or `"323"`.
+
+You get two encoded strings `s1` and `s2`. Return `true` if **some** lowercase string could have been encoded into both of them, and `false` otherwise.
+
+**Constraints**
+- `1 <= s1.length, s2.length <= 40`
+- Each string contains only lowercase letters and the digits `1`-`9`.
+- No string has more than `3` digits in a row.
+
+**Hint:** read both strings in step, tracking how many "unknown" letters one side is ahead of the other. A run of digits like `"123"` can be read as `123`, `12 + 3`, `1 + 23` or `1 + 2 + 3`.
+--- tests
+["internationalization", "i18n"] => true
+["l123e", "44"] => true
+["a5b", "c5b"] => false
+["a", "1"] => true
+["ab", "a1"] => true
+["a", "2"]
+["112s", "g841"]
+["98u8v8v8v89u888u998v88u98v88u9v99u989v8u", "9v898u98v888v89v998u98v9v888u9v899v998u9"]
+["1", "z"]
+["123", "6"]
+["a1b", "2b"]
+["a1b", "ab"]
+["3ab", "2a1b"]
+["x99", "x9b9c"]
+["4", "abcde"]
+--- python
+class Solution:
+    def possiblyEquals(self, s1, s2):
+        n, m = len(s1), len(s2)
+        memo = {}
+        def go(i, j, diff):
+            # diff > 0: s1 has diff unknown letters not yet matched by s2; diff < 0: the reverse
+            key = (i, j, diff)
+            if key in memo:
+                return memo[key]
+            if i < n and s1[i].isdigit():
+                ans, k, val = False, i, 0
+                while k < n and s1[k].isdigit() and not ans:
+                    val = val * 10 + int(s1[k]); k += 1
+                    ans = go(k, j, diff + val)
+            elif j < m and s2[j].isdigit():
+                ans, k, val = False, j, 0
+                while k < m and s2[k].isdigit() and not ans:
+                    val = val * 10 + int(s2[k]); k += 1
+                    ans = go(i, k, diff - val)
+            elif diff > 0:
+                ans = j < m and go(i, j + 1, diff - 1)
+            elif diff < 0:
+                ans = i < n and go(i + 1, j, diff + 1)
+            elif i == n or j == m:
+                ans = i == n and j == m
+            else:
+                ans = s1[i] == s2[j] and go(i + 1, j + 1, 0)
+            memo[key] = ans
+            return ans
+        return go(0, 0, 0)
+--- javascript
+var possiblyEquals = function(s1, s2) {
+    // Each side becomes a list of tokens: a letter, or a list of possible lengths for a digit run
+    const splits = (run) => {
+        const out = new Set();
+        const go = (k, sum) => {
+            if (k === run.length) { out.add(sum); return; }
+            for (let e = k + 1; e <= run.length; e++) go(e, sum + Number(run.slice(k, e)));
+        };
+        go(0, 0);
+        return [...out];
+    };
+    const tokens = (s) => {
+        const t = [];
+        for (let i = 0; i < s.length;) {
+            if (/[a-z]/.test(s[i])) { t.push(s[i]); i++; continue; }
+            let j = i;
+            while (j < s.length && /[0-9]/.test(s[j])) j++;
+            t.push(splits(s.slice(i, j)));
+            i = j;
+        }
+        return t;
+    };
+    const a = tokens(s1), b = tokens(s2);
+    const seen = new Set();
+    // State: token positions, plus wildcard letters still owed by side a (wa) or side b (wb)
+    const walk = (i, j, wa, wb) => {
+        const key = i + ',' + j + ',' + wa + ',' + wb;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        if (wa > 0 && wb > 0) { const d = Math.min(wa, wb); return walk(i, j, wa - d, wb - d); }
+        if (wa === 0 && i < a.length && typeof a[i] !== 'string') return a[i].some((L) => walk(i + 1, j, L, wb));
+        if (wb === 0 && j < b.length && typeof b[j] !== 'string') return b[j].some((L) => walk(i, j + 1, wa, L));
+        if (wa > 0) {
+            if (j < b.length && typeof b[j] !== 'string') return b[j].some((L) => walk(i, j + 1, wa, L));
+            return j < b.length && walk(i, j + 1, wa - 1, 0);
+        }
+        if (wb > 0) {
+            if (i < a.length && typeof a[i] !== 'string') return a[i].some((L) => walk(i + 1, j, L, wb));
+            return i < a.length && walk(i + 1, j, 0, wb - 1);
+        }
+        if (i === a.length || j === b.length) return i === a.length && j === b.length;
+        return a[i] === b[j] && walk(i + 1, j + 1, 0, 0);
+    };
+    return walk(0, 0, 0, 0);
+};

@@ -1714,3 +1714,160 @@ private:
         if (closed < opened) { cur.push_back(')'); go(n, opened, closed + 1, cur, out); cur.pop_back(); }
     }
 };
+
+=== buildings-with-an-ocean-view
+title: Buildings With an Ocean View
+difficulty: medium
+tags: array, stack, monotonic-stack
+sig: findBuildings(heights: int[]) -> int[]
+--- description
+A row of buildings faces the ocean, which lies to the **right** of the last building. `heights[i]` is the height of building `i`.
+
+A building can see the ocean when every building to its right is **strictly shorter** than it. Return the indices of those buildings in increasing order.
+
+**Constraints**
+- `1 <= heights.length <= 10^5`
+- `1 <= heights[i] <= 10^9`
+
+**Hint:** walk from the right and remember the tallest building seen so far.
+--- tests
+[[4,2,3,1]] => [0,2,3]
+[[4,3,2,1]] => [0,1,2,3]
+[[1,3,2,4]] => [3]
+[[2,2,2,2]] => [3]
+[[7]]
+[[1,2,3,4,5]]
+[[5,1,5,1,5]]
+[[10,9,9,8,1,3,2,2,6,1]]
+[[3,1,4,1,5,9,2,6,5,3,5,8,9,7,9,3,2,3,8,4]]
+--- python
+class Solution:
+    def findBuildings(self, heights):
+        out, tallest = [], 0
+        for i in range(len(heights) - 1, -1, -1):
+            if heights[i] > tallest:
+                out.append(i)
+                tallest = heights[i]
+        return out[::-1]
+--- javascript
+var findBuildings = function(heights) {
+    const stack = [];
+    for (let i = 0; i < heights.length; i++) {
+        while (stack.length && heights[stack[stack.length - 1]] <= heights[i]) stack.pop();
+        stack.push(i);
+    }
+    return stack;
+};
+--- java
+class Solution {
+    public int[] findBuildings(int[] heights) {
+        int n = heights.length, count = 0, tallest = 0;
+        int[] keep = new int[n];
+        for (int i = n - 1; i >= 0; i--) {
+            if (heights[i] > tallest) { keep[count++] = i; tallest = heights[i]; }
+        }
+        int[] out = new int[count];
+        for (int i = 0; i < count; i++) out[i] = keep[count - 1 - i];
+        return out;
+    }
+}
+--- cpp
+class Solution {
+public:
+    vector<int> findBuildings(vector<int>& heights) {
+        vector<int> out;
+        int tallest = 0;
+        for (int i = (int)heights.size() - 1; i >= 0; i--) {
+            if (heights[i] > tallest) { out.push_back(i); tallest = heights[i]; }
+        }
+        reverse(out.begin(), out.end());
+        return out;
+    }
+};
+
+=== resulting-string-after-adjacent-removals
+title: Resulting String After Adjacent Removals
+difficulty: medium
+tags: string, stack, simulation
+sig: resultingString(s: str) -> str
+--- description
+You get a string `s` of lowercase letters. Two letters are **neighbours in the alphabet** when they differ by one, like `b` and `c` (in either order). The alphabet wraps around, so `a` and `z` are neighbours too.
+
+Repeat until it is no longer possible: find the **leftmost** pair of adjacent characters in `s` that are alphabet neighbours, and delete both of them. The pieces on each side then join together.
+
+Return the string that is left (it may be empty).
+
+**Constraints**
+- `1 <= s.length <= 10^5`
+- `s` contains only lowercase English letters.
+
+**Hint:** a stack gives the same result as always deleting the leftmost pair.
+--- tests
+["abc"] => "c"
+["adcb"] => ""
+["zadb"] => "db"
+["a"] => "a"
+["az"]
+["aa"]
+["abab"]
+["cbaz"]
+["xyzabc"]
+["hello"]
+["mnonmlk"]
+["zzazyxb"]
+["abcdefghijklmnopqrstuvwxyz"]
+["bdfhacegbz"]
+--- python
+class Solution:
+    def resultingString(self, s):
+        stack = []
+        for c in s:
+            if stack and (abs(ord(stack[-1]) - ord(c)) == 1 or abs(ord(stack[-1]) - ord(c)) == 25):
+                stack.pop()
+            else:
+                stack.append(c)
+        return ''.join(stack)
+--- javascript
+var resultingString = function(s) {
+    const near = (a, b) => {
+        const d = Math.abs(a.charCodeAt(0) - b.charCodeAt(0));
+        return d === 1 || d === 25;
+    };
+    let cur = s;
+    for (;;) {
+        let k = -1;
+        for (let i = 0; i + 1 < cur.length; i++) if (near(cur[i], cur[i + 1])) { k = i; break; }
+        if (k < 0) return cur;
+        cur = cur.slice(0, k) + cur.slice(k + 2);
+    }
+};
+--- java
+class Solution {
+    public String resultingString(String s) {
+        StringBuilder st = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            int n = st.length();
+            if (n > 0) {
+                int d = Math.abs(st.charAt(n - 1) - c);
+                if (d == 1 || d == 25) { st.deleteCharAt(n - 1); continue; }
+            }
+            st.append(c);
+        }
+        return st.toString();
+    }
+}
+--- cpp
+class Solution {
+public:
+    string resultingString(string s) {
+        string st;
+        for (char c : s) {
+            if (!st.empty()) {
+                int d = abs(st.back() - c);
+                if (d == 1 || d == 25) { st.pop_back(); continue; }
+            }
+            st.push_back(c);
+        }
+        return st;
+    }
+};

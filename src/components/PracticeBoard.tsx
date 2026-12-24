@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
-import { COMPANIES, COMPANY_NAMES } from "@/lib/study/companies";
+import { COMPANIES, COMPANY_NAMES, companySlug } from "@/lib/study/companies";
 import { STUDY_LISTS } from "@/lib/study/lists";
 
 export type ProblemRow = {
@@ -132,9 +132,9 @@ export default function PracticeBoard({ problems, signedIn, initialTopic = "", i
             {t.study.companies} <span aria-hidden className="cursor-help normal-case text-zinc-600">ⓘ</span>
           </p>
           {COMPANY_NAMES.map((name) => (
-            <button key={name} className={menuItem(company === name)} onClick={() => setCompany(company === name ? "" : name)}>
-              <span>{name}</span><span className="text-xs text-zinc-500">{COMPANIES[name].length}</span>
-            </button>
+            <Link key={name} href={`/companies/${companySlug(name)}`} className={menuItem(company === name)}>
+              <span>{name}</span><span className="text-xs text-zinc-500">{problems.filter((p) => COMPANIES[name].includes(p.slug)).length}</span>
+            </Link>
           ))}
 
           <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">{t.study.studyLists}</p>
