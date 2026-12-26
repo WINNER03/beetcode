@@ -373,7 +373,7 @@ const en = {
     modeLabel: "Mentor mode",
     modes: { guided: "Guided", interview: "Interview", debug: "Debugging", independent: "Independent" },
     modeHelp: {
-      guided: "Step by step: the mentor gives one instruction at a time, watches you write it, checks it, then gives the next one.",
+      guided: "First the mentor breaks the solution down in words. Then it gives one instruction at a time, watches you write it, checks it, then gives the next one.",
       interview: "A mock interview in your editor: questions instead of instructions, and only 3 hints.",
       debug: "The mentor looks for bugs in your code and explains each one on its line, with a fix you can accept.",
       independent: "No help unless you ask. Open the ask field with the Ask button.",
@@ -398,6 +398,11 @@ const en = {
     runTests: "Run the tests", submit: "Submit", restart: "Restart the lesson",
     mock: "Dev mock", mockTitle: "No AI provider is configured, so a development mock is answering.",
     signIn: "Sign in to start", close: "Close",
+    breakdownTitle: "Solution breakdown", breakdownButton: "Breakdown", breakdownGet: "Break down the solution",
+    breakdownLoading: "Breaking down the solution…",
+    breakdownIdea: "The idea", breakdownPlan: "The plan", breakdownExample: "Walk-through", breakdownComplexity: "Complexity", breakdownPitfalls: "Watch out for",
+    breakdownNote: "No code here: you write it yourself, step by step.",
+    startCoding: "Start coding →", backToStep: (n: number) => `Back to step ${n}`, skipBreakdown: "Skip, start coding",
     errors: {
       sign_in: "Sign in to use the mentor.", daily_limit: "You have used today's AI allowance. It resets tomorrow.",
       model_error: "The mentor could not answer. Try again.", default: "Something went wrong. Try again.",
@@ -1078,7 +1083,7 @@ const fr: Dict = {
     modeLabel: "Mode du mentor",
     modes: { guided: "Guidé", interview: "Entretien", debug: "Débogage", independent: "Autonome" },
     modeHelp: {
-      guided: "Pas à pas : le mentor donne une instruction à la fois, vous regarde l'écrire, la vérifie, puis passe à la suivante.",
+      guided: "D'abord le mentor explique la solution avec des mots. Puis il donne une instruction à la fois, vous regarde l'écrire, la vérifie, puis passe à la suivante.",
       interview: "Un entretien simulé dans l'éditeur : des questions au lieu d'instructions, et seulement 3 indices.",
       debug: "Le mentor cherche les bugs de votre code et explique chacun sur sa ligne, avec une correction à accepter.",
       independent: "Aucune aide sauf si vous demandez. Ouvrez le champ avec le bouton Demander.",
@@ -1103,6 +1108,11 @@ const fr: Dict = {
     runTests: "Lancer les tests", submit: "Soumettre", restart: "Recommencer la leçon",
     mock: "Démo dev", mockTitle: "Aucun fournisseur d'IA n'est configuré : une simulation de développement répond.",
     signIn: "Connectez-vous pour commencer", close: "Fermer",
+    breakdownTitle: "La solution, expliquée", breakdownButton: "Explication", breakdownGet: "Expliquer la solution",
+    breakdownLoading: "Préparation de l'explication…",
+    breakdownIdea: "L'idée", breakdownPlan: "Le plan", breakdownExample: "Sur l'exemple", breakdownComplexity: "Complexité", breakdownPitfalls: "Attention à",
+    breakdownNote: "Pas de code ici : vous l'écrivez vous-même, étape par étape.",
+    startCoding: "Commencer à coder →", backToStep: (n) => `Retour à l'étape ${n}`, skipBreakdown: "Passer, commencer à coder",
     errors: {
       sign_in: "Connectez-vous pour utiliser le mentor.", daily_limit: "Vous avez utilisé votre quota d'IA du jour. Il se renouvelle demain.",
       model_error: "Le mentor n'a pas pu répondre. Réessayez.", default: "Une erreur s'est produite. Réessayez.",

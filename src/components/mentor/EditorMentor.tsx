@@ -12,7 +12,7 @@ import Link from "next/link";
 import type { editor as MonacoEditor } from "monaco-editor";
 import { useI18n } from "@/lib/i18n/client";
 import { INTERVIEW_HINTS, MARKER_OWNER, annotationKey, type EditorHandle, type Mentor } from "@/lib/mentor/useMentor";
-import { MENTOR_MODES, type Annotation, type MentorMode } from "@/lib/mentor/types";
+import { MENTOR_MODES, type Annotation, type Breakdown, type MentorMode } from "@/lib/mentor/types";
 
 const MAX_CARDS = 3;
 
@@ -266,8 +266,45 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
             ) : (
               <Link href={`/login?next=/problems/${slug}`} className="rounded-md bg-rose-600 px-3 py-1 font-medium text-white hover:bg-rose-500">{tm.signIn}</Link>
             )}
+            {signedIn && mode === "guided" && (
+              <button onClick={m.startCoding} disabled={!!m.busy} className="text-zinc-400 hover:text-zinc-100 disabled:opacity-50">{tm.skipBreakdown}</button>
+            )}
             <button onClick={() => m.setEnabled(false)} className="text-zinc-500 hover:text-zinc-200">{tm.hide}</button>
           </div>
+        </Card>
+      </EditorZone>,
+    );
+  }
+
+  // Before coding: the solution broken down in words, at the top of the editor. It stays until the learner
+  // starts coding, and can be reopened later from the step card.
+  const unfinished = session.steps.some((st) => !st.done);
+  const planning = session.started && mode === "guided" && !session.steps.length && session.phase === "plan";
+  if (session.breakdown && (m.breakdownOpen || (planning && m.busy !== "start"))) {
+    cards.push(
+      <EditorZone key="breakdown" ed={ed} afterLine={0}>
+        <BreakdownCard
+          b={session.breakdown} m={m}
+          primary={unfinished && current ? tm.backToStep(current.n) : tm.startCoding}
+          onPrimary={unfinished ? () => m.setBreakdownOpen(false) : m.startCoding}
+        />
+      </EditorZone>,
+    );
+  } else if (planning && !session.breakdown && m.busy !== "start") {
+    // Waiting for the breakdown, or it failed: say so, and let the learner retry or skip it
+    cards.push(
+      <EditorZone key="breakdown-wait" ed={ed} afterLine={0}>
+        <Card tone="rose">
+          <p className="flex items-center gap-1.5 font-medium text-zinc-100">
+            {m.busy ? <><Dot /> {tm.breakdownLoading}</> : <>✦ {tm.breakdownTitle}</>}
+          </p>
+          {!m.busy && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <PhaseButton onClick={m.showBreakdown}>{tm.breakdownGet}</PhaseButton>
+              <button onClick={m.startCoding} className="text-zinc-400 hover:text-zinc-100">{tm.skipBreakdown}</button>
+            </div>
+          )}
+          {m.error && <p className="mt-1 text-[11.5px] text-red-400">{(tm.errors as Record<string, string>)[m.error] ?? tm.errors.default}</p>}
         </Card>
       </EditorZone>,
     );
@@ -290,7 +327,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
         </Card>
       </EditorZone>,
     );
-  } else if (session.started || (mode === "independent" && m.askOpen)) {
+  } else if (!planning && (session.started || (mode === "independent" && m.askOpen))) {
     // No step to show (other modes, or the wrap-up phases): one coaching card under the code
     if (mode !== "independent" || m.askOpen) {
       cards.push(
@@ -344,7 +381,7 @@ function PhaseButton({ onClick, children }: { onClick: () => void; children: Rea
 }
 
 // Hint, check, and the inline question field (typed, or spoken with the toolbar mic)
-function CardActions({ m }: { m: Mentor }) {
+function CardActions({ m, askOnly = false }: { m: Mentor; askOnly?: boolean }) {
   const { t } = useI18n();
   const tm = t.mentor;
   const left = INTERVIEW_HINTS - m.session.hintsUsed;
@@ -363,7 +400,15 @@ function CardActions({ m }: { m: Mentor }) {
         <button type="submit" disabled={!m.draft.trim() || !!m.busy} className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40">
           {tm.send}
         </button>
-        {m.mode !== "independent" && (
+        {!askOnly && (m.mode === "guided" || m.mode === "independent") && (
+          <button
+            type="button" onClick={m.showBreakdown} disabled={!!m.busy} title={tm.breakdownTitle}
+            className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40"
+          >
+            {tm.breakdownButton}
+          </button>
+        )}
+        {!askOnly && m.mode !== "independent" && (
           <button
             type="button" onClick={m.hint} disabled={!!m.busy || (m.mode === "interview" && left <= 0)}
             className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40"
@@ -371,7 +416,7 @@ function CardActions({ m }: { m: Mentor }) {
             {m.mode === "interview" ? tm.hintsLeft(Math.max(0, left)) : tm.hint}
           </button>
         )}
-        {m.mode === "guided" && (
+        {!askOnly && m.mode === "guided" && (
           <button type="button" onClick={m.check} disabled={!!m.busy} className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40">
             {tm.check}
           </button>
@@ -383,6 +428,58 @@ function CardActions({ m }: { m: Mentor }) {
         </p>
       )}
     </div>
+  );
+}
+
+// The solution in plain words: the idea, the plan, a walk-through of the example, the cost and the traps
+function BreakdownCard({ b, m, primary, onPrimary }: { b: Breakdown; m: Mentor; primary: string; onPrimary: () => void }) {
+  const { t } = useI18n();
+  const tm = t.mentor;
+  const head = "mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-rose-300/90";
+  return (
+    <Card tone="rose">
+      <div className="flex items-start gap-2">
+        <p className="min-w-0 flex-1 font-medium text-zinc-100">✦ {tm.breakdownTitle}</p>
+        <button onClick={() => m.setBreakdownOpen(false)} className="text-zinc-500 hover:text-zinc-200" aria-label={tm.close}>×</button>
+      </div>
+      <div className="mt-1.5 space-y-2">
+        <section>
+          <p className={head}>{tm.breakdownIdea}</p>
+          <p className="text-zinc-100">{b.idea}</p>
+        </section>
+        <section>
+          <p className={head}>{tm.breakdownPlan}</p>
+          <ol className="list-decimal space-y-0.5 pl-5 text-zinc-200 marker:text-rose-400">
+            {b.steps.map((st, i) => <li key={i}>{st}</li>)}
+          </ol>
+        </section>
+        {b.example && (
+          <section>
+            <p className={head}>{tm.breakdownExample}</p>
+            <p className="text-zinc-300">{b.example}</p>
+          </section>
+        )}
+        {b.complexity && (
+          <section>
+            <p className={head}>{tm.breakdownComplexity}</p>
+            <p className="text-zinc-300">{b.complexity}</p>
+          </section>
+        )}
+        {b.pitfalls.length > 0 && (
+          <section>
+            <p className={head}>{tm.breakdownPitfalls}</p>
+            <ul className="list-disc space-y-0.5 pl-5 text-zinc-300 marker:text-amber-400">
+              {b.pitfalls.map((x, i) => <li key={i}>{x}</li>)}
+            </ul>
+          </section>
+        )}
+      </div>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <PhaseButton onClick={onPrimary}>{primary}</PhaseButton>
+        <span className="text-[11.5px] text-zinc-500">{tm.breakdownNote}</span>
+      </div>
+      <CardActions m={m} askOnly />
+    </Card>
   );
 }
 

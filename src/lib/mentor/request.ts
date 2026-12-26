@@ -3,11 +3,11 @@
 import type { MentorMode, MentorPhase, MentorRequest, MentorTrigger, Severity } from "./types";
 
 const MODES: MentorMode[] = ["guided", "interview", "debug", "independent"];
-const TRIGGERS: MentorTrigger[] = ["start", "pause", "ask", "hint", "tests", "check"];
+const TRIGGERS: MentorTrigger[] = ["start", "pause", "ask", "hint", "tests", "check", "breakdown"];
 const PHASES: MentorPhase[] = ["plan", "coding", "testing", "edge_cases", "complexity", "optimize", "submit", "done"];
 const LANGS = ["python", "javascript", "java", "cpp"];
 
-export const MENTOR_LIMITS = { code: 20000, question: 1000, history: 12, turn: 600, steps: 20, diagnostics: 15, tests: 2500, changes: 2500, selection: 1500 };
+export const MENTOR_LIMITS = { code: 20000, question: 1000, history: 12, turn: 600, steps: 20, plan: 10, diagnostics: 15, tests: 2500, changes: 2500, selection: 1500 };
 
 const s = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : null);
@@ -35,6 +35,10 @@ export function parseMentorRequest(body: unknown): MentorRequest | null {
       if (k === null || !instruction) return [];
       return [{ n: k, instruction, line: n(st.line) ?? 1, done: st.done === true }];
     })
+    : [];
+
+  const plan = Array.isArray(b.plan)
+    ? b.plan.slice(0, MENTOR_LIMITS.plan).flatMap((x) => (typeof x === "string" && x.trim() ? [x.trim().slice(0, 300)] : []))
     : [];
 
   const history = Array.isArray(b.history)
@@ -73,6 +77,7 @@ export function parseMentorRequest(body: unknown): MentorRequest | null {
     question: s(b.question, MENTOR_LIMITS.question).trim(),
     phase: PHASES.includes(b.phase as MentorPhase) ? (b.phase as MentorPhase) : "plan",
     steps,
+    plan,
     history,
     hintsUsed: Math.max(0, Math.min(99, n(b.hintsUsed) ?? 0)),
     locale: b.locale === "fr" ? "fr" : "en",

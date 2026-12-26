@@ -1,6 +1,6 @@
 // Turns the model's answer into a safe MentorReply. The model is asked for one JSON object, but it may
 // wrap it in a code fence, add prose, or invent line numbers, so everything is checked and clamped here.
-import type { Annotation, MentorPhase, MentorReply, Severity } from "./types";
+import type { Annotation, Breakdown, MentorPhase, MentorReply, Severity } from "./types";
 
 const PHASES: MentorPhase[] = ["plan", "coding", "testing", "edge_cases", "complexity", "optimize", "submit", "done"];
 const VERDICTS: MentorReply["verdict"][] = ["waiting", "correct", "incorrect", "complete"];
@@ -29,6 +29,21 @@ export function extractJson(text: string): unknown {
   return null;
 }
 
+// Plain words only: a breakdown is read before coding and must not hand over the code itself
+const noCode = (t: string) => t.replace(/```[\s\S]*?```/g, " ").replace(/\s+/g, " ").trim();
+const words = (v: unknown, max: number) => noCode(str(v, max * 2)).slice(0, max);
+
+export function parseBreakdown(v: unknown): Breakdown | null {
+  if (!v || typeof v !== "object") return null;
+  const b = v as Record<string, unknown>;
+  const list = (x: unknown, n: number, max: number) =>
+    Array.isArray(x) ? x.map((i) => words(i, max)).filter(Boolean).slice(0, n) : [];
+  const idea = words(b.idea, 600);
+  const steps = list(b.steps, 8, 300);
+  if (!idea || !steps.length) return null;
+  return { idea, steps, example: words(b.example, 900), complexity: words(b.complexity, 300), pitfalls: list(b.pitfalls, 4, 200) };
+}
+
 export function parseMentorReply(raw: string, ctx: { version: number; lineCount: number; phase: MentorPhase; mock?: boolean }): MentorReply {
   const lines = Math.max(1, ctx.lineCount);
   const clampLine = (v: unknown) => {
@@ -40,7 +55,7 @@ export function parseMentorReply(raw: string, ctx: { version: number; lineCount:
   // Not JSON at all: keep the words, so the learner still gets an answer
   if (!data || typeof data !== "object") {
     const say = raw.replace(/```[\s\S]*?```/g, " ").replace(/\s+/g, " ").trim().slice(0, 600);
-    return { version: ctx.version, say, verdict: "waiting", step: null, completed: [], annotations: [], phase: ctx.phase, mock: !!ctx.mock };
+    return { version: ctx.version, say, verdict: "waiting", step: null, completed: [], annotations: [], phase: ctx.phase, breakdown: null, mock: !!ctx.mock };
   }
 
   let step: MentorReply["step"] = null;
@@ -87,6 +102,7 @@ export function parseMentorReply(raw: string, ctx: { version: number; lineCount:
     completed,
     annotations,
     phase: PHASES.includes(data.phase as MentorPhase) ? (data.phase as MentorPhase) : ctx.phase,
+    breakdown: parseBreakdown(data.breakdown),
     mock: !!ctx.mock,
   };
 }

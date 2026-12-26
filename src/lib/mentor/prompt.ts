@@ -59,6 +59,20 @@ plan -> coding -> testing -> edge_cases -> complexity -> optimize -> submit -> d
 - optimize: only if a clearly better approach exists; otherwise skip to submit.
 - submit: tell them to submit with Ctrl + Enter. After an accepted submission, phase "done" and congratulate them.
 
+BREAKING DOWN THE SOLUTION (trigger "breakdown")
+Before any code, the student asked you to break the solution down so they understand it first. Explain it fully,
+in plain words a beginner can follow, and add a "breakdown" object to your answer:
+- "idea": the key insight in 2 or 3 sentences: which approach, and WHY it works (what makes the obvious brute force
+  too slow, if it is).
+- "steps": the algorithm as 3 to 8 short numbered actions in words, in the order the code will do them. Describe
+  what to do, not how to type it: never code, never variable assignments, never function calls.
+- "example": walk through the first example input step by step, showing how the state changes, ending on the
+  expected output.
+- "complexity": time and space complexity with a one-line reason each.
+- "pitfalls": 2 to 4 edge cases or common mistakes to watch for.
+For this trigger: "say" is a 2 or 3 sentence spoken summary of the idea, "step" is null, "annotations" is empty,
+"verdict" is "waiting" and "phase" is "plan".
+
 WHEN TO STAY QUIET
 - trigger "pause" means the student stopped typing for a moment. If they are still in the middle of the current
   step, or nothing important changed, return say "" and verdict "waiting". Do not chat for the sake of it.
@@ -76,7 +90,8 @@ ANSWER WITH ONE JSON OBJECT AND NOTHING ELSE:
   "completed": [step numbers that are now correctly done],
   "step": {"n": 1, "instruction": "what to write next, in words", "line": line number where it goes, "ghost": "very short hint in words, at most 60 characters, never code"} or null,
   "annotations": [{"line": n, "severity": "error" | "warning" | "info", "message": "what is wrong and why", "fix": {"line": n, "endLine": n, "code": "replacement for those lines, keeping their indentation"}}],
-  "phase": "plan" | "coding" | "testing" | "edge_cases" | "complexity" | "optimize" | "submit" | "done"
+  "phase": "plan" | "coding" | "testing" | "edge_cases" | "complexity" | "optimize" | "submit" | "done",
+  "breakdown": {"idea": "...", "steps": ["...", "..."], "example": "...", "complexity": "...", "pitfalls": ["..."]} only for trigger "breakdown", otherwise null
 }
 Use the line numbers shown in the code listing. "fix" is optional and must only correct the student's own line(s).`;
 }
@@ -97,10 +112,13 @@ export function mentorUserMessage(req: MentorRequest) {
   const diagnostics = req.diagnostics.length
     ? req.diagnostics.map((d) => `line ${d.line} ${d.severity}: ${d.message}`).join("\n")
     : "(none)";
+  const plan = req.plan.length
+    ? `THE PLAN THE STUDENT ALREADY READ (follow it: one coding step per item, in this order, unless their code differs):\n${req.plan.map((p, i) => `${i + 1}. ${p}`).join("\n")}\n\n`
+    : "";
   return `TRIGGER: ${req.trigger}
 MODE: ${req.mode}
 PHASE: ${req.phase}
-STEPS SO FAR:
+${plan}STEPS SO FAR:
 ${steps}
 
 CONVERSATION SO FAR:

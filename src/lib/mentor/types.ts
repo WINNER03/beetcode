@@ -9,8 +9,19 @@ export type MentorPhase = "plan" | "coding" | "testing" | "edge_cases" | "comple
 export const MENTOR_PHASES: MentorPhase[] = ["plan", "coding", "testing", "edge_cases", "complexity", "optimize", "submit", "done"];
 
 // Why the editor is asking: start a session, the learner paused after typing, a question,
-// a hint request, a run / submit finished, or the learner asked to check the current step.
-export type MentorTrigger = "start" | "pause" | "ask" | "hint" | "tests" | "check";
+// a hint request, a run / submit finished, the learner asked to check the current step, or asked for the
+// solution to be broken down in words before any code is written.
+export type MentorTrigger = "start" | "pause" | "ask" | "hint" | "tests" | "check" | "breakdown";
+
+// The solution explained in plain words before coding: the idea, the plan, an example walk-through,
+// the cost and the traps. Never code.
+export type Breakdown = {
+  idea: string;
+  steps: string[];
+  example: string;
+  complexity: string;
+  pitfalls: string[];
+};
 
 export type Severity = "error" | "warning" | "info";
 
@@ -51,6 +62,7 @@ export type MentorRequest = {
   question: string;
   phase: MentorPhase;
   steps: { n: number; instruction: string; line: number; done: boolean }[];
+  plan: string[]; // the breakdown's steps, when the learner read one: the coding steps follow it
   history: MentorTurn[];
   hintsUsed: number;
   locale: string;
@@ -65,5 +77,6 @@ export type MentorReply = {
   completed: number[]; // steps now validated
   annotations: Annotation[];
   phase: MentorPhase;
+  breakdown: Breakdown | null; // only for the "breakdown" trigger
   mock: boolean; // true when the development mock answered, not a real model
 };
