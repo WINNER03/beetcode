@@ -19,6 +19,8 @@ import CompeteBanner from "@/components/compete/CompeteBanner";
 import { useTheme } from "@/lib/useTheme";
 import Visualizer from "@/components/viz/Visualizer";
 import type { Trace } from "@/lib/viz";
+import { useMentor, type EditorHandle } from "@/lib/mentor/useMentor";
+import { MentorLayer, MentorToolbar } from "@/components/mentor/EditorMentor";
 
 const LANGUAGES = [
   { id: "python", label: "Python3" },
@@ -108,7 +110,7 @@ function useSplit(initial: number, axis: "x" | "y") {
 export default function ProblemShell(props: Props) {
   const { problemId, params, samples, starterCode, initialDrafts, signedIn } = props;
   const supabase = useRef(createClient()).current;
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const editorTheme = useTheme();
   const router = useRouter();
 
@@ -294,7 +296,11 @@ export default function ProblemShell(props: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  const editorRef = useRef<EditorHandle | null>(null);
+  const [editorHandle, setEditorHandle] = useState<EditorHandle | null>(null);
   const onMount: OnMount = (editor, monaco) => {
+    editorRef.current = { editor, monaco };
+    setEditorHandle(editorRef.current);
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Quote, () => actions.current.run());
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => actions.current.submit());
   };
@@ -339,6 +345,13 @@ export default function ProblemShell(props: Props) {
     const head = `Ran the sample tests: ${result.status}, ${result.cases.filter((c) => c.passed).length}/${result.cases.length} passed`;
     return { language, code, lastRun: bad ? `${head}\nFirst failing test:\n${describe(bad)}` : head, lastRunFailed: !!bad || result.status !== "accepted" };
   }, []);
+
+  // ---------------------------------------------------------------- AI mentor inside the editor
+  // Watches the code as it is written, teaches one step at a time and reacts to runs and submits.
+  const mentor = useMentor({
+    problemId, language, signedIn, locale, editor: editorRef, code, runEvent,
+    getTests: () => tutorContext().lastRun,
+  });
 
   // The tutor's corrected code replaces the editor content and is saved like typed code
   function applyTutorCode(next: string) {
@@ -456,12 +469,17 @@ export default function ProblemShell(props: Props) {
               >
                 {LANGUAGES.filter((l) => starterCode[l.id] !== undefined).map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
-              <button onClick={resetCode} className="ml-auto text-zinc-500 hover:text-zinc-100" title={t.problem.reset}>↺</button>
+              <div className="min-w-0 overflow-x-auto"><MentorToolbar m={mentor} /></div>
+              <button onClick={resetCode} className="ml-auto shrink-0 text-zinc-500 hover:text-zinc-100" title={t.problem.reset}>↺</button>
             </div>
             <div className="min-h-0 flex-1">
               <Editor
                 language={language} value={code} onChange={onChange} onMount={onMount} theme={editorTheme === "light" ? "light" : "vs-dark"}
-                options={{ fontSize: 14, minimap: { enabled: false }, scrollBeyondLastLine: false, tabSize: 4, automaticLayout: true }}
+                options={{ fontSize: 14, minimap: { enabled: false }, scrollBeyondLastLine: false, tabSize: 4, automaticLayout: true, glyphMargin: mentor.enabled }}
+              />
+              <MentorLayer
+                m={mentor} ed={editorHandle} code={code} signedIn={signedIn} slug={props.slug}
+                onRun={() => actions.current.run()} onSubmit={() => actions.current.submit()}
               />
             </div>
           </div>
