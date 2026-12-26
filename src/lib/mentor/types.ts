@@ -1,0 +1,69 @@
+// Shared shapes for the in-editor AI mentor: what the editor sends, and what the mentor answers.
+// Kept free of runtime imports so the pure mentor modules can be unit-tested with plain Node.
+
+export type MentorMode = "guided" | "interview" | "debug" | "independent";
+export const MENTOR_MODES: MentorMode[] = ["guided", "interview", "debug", "independent"];
+
+// Where the learner is in the whole exercise. Coding first, then the LeetCode-style wrap-up.
+export type MentorPhase = "plan" | "coding" | "testing" | "edge_cases" | "complexity" | "optimize" | "submit" | "done";
+export const MENTOR_PHASES: MentorPhase[] = ["plan", "coding", "testing", "edge_cases", "complexity", "optimize", "submit", "done"];
+
+// Why the editor is asking: start a session, the learner paused after typing, a question,
+// a hint request, a run / submit finished, or the learner asked to check the current step.
+export type MentorTrigger = "start" | "pause" | "ask" | "hint" | "tests" | "check";
+
+export type Severity = "error" | "warning" | "info";
+
+// A problem found in the code, shown as a squiggle plus an inline explanation under the line
+export type Annotation = {
+  line: number; // 1-based
+  severity: Severity;
+  message: string;
+  // Optional small correction: replace lines line..endLine with code. Shown with Accept / Reject.
+  fix?: { line: number; endLine: number; code: string };
+  source: "local" | "ai";
+};
+
+// One teaching instruction. The learner writes the code; the mentor only says what to do.
+export type MentorStep = {
+  n: number;
+  instruction: string;
+  line: number; // where the code for this step should go (1-based)
+  ghost?: string; // faint hint shown at the end of that line, never solution code
+  done: boolean;
+};
+
+export type MentorTurn = { role: "mentor" | "student"; text: string };
+
+// What the browser sends to /api/mentor
+export type MentorRequest = {
+  problemId: number;
+  language: string;
+  mode: MentorMode;
+  trigger: MentorTrigger;
+  version: number; // editor model version: replies for an older version are dropped
+  code: string;
+  cursor: { line: number; column: number } | null;
+  selection: string;
+  recentChanges: string;
+  diagnostics: { line: number; severity: Severity; message: string }[];
+  tests: string | null;
+  question: string;
+  phase: MentorPhase;
+  steps: { n: number; instruction: string; line: number; done: boolean }[];
+  history: MentorTurn[];
+  hintsUsed: number;
+  locale: string;
+};
+
+// What /api/mentor answers
+export type MentorReply = {
+  version: number;
+  say: string; // spoken and shown in the step card; "" = stay quiet
+  verdict: "waiting" | "correct" | "incorrect" | "complete";
+  step: { n: number; instruction: string; line: number; ghost: string } | null; // the next (or current) step
+  completed: number[]; // steps now validated
+  annotations: Annotation[];
+  phase: MentorPhase;
+  mock: boolean; // true when the development mock answered, not a real model
+};

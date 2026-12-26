@@ -46,3 +46,8 @@ This is a summary of the planning conversation (Nov 5–15, 2026) between the ow
 - **English / French**: the app's own small i18n in `src/lib/i18n/`, with no library and no route changes. The locale is stored in the `beet-locale` cookie, falling back to `Accept-Language`. UI strings are in one typed dictionary. Problem statements and Learn lessons are still English-only.
 - **Bootcamp** at `/bootcamp/code-builders`: program content is bilingual data in `src/lib/bootcamp/`. The pre-work checklist is saved like drafts (localStorage + `program_checklist` table, owner-only RLS).
 - The app has no enrollment, attendance, judging, certificates or roles yet. The certificate requirements and judging weights are stored as data with stable ids, ready for when those features are built (see the README roadmap).
+
+## Dec 25, 2026: In-editor AI mentor
+- The mentor is built into the Monaco editor itself: step cards in view zones, ghost hints, gutter checkmarks, squiggles with Accept/Dismiss fixes, and an inline question field. Guided, Interview, Debugging and Independent modes are in the editor toolbar.
+- Code: `/api/mentor` (model answers with one JSON object), `src/lib/mentor/`, `src/components/mentor/EditorMentor.tsx`, and the `mentor_sessions` table. Details are in `docs/AI_MENTOR.md`.
+- First automated tests: `npm test` (Node's test runner with type stripping).

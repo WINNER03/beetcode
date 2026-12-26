@@ -215,3 +215,14 @@ html.light .beet-daily > * { background-color: rgba(255, 255, 255, 0.92); }
 @media (prefers-reduced-motion: reduce) {
   .beet-daily, .beet-flame, .beet-badge-glow, .beet-ring, .beet-viz-flash { animation: none !important; }
 }
+
+/* In-editor AI mentor: decorations drawn by Monaco (never part of the code) */
+.monaco-editor .beet-mentor-line { background: rgb(244 63 94 / 0.07); box-shadow: inset 2px 0 0 rgb(244 63 94 / 0.7); }
+.monaco-editor .beet-mentor-ghost { color: rgb(161 161 170 / 0.7) !important; font-style: italic; }
+.monaco-editor .beet-mentor-check::before,
+.monaco-editor .beet-mentor-arrow::before {
+  display: flex; height: 100%; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+}
+.monaco-editor .beet-mentor-check::before { content: "✓"; color: rgb(52 211 153); }
+.monaco-editor .beet-mentor-arrow::before { content: "›"; color: rgb(251 113 133); font-size: 15px; }
+html.light .beet-mentor-card { background: rgb(255 255 255 / 0.97); }
