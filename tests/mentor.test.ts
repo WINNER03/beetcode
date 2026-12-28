@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mask, localDiagnostics, looksUnfinished, lineDiff, normalizeCode, reanchor } from "../src/lib/mentor/analyze.ts";
-import { extractJson, parseMentorReply } from "../src/lib/mentor/parse.ts";
+import { extractJson, parseBreakdown, parseMentorReply } from "../src/lib/mentor/parse.ts";
 import { parseMentorRequest } from "../src/lib/mentor/request.ts";
 import { mentorSystemPrompt, mentorUserMessage, numbered } from "../src/lib/mentor/prompt.ts";
 import { mentorMock } from "../src/lib/mentor/mock.ts";
@@ -30,7 +30,7 @@ function req(over: Partial<MentorRequest> = {}): MentorRequest {
   return {
     problemId: 1, language: "python", mode: "guided", trigger: "pause", version: 7, code: TWO_SUM_PY,
     cursor: { line: 3, column: 1 }, selection: "", recentChanges: "", diagnostics: [], tests: null, question: "",
-    phase: "coding", steps: [], history: [], hintsUsed: 0, locale: "en", ...over,
+    phase: "coding", steps: [], plan: [], history: [], hintsUsed: 0, locale: "en", ...over,
   };
 }
 
@@ -227,4 +227,44 @@ test("the mock is labelled, stays quiet in independent mode and walks through st
   assert.equal(accepted.phase, "done");
   const failing = mentorMock(req({ trigger: "tests", tests: "Ran the sample tests: wrong_answer, 1/3 passed" }));
   assert.equal(failing.verdict, "incorrect");
+});
+
+// ---------------------------------------------------------------- solution breakdown
+
+test("parseBreakdown keeps words, strips code blocks and caps the lists", () => {
+  const raw = JSON.stringify({
+    say: "Use a hash map.", verdict: "waiting", step: null, completed: [], annotations: [], phase: "plan",
+    breakdown: {
+      idea: "Remember each value you pass. ```python\nseen = {}\n``` Then look up the complement.",
+      steps: ["Make an empty map", "", "Loop over the numbers", 42, "a", "b", "c", "d", "e", "f", "g"],
+      example: "nums = [2,7], target 9: 2 is stored, then 7 finds 2.",
+      complexity: "O(n) time, O(n) space.",
+      pitfalls: ["Do not use the same element twice", "x", "y", "z", "too many"],
+    },
+  });
+  const r = parseMentorReply(raw, { version: 1, lineCount: 3, phase: "plan" });
+  assert.ok(r.breakdown);
+  assert.ok(!r.breakdown.idea.includes("seen = {}"));
+  assert.ok(r.breakdown.idea.includes("complement"));
+  assert.equal(r.breakdown.steps.length, 8);
+  assert.equal(r.breakdown.steps[1], "Loop over the numbers");
+  assert.equal(r.breakdown.pitfalls.length, 4);
+  // Without an idea or a plan, there is nothing to show
+  assert.equal(parseBreakdown({ idea: "x", steps: [] }), null);
+  assert.equal(parseBreakdown({ steps: ["a"] }), null);
+  assert.equal(parseMentorReply('{"say":"hi"}', { version: 1, lineCount: 1, phase: "plan" }).breakdown, null);
+});
+
+test("breakdown trigger: accepted, prompted, and the plan guides later steps", () => {
+  const body = parseMentorRequest({ ...req({ trigger: "breakdown" }), plan: ["Make a map", 5, "", "Loop"] });
+  assert.ok(body);
+  assert.deepEqual(body.plan, ["Make a map", "Loop"]);
+  assert.match(mentorSystemPrompt({ title: "Two Sum", difficulty: "Easy", description: "d", req: req() }), /BREAKING DOWN THE SOLUTION/);
+  assert.match(mentorUserMessage(req({ plan: ["Make a map", "Loop"] })), /THE PLAN THE STUDENT ALREADY READ[\s\S]*1\. Make a map\n2\. Loop/);
+  assert.doesNotMatch(mentorUserMessage(req()), /THE PLAN THE STUDENT/);
+  const mock = mentorMock(req({ trigger: "breakdown", phase: "plan" }));
+  assert.equal(mock.mock, true);
+  assert.equal(mock.step, null);
+  assert.ok(mock.breakdown && mock.breakdown.steps.length >= 3);
+  assert.ok(mentorMock(req({ trigger: "breakdown", mode: "independent" })).breakdown);
 });

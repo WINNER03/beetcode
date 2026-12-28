@@ -33,7 +33,7 @@ All of this is decorations, markers, view zones and overlay widgets. None of it 
 ## Modes
 | Mode | Behaviour |
 |---|---|
-| Guided | One instruction at a time. The mentor validates it, corrects it, then gives the next one. |
+| Guided | Starts with a **solution breakdown** in words (the idea, the plan, a walk-through of the example, complexity, pitfalls; never code), then one instruction at a time. The mentor validates each, corrects it, then gives the next one, following the plan. The breakdown can be reopened from the step card or skipped. |
 | Interview | Probing questions, no fixes, and at most 3 hints. |
 | Debugging | No steps. It points at bugs line by line, with fixes when they are obvious. |
 | Independent | Silent. It only answers when asked (Ask button). Independent requests that are not questions never reach the model. |

@@ -10,7 +10,8 @@ import type { Monaco } from "@monaco-editor/react";
 import { createClient } from "@/lib/supabase/client";
 import { useVoice } from "@/lib/useVoice";
 import { lineDiff, localDiagnostics, looksUnfinished, normalizeCode, reanchor, type Anchored } from "./analyze";
-import { MENTOR_MODES, MENTOR_PHASES, type Annotation, type MentorMode, type MentorPhase, type MentorReply, type MentorStep, type MentorTrigger, type MentorTurn } from "./types";
+import { parseBreakdown } from "./parse";
+import { MENTOR_MODES, MENTOR_PHASES, type Annotation, type Breakdown, type MentorMode, type MentorPhase, type MentorReply, type MentorStep, type MentorTrigger, type MentorTurn } from "./types";
 
 export const MARKER_OWNER = "beet-mentor";
 export type EditorHandle = { editor: MonacoEditor.IStandaloneCodeEditor; monaco: Monaco };
@@ -30,9 +31,10 @@ type Session = {
   history: MentorTurn[];
   hintsUsed: number;
   say: string; // the mentor's latest words, shown in the card
+  breakdown: Breakdown | null; // the solution explained in words before coding
   savedAt: number;
 };
-const EMPTY: Session = { started: false, phase: "plan", steps: [], history: [], hintsUsed: 0, say: "", savedAt: 0 };
+const EMPTY: Session = { started: false, phase: "plan", steps: [], history: [], hintsUsed: 0, say: "", breakdown: null, savedAt: 0 };
 
 const sessionKey = (problemId: number, language: string) => `beetcode:mentor:${problemId}:${language}`;
 const MODE_KEY = "beetcode:mentor-mode";
@@ -52,6 +54,7 @@ function validSession(v: unknown): Session | null {
     history: s.history.filter((x) => x && typeof x.text === "string").slice(-12),
     hintsUsed: typeof s.hintsUsed === "number" ? s.hintsUsed : 0,
     say: typeof s.say === "string" ? s.say : "",
+    breakdown: parseBreakdown(s.breakdown),
     savedAt: typeof s.savedAt === "number" ? s.savedAt : 0,
   };
 }
@@ -77,6 +80,8 @@ export function useMentor(opts: {
   const [mock, setMock] = useState(false);
   const [draft, setDraft] = useState("");
   const [askOpen, setAskOpen] = useState(false);
+  // The breakdown card shows on its own until coding starts; after that, only when the learner reopens it
+  const [breakdownOpen, setBreakdownOpen] = useState(false);
 
   const voice = useVoice({ locale, storageKey: "beetcode:mentor-voice", draft, setDraft, onSend: (text) => fns.current.ask(text) });
 
@@ -110,6 +115,7 @@ export function useMentor(opts: {
     setSession(saved);
     setAi([]);
     setDismissed([]);
+    setBreakdownOpen(false);
     lastSent.current = { code: "", norm: "" };
     if (!signedIn) return;
     let alive = true;
@@ -172,6 +178,7 @@ export function useMentor(opts: {
       recentChanges: lineDiff(lastSent.current.code, text),
       diagnostics, tests: opts.getTests(), question, phase: s.phase,
       steps: s.steps.map(({ n, instruction, line, done }) => ({ n, instruction, line, done })),
+      plan: s.breakdown?.steps ?? [],
       history: s.history, hintsUsed: s.hintsUsed, locale: S.current.locale,
     };
     const ctrl = new AbortController();
@@ -216,7 +223,9 @@ export function useMentor(opts: {
         ...s,
         started: true,
         steps,
-        phase: reply.phase,
+        // Reading the breakdown again mid-lesson does not send the learner back to the planning phase
+        phase: reply.breakdown && s.steps.length ? s.phase : reply.phase,
+        breakdown: reply.breakdown ?? s.breakdown,
         say: reply.say || s.say,
         history: reply.say ? [...s.history, { role: "mentor" as const, text: reply.say }].slice(-12) : s.history,
         savedAt: Date.now(),
@@ -229,6 +238,7 @@ export function useMentor(opts: {
     } else {
       setAi([]);
     }
+    if (reply.breakdown) setBreakdownOpen(true);
     if (reply.say && !S.current.muted && !S.current.paused) voice.speak(reply.say, ++speakIndex.current, true);
   }
 
@@ -249,9 +259,25 @@ export function useMentor(opts: {
     request("hint", "", { hintsUsed });
   }
 
+  // Guided lessons begin by breaking the solution down in words; the first coding step comes after
   function start() {
     setSession((s) => ({ ...s, started: true, savedAt: Date.now() }));
-    request("start");
+    request(S.current.mode === "guided" ? "breakdown" : "start");
+  }
+
+  // Shows the breakdown again, or asks for one the first time
+  function showBreakdown() {
+    if (S.current.session.breakdown) { setBreakdownOpen(true); return; }
+    setSession((s) => ({ ...s, started: true, savedAt: Date.now() }));
+    request("breakdown");
+  }
+
+  // "Start coding" under the breakdown: close it and get the first step (or skip the breakdown entirely)
+  function startCoding() {
+    setBreakdownOpen(false);
+    voice.stopSpeaking();
+    setSession((s) => ({ ...s, started: true, savedAt: Date.now() }));
+    if (!S.current.session.steps.some((st) => !st.done)) request("start");
   }
 
   function resetLesson() {
@@ -260,6 +286,7 @@ export function useMentor(opts: {
     setAi([]);
     setDismissed([]);
     setSession({ ...EMPTY, savedAt: Date.now() });
+    setBreakdownOpen(false);
     lastSent.current = { code: "", norm: "" };
   }
 
@@ -355,6 +382,7 @@ export function useMentor(opts: {
   return {
     enabled, setEnabled, mode, setMode, muted, toggleMute, paused, togglePause, toggleMic,
     session, annotations, busy, error, mock, draft, setDraft, askOpen, setAskOpen, voice,
+    breakdownOpen, setBreakdownOpen, showBreakdown, startCoding,
     start, ask, hint, check: () => request("check"), resetLesson, acceptFix, dismiss,
   };
 }

@@ -29,10 +29,11 @@ export async function POST(req: Request) {
   if (!request) return fail(400, "bad_request");
 
   const quiet: MentorReply = {
-    version: request.version, say: "", verdict: "waiting", step: null, completed: [], annotations: [], phase: request.phase, mock: false,
+    version: request.version, say: "", verdict: "waiting", step: null, completed: [], annotations: [], phase: request.phase, breakdown: null, mock: false,
   };
   // Independent mode never volunteers anything, so do not spend a model call on it
-  if (request.mode === "independent" && request.trigger !== "ask" && request.trigger !== "hint") return Response.json(quiet);
+  const asked = request.trigger === "ask" || request.trigger === "hint" || request.trigger === "breakdown";
+  if (request.mode === "independent" && !asked) return Response.json(quiet);
 
   const useMock = process.env.MENTOR_MOCK === "1" || !aiConfig().apiKey;
   if (useMock) return Response.json(mentorMock(request));
@@ -53,7 +54,8 @@ export async function POST(req: Request) {
   try {
     const stream = await streamChat(
       [{ role: "system", content: system }, { role: "user", content: mentorUserMessage(request) }],
-      req.signal, user.id, 900,
+      // A full breakdown (idea, plan, worked example) needs more room than a single step
+      req.signal, user.id, request.trigger === "breakdown" ? 1800 : 900,
     );
     const raw = await new Response(stream).text();
     return Response.json(parseMentorReply(raw, { version: request.version, lineCount: request.code.split("\n").length, phase: request.phase }));

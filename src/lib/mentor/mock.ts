@@ -23,12 +23,28 @@ function workLines(code: string) {
 }
 
 export function mentorMock(req: MentorRequest): MentorReply {
-  const base = { version: req.version, annotations: [], mock: true as const };
+  const base = { version: req.version, annotations: [], breakdown: null, mock: true as const };
   const lines = req.code.split("\n").length;
   const fr = req.locale === "fr";
 
-  if (req.mode === "independent" && req.trigger !== "ask" && req.trigger !== "hint") {
+  if (req.mode === "independent" && req.trigger !== "ask" && req.trigger !== "hint" && req.trigger !== "breakdown") {
     return { ...base, say: "", verdict: "waiting", step: null, completed: [], phase: req.phase };
+  }
+  if (req.trigger === "breakdown") {
+    return {
+      ...base, verdict: "waiting", step: null, completed: [], phase: "plan",
+      say: fr ? "Mode démo : voici un plan générique. Configurez un fournisseur d'IA pour une vraie explication de ce problème."
+        : "Demo mode: here is a generic plan. Configure an AI provider for a real explanation of this problem.",
+      breakdown: {
+        idea: fr ? "Démo : parcourir l'entrée une seule fois en mémorisant ce qu'on a déjà vu, pour répondre sans tout comparer deux à deux."
+          : "Demo: scan the input once while remembering what you have already seen, so you never compare every pair.",
+        steps: PLAN.map((p) => p.instruction),
+        example: fr ? "Démo : avec le premier exemple, suivez chaque élément et notez ce que la mémoire contient à chaque tour."
+          : "Demo: on the first example, follow each element and note what the memory holds after each turn.",
+        complexity: fr ? "Démo : temps O(n), un seul passage ; espace O(n) pour la mémoire." : "Demo: O(n) time for one pass; O(n) space for the memory.",
+        pitfalls: fr ? ["Entrée vide", "Doublons"] : ["Empty input", "Duplicate values"],
+      },
+    };
   }
   if (req.trigger === "ask") {
     return {
