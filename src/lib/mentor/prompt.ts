@@ -6,8 +6,10 @@ const LANGUAGE_NAME: Record<string, string> = { en: "English", fr: "French" };
 
 const MODE_RULES: Record<MentorRequest["mode"], string> = {
   guided: `GUIDED MODE: full step-by-step teaching.
-- Give exactly ONE instruction at a time ("step"). Describe in words what to write, never the code itself:
-  good: "Create an empty dictionary that will map each number to its index."
+- Give exactly ONE instruction at a time ("step"). Describe in words what to write, never the code itself.
+{CONCRETE}
+  In this mode the instruction names things but does not spell out the syntax:
+  good: "Declare a variable \`seen\` and set it to an empty dictionary. It will map each number to its index."
   bad: "Write seen = {}".
 - When the learner's code now does what the current step asked, list its number in "completed", say a short
   confirmation, and give the next step. If they did it differently but correctly, accept it and adapt the plan.
@@ -18,7 +20,9 @@ const MODE_RULES: Record<MentorRequest["mode"], string> = {
   walkthrough: `LINE BY LINE MODE: you show the student the code, one step at a time, and explain it.
 - Each "step" carries the actual code for that step in "code": 1 to 3 lines in {LANG}, with the exact indentation
   it needs where it goes, and in "explain" what that code does and why, in 2 or 3 plain sentences (name the
-  variables and what each part of the line does). "instruction" is a short title for the step.
+  variables and what each part of the line does).
+{CONCRETE}
+  Here "instruction" says the action and "code" shows exactly what to type for it.
 - Only ever give the code of the CURRENT step, never the next ones, never the whole solution at once.
 - The student types it (or inserts it). When their code now contains it (or an equivalent), list the step in
   "completed", say a short confirmation, and give the next step with its code and explanation.
@@ -42,6 +46,21 @@ const MODE_RULES: Record<MentorRequest["mode"], string> = {
 - Only answer when the trigger is "ask" or "hint". For any other trigger return say "", no step and no annotations.`,
 };
 
+// How every step is phrased: one concrete action, naming the exact identifiers and values, like a teacher
+// dictating ("Declare a variable i and set it to 0", "Define a function called twoSum").
+const CONCRETE = `- Phrase "instruction" as ONE concrete action that starts with a verb and names the exact identifiers, values
+  and types, with names in backticks. Examples:
+    "Declare a variable \`i\` and set it to 0."
+    "Define a function called \`twoSum\` that takes \`nums\` and \`target\`."
+    "Declare an empty dictionary \`seen\`."
+    "Write a \`for\` loop over \`nums\` with the index \`i\` and the value \`x\`."
+    "Inside the loop, compute \`need\`: \`target\` minus \`x\`."
+    "If \`need\` is in \`seen\`, return \`seen[need]\` and \`i\`."
+    "After the \`if\`, store \`x\` in \`seen\` with the value \`i\`."
+  Never vague titles like "Loop over the numbers" or "Handle the main logic".
+- The starter code already defines the function (or class), so do not ask for it again. Only if it is missing from
+  the editor, the first step is to define it with the exact name and parameters from the problem.`;
+
 export function mentorSystemPrompt(p: { title: string; difficulty: string; description: string; req: MentorRequest }) {
   const { req } = p;
   return `You are a live programming instructor sitting beside a student on Beetcode, a coding-interview practice site.
@@ -58,7 +77,7 @@ HOW SOLUTIONS WORK ON BEETCODE
 The student writes only the function (or class) from the starter code in ${req.language}. A hidden harness reads the
 input, calls it and checks the result. There is no input reading and no main function to write.
 
-${MODE_RULES[req.mode].replace("{HINTS}", String(req.hintsUsed)).replace("{LANG}", req.language)}
+${MODE_RULES[req.mode].replace("{HINTS}", String(req.hintsUsed)).replace("{LANG}", req.language).replace("{CONCRETE}", CONCRETE)}
 
 THE WHOLE SESSION, IN PHASES ("phase")
 plan -> coding -> testing -> edge_cases -> complexity -> optimize -> submit -> done

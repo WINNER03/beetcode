@@ -86,7 +86,7 @@ function MinimizedChip({ m }: { m: Mentor }) {
   const { t } = useI18n();
   const tm = t.mentor;
   const current = m.mode !== "independent" ? m.session.steps.find((s) => !s.done) : undefined;
-  const label = current && m.session.started ? `${tm.step(current.n)}: ${current.instruction}` : tm.expand;
+  const label = current && m.session.started ? `${tm.step(current.n)}: ${current.instruction.replace(/`/g, "")}` : tm.expand;
   const notes = m.annotations.length;
   return (
     <button
@@ -99,6 +99,15 @@ function MinimizedChip({ m }: { m: Mentor }) {
       <span className="shrink-0 text-zinc-500">▾</span>
     </button>
   );
+}
+
+// Mentor text with names in backticks: those parts are shown as code ("Declare a variable `i`")
+function Rich({ text }: { text: string }) {
+  const parts = text.split("`");
+  if (parts.length < 3) return <>{text}</>;
+  return <>{parts.map((p, i) => (i % 2 === 1 && i < parts.length - 1
+    ? <code key={i} className="rounded bg-zinc-800 px-1 font-mono text-[0.92em] text-rose-200">{p}</code>
+    : <span key={i}>{p}</span>))}</>;
 }
 
 function Dot() {
@@ -343,7 +352,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
         <Card tone="rose">
           <div className="flex items-start gap-2">
             <span className="mt-px shrink-0 rounded bg-rose-600/20 px-1.5 text-[11px] font-semibold text-rose-300">{tm.step(current.n)}</span>
-            <p className="min-w-0 flex-1 text-zinc-100">{current.instruction}</p>
+            <p className="min-w-0 flex-1 text-zinc-100"><Rich text={current.instruction} /></p>
             {m.busy && <span className="mt-0.5 shrink-0" title={tm.thinking}><Dot /></span>}
             {doneSteps.length > 0 && <span className="shrink-0 text-[11px] text-emerald-400">✓ {tm.stepsDone(doneSteps.length)}</span>}
             <MinimizeButton m={m} />
@@ -352,14 +361,14 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
             // Line by line mode: the code for this step, then what it does
             <div className="mt-1.5">
               <pre className="overflow-x-auto rounded bg-zinc-950 px-2 py-1 font-mono text-[12.5px] leading-snug text-emerald-300">{current.code}</pre>
-              {current.explain && <p className="mt-1 text-zinc-300"><span className="font-semibold text-rose-300">{tm.whatItDoes} </span>{current.explain}</p>}
+              {current.explain && <p className="mt-1 text-zinc-300"><span className="font-semibold text-rose-300">{tm.whatItDoes} </span><Rich text={current.explain} /></p>}
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <PhaseButton onClick={() => m.insertStep(current)}>↵ {tm.insertCode}</PhaseButton>
                 <span className="text-[11.5px] text-zinc-500">{tm.orTypeIt}</span>
               </div>
             </div>
           )}
-          {said && said !== current.explain && <p className="mt-1 text-zinc-400">{said}</p>}
+          {said && said !== current.explain && <p className="mt-1 text-zinc-400"><Rich text={said} /></p>}
           <CardActions m={m} />
         </Card>
       </EditorZone>,
@@ -493,7 +502,7 @@ function BreakdownCard({ b, m, primary, onPrimary }: { b: Breakdown; m: Mentor; 
         <section>
           <p className={head}>{tm.breakdownPlan}</p>
           <ol className="list-decimal space-y-0.5 pl-5 text-zinc-200 marker:text-rose-400">
-            {b.steps.map((st, i) => <li key={i}>{st}</li>)}
+            {b.steps.map((st, i) => <li key={i}><Rich text={st} /></li>)}
           </ol>
         </section>
         {b.example && (

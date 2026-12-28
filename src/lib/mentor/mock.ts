@@ -5,22 +5,22 @@
 import type { MentorReply, MentorRequest } from "./types";
 
 const PLAN = [
-  { instruction: "Create the variable that will hold what you remember while scanning the input, for example an empty hash map.", ghost: "state to remember" },
-  { instruction: "Write a loop that goes through the input one element at a time.", ghost: "loop over the input" },
-  { instruction: "Inside the loop, compute what you need and check whether it answers the problem.", ghost: "check the condition" },
-  { instruction: "Return the result once you have found it.", ghost: "return the answer" },
+  { instruction: "Declare an empty dictionary `seen`. It will map each number to its index.", ghost: "seen: an empty map" },
+  { instruction: "Write a `for` loop over `nums` with the index `i` and the value `x`.", ghost: "loop with i and x" },
+  { instruction: "Inside the loop, if `target - x` is in `seen`, return `seen[target - x]` and `i`.", ghost: "check the partner" },
+  { instruction: "After the `if`, store `x` in `seen` with the value `i`.", ghost: "remember x" },
 ];
 
 // Line by line mode in the mock: demo code for each of the four steps (shaped like a pair-sum scan)
 const DEMO_CODE: Record<string, string[]> = {
-  python: ["        seen = {}", "        for i, x in enumerate(nums):", "            if target - x in seen:", "                return [seen[target - x], i]"],
-  javascript: ["    const seen = new Map();", "    for (let i = 0; i < nums.length; i++) {", "        if (seen.has(target - nums[i])) {", "            return [seen.get(target - nums[i]), i];"],
+  python: ["        seen = {}", "        for i, x in enumerate(nums):", "            if target - x in seen: return [seen[target - x], i]", "            seen[x] = i"],
+  javascript: ["    const seen = new Map();", "    for (const [i, x] of nums.entries()) {", "        if (seen.has(target - x)) return [seen.get(target - x), i];", "        seen.set(x, i);"],
 };
 const DEMO_EXPLAIN = [
-  "Demo: this creates an empty dictionary. It will remember each number we pass and where we saw it.",
-  "Demo: this loop visits every number, giving us both its position i and its value.",
-  "Demo: this asks whether the partner we need, target minus the current number, was already seen.",
-  "Demo: if it was, we return the partner's position and the current one: that is the answer.",
+  "Demo: `seen` starts empty. It will remember each number we pass and the index where we saw it.",
+  "Demo: the loop visits every number, giving us its index `i` and its value `x`.",
+  "Demo: `target - x` is the partner we need. If we already saw it, its index and `i` are the answer.",
+  "Demo: otherwise we remember `x` with its index `i`, so a later number can find it.",
 ];
 
 // Lines that are real work, not the starter's signature, braces, comments or placeholders
