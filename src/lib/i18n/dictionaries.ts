@@ -405,6 +405,7 @@ const en = {
     breakdownIdea: "The idea", breakdownPlan: "The plan", breakdownExample: "Walk-through", breakdownComplexity: "Complexity", breakdownPitfalls: "Watch out for",
     breakdownNote: "No code here: you write it yourself, step by step.",
     minimize: "Minimize the mentor (show the code)", expand: "Show the mentor's cards", notes: (n: number) => `${n} note${n > 1 ? "s" : ""}`,
+    line: (n: number) => `Line ${n}`, goToLine: "Put the cursor on this line",
     whatItDoes: "What it does:", insertCode: "Insert this code", orTypeIt: "or type it yourself: typing it helps you remember.",
     startCoding: "Start coding →", backToStep: (n: number) => `Back to step ${n}`, skipBreakdown: "Skip, start coding",
     errors: {
@@ -1119,6 +1120,7 @@ const fr: Dict = {
     breakdownIdea: "L'idée", breakdownPlan: "Le plan", breakdownExample: "Sur l'exemple", breakdownComplexity: "Complexité", breakdownPitfalls: "Attention à",
     breakdownNote: "Pas de code ici : vous l'écrivez vous-même, étape par étape.",
     minimize: "Réduire le mentor (voir le code)", expand: "Afficher les cartes du mentor", notes: (n) => `${n} remarque${n > 1 ? "s" : ""}`,
+    line: (n) => `Ligne ${n}`, goToLine: "Placer le curseur sur cette ligne",
     whatItDoes: "Ce qu'elle fait :", insertCode: "Insérer ce code", orTypeIt: "ou tapez-le vous-même : cela aide à retenir.",
     startCoding: "Commencer à coder →", backToStep: (n) => `Retour à l'étape ${n}`, skipBreakdown: "Passer, commencer à coder",
     errors: {
