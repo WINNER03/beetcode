@@ -246,7 +246,8 @@ export function useMentor(opts: {
       setAi([]);
     }
     if (reply.breakdown) setBreakdownOpen(true);
-    if (reply.say && !S.current.muted && !S.current.paused) voice.speak(reply.say, ++speakIndex.current, true);
+    // Read aloud without the backticks that mark names as code
+    if (reply.say && !S.current.muted && !S.current.paused) voice.speak(reply.say.replace(/`/g, ""), ++speakIndex.current, true);
   }
 
   function ask(text: string) {

@@ -296,3 +296,14 @@ test("line by line: steps carry a few lines of code and an explanation, never a 
   assert.ok(mock.step?.explain);
   assert.equal(mentorMock(req({ mode: "guided", trigger: "start", code: starter })).step?.code, "");
 });
+
+test("steps are phrased as concrete actions that name identifiers", () => {
+  for (const mode of ["guided", "walkthrough"] as const) {
+    const prompt = mentorSystemPrompt({ title: "Two Sum", difficulty: "Easy", description: "d", req: req({ mode }) });
+    assert.match(prompt, /Declare a variable `i` and set it to 0/);
+    assert.match(prompt, /Define a function called `twoSum`/);
+    assert.doesNotMatch(prompt, /\{CONCRETE\}/);
+  }
+  const first = mentorMock(req({ trigger: "start", code: "class Solution:\n    def twoSum(self, nums, target):\n        \n" }));
+  assert.match(first.step?.instruction ?? "", /^Declare .*`seen`/);
+});
