@@ -1,8 +1,11 @@
 // Shared shapes for the in-editor AI mentor: what the editor sends, and what the mentor answers.
 // Kept free of runtime imports so the pure mentor modules can be unit-tested with plain Node.
 
-export type MentorMode = "guided" | "interview" | "debug" | "independent";
-export const MENTOR_MODES: MentorMode[] = ["guided", "interview", "debug", "independent"];
+// walkthrough ("Line by line"): the mentor shows each line of code and explains it before the next one
+export type MentorMode = "guided" | "walkthrough" | "interview" | "debug" | "independent";
+export const MENTOR_MODES: MentorMode[] = ["guided", "walkthrough", "interview", "debug", "independent"];
+// Modes that teach in steps, starting with a breakdown of the solution
+export const STEP_MODES: MentorMode[] = ["guided", "walkthrough"];
 
 // Where the learner is in the whole exercise. Coding first, then the LeetCode-style wrap-up.
 export type MentorPhase = "plan" | "coding" | "testing" | "edge_cases" | "complexity" | "optimize" | "submit" | "done";
@@ -41,6 +44,8 @@ export type MentorStep = {
   instruction: string;
   line: number; // where the code for this step should go (1-based)
   ghost?: string; // faint hint shown at the end of that line, never solution code
+  code?: string; // Line by line mode only: the code for this step, shown with its explanation
+  explain?: string; // Line by line mode only: what that code does and why
   done: boolean;
 };
 
@@ -73,7 +78,7 @@ export type MentorReply = {
   version: number;
   say: string; // spoken and shown in the step card; "" = stay quiet
   verdict: "waiting" | "correct" | "incorrect" | "complete";
-  step: { n: number; instruction: string; line: number; ghost: string } | null; // the next (or current) step
+  step: { n: number; instruction: string; line: number; ghost: string; code: string; explain: string } | null; // the next (or current) step
   completed: number[]; // steps now validated
   annotations: Annotation[];
   phase: MentorPhase;

@@ -12,7 +12,7 @@ import Link from "next/link";
 import type { editor as MonacoEditor } from "monaco-editor";
 import { useI18n } from "@/lib/i18n/client";
 import { INTERVIEW_HINTS, MARKER_OWNER, annotationKey, type EditorHandle, type Mentor } from "@/lib/mentor/useMentor";
-import { MENTOR_MODES, type Annotation, type Breakdown, type MentorMode } from "@/lib/mentor/types";
+import { MENTOR_MODES, STEP_MODES, type Annotation, type Breakdown, type MentorMode } from "@/lib/mentor/types";
 
 const MAX_CARDS = 3;
 
@@ -61,6 +61,7 @@ export function MentorToolbar({ m }: { m: Mentor }) {
         className={`${btn} ${m.paused ? "bg-amber-500/15 text-amber-300" : "text-zinc-300"} hover:bg-zinc-800 hover:text-zinc-100`}>
         {m.paused ? "▶" : "⏸"}
       </button>
+      {m.minimized && <MinimizedChip m={m} />}
       {m.mode === "independent" && (
         <button onClick={() => m.setAskOpen(!m.askOpen)} className={`${btn} text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100`}>{tm.askButton}</button>
       )}
@@ -77,6 +78,26 @@ export function MentorToolbar({ m }: { m: Mentor }) {
         {m.mock && <span className="rounded bg-amber-500/15 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300" title={tm.mockTitle}>{tm.mock}</span>}
       </span>
     </div>
+  );
+}
+
+// While minimized, the current step lives in the editor header (never over the code); click to expand
+function MinimizedChip({ m }: { m: Mentor }) {
+  const { t } = useI18n();
+  const tm = t.mentor;
+  const current = m.mode !== "independent" ? m.session.steps.find((s) => !s.done) : undefined;
+  const label = current && m.session.started ? `${tm.step(current.n)}: ${current.instruction}` : tm.expand;
+  const notes = m.annotations.length;
+  return (
+    <button
+      onClick={() => m.setMinimized(false)} title={current ? `${label}\n\n${tm.expand}` : tm.expand}
+      className="flex h-6 min-w-0 max-w-[320px] items-center gap-1 rounded border border-rose-500/40 px-1.5 text-xs text-zinc-200 hover:border-rose-400"
+    >
+      {m.busy && <Dot />}
+      <span className="truncate">{label}</span>
+      {notes > 0 && <span className="shrink-0 rounded bg-amber-500/20 px-1 text-[10px] text-amber-300">{tm.notes(notes)}</span>}
+      <span className="shrink-0 text-zinc-500">▾</span>
+    </button>
   );
 }
 
@@ -249,6 +270,9 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
 
   if (!ed || !enabled) return null;
 
+  // Minimized: no cards in the code at all; the toolbar shows the current step instead
+  if (m.minimized) return null;
+
   const cards: ReactNode[] = [];
 
   // Welcome card at the top until the lesson starts
@@ -266,7 +290,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
             ) : (
               <Link href={`/login?next=/problems/${slug}`} className="rounded-md bg-rose-600 px-3 py-1 font-medium text-white hover:bg-rose-500">{tm.signIn}</Link>
             )}
-            {signedIn && mode === "guided" && (
+            {signedIn && STEP_MODES.includes(mode) && (
               <button onClick={m.startCoding} disabled={!!m.busy} className="text-zinc-400 hover:text-zinc-100 disabled:opacity-50">{tm.skipBreakdown}</button>
             )}
             <button onClick={() => m.setEnabled(false)} className="text-zinc-500 hover:text-zinc-200">{tm.hide}</button>
@@ -279,7 +303,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
   // Before coding: the solution broken down in words, at the top of the editor. It stays until the learner
   // starts coding, and can be reopened later from the step card.
   const unfinished = session.steps.some((st) => !st.done);
-  const planning = session.started && mode === "guided" && !session.steps.length && session.phase === "plan";
+  const planning = session.started && STEP_MODES.includes(mode) && !session.steps.length && session.phase === "plan";
   if (session.breakdown && (m.breakdownOpen || (planning && m.busy !== "start"))) {
     cards.push(
       <EditorZone key="breakdown" ed={ed} afterLine={0}>
@@ -320,9 +344,22 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
           <div className="flex items-start gap-2">
             <span className="mt-px shrink-0 rounded bg-rose-600/20 px-1.5 text-[11px] font-semibold text-rose-300">{tm.step(current.n)}</span>
             <p className="min-w-0 flex-1 text-zinc-100">{current.instruction}</p>
+            {m.busy && <span className="mt-0.5 shrink-0" title={tm.thinking}><Dot /></span>}
             {doneSteps.length > 0 && <span className="shrink-0 text-[11px] text-emerald-400">✓ {tm.stepsDone(doneSteps.length)}</span>}
+            <MinimizeButton m={m} />
           </div>
-          {said && <p className="mt-1 text-zinc-400">{said}</p>}
+          {current.code && (
+            // Line by line mode: the code for this step, then what it does
+            <div className="mt-1.5">
+              <pre className="overflow-x-auto rounded bg-zinc-950 px-2 py-1 font-mono text-[12.5px] leading-snug text-emerald-300">{current.code}</pre>
+              {current.explain && <p className="mt-1 text-zinc-300"><span className="font-semibold text-rose-300">{tm.whatItDoes} </span>{current.explain}</p>}
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <PhaseButton onClick={() => m.insertStep(current)}>↵ {tm.insertCode}</PhaseButton>
+                <span className="text-[11.5px] text-zinc-500">{tm.orTypeIt}</span>
+              </div>
+            </div>
+          )}
+          {said && said !== current.explain && <p className="mt-1 text-zinc-400">{said}</p>}
           <CardActions m={m} />
         </Card>
       </EditorZone>,
@@ -336,7 +373,10 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
             <div className="flex items-start gap-2">
               <span className="mt-px shrink-0 rounded bg-zinc-800 px-1.5 text-[11px] font-semibold text-zinc-300">{tm.modes[mode]} · {tm.phases[session.phase]}</span>
               <p className="min-w-0 flex-1 text-zinc-100">{session.say || tm.idle[mode]}</p>
-              {mode === "independent" && <button onClick={() => m.setAskOpen(false)} className="text-zinc-500 hover:text-zinc-200" aria-label={tm.close}>×</button>}
+              {m.busy && <span className="mt-0.5 shrink-0" title={tm.thinking}><Dot /></span>}
+              {mode === "independent"
+                ? <button onClick={() => m.setAskOpen(false)} className="text-zinc-500 hover:text-zinc-200" aria-label={tm.close}>×</button>
+                : <MinimizeButton m={m} />}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {session.phase === "testing" && <PhaseButton onClick={onRun}>▶ {tm.runTests}</PhaseButton>}
@@ -354,7 +394,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
   // leaves that line, so the mentor never complains about a half-written statement.
   const explained = m.annotations
     .filter((a) => a.line <= lineCount)
-    .filter((a) => a.source === "ai" || (a.line !== cursorLine && (mode === "guided" || mode === "debug")))
+    .filter((a) => a.source === "ai" || (a.line !== cursorLine && (STEP_MODES.includes(mode) || mode === "debug")))
     .slice(0, MAX_CARDS);
   for (const a of explained) {
     cards.push(
@@ -380,54 +420,56 @@ function PhaseButton({ onClick, children }: { onClick: () => void; children: Rea
   return <button onClick={onClick} className="rounded-md bg-rose-600 px-2.5 py-0.5 text-xs font-medium text-white hover:bg-rose-500">{children}</button>;
 }
 
-// Hint, check, and the inline question field (typed, or spoken with the toolbar mic)
+// One compact row of actions. The question field only opens when asked for (or while the mic is
+// listening), so the card stays small and covers as little code as possible.
 function CardActions({ m, askOnly = false }: { m: Mentor; askOnly?: boolean }) {
   const { t } = useI18n();
   const tm = t.mentor;
+  const [open, setOpen] = useState(false);
   const left = INTERVIEW_HINTS - m.session.hintsUsed;
   const errorText = m.error ? (tm.errors as Record<string, string>)[m.error] ?? tm.errors.default : "";
+  const showField = open || !!m.draft || m.voice.listening;
+  const small = "rounded border border-zinc-700 px-2 py-0.5 text-[12px] text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40";
   return (
-    <div className="mt-2">
-      <form
-        onSubmit={(e) => { e.preventDefault(); m.ask(m.draft); }}
-        className="flex items-center gap-1.5"
-      >
-        <input
-          value={m.draft} onChange={(e) => m.setDraft(e.target.value)} placeholder={m.voice.listening ? tm.listening : tm.askPlaceholder}
-          className="min-w-0 flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[12.5px] text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-rose-500"
-          aria-label={tm.askPlaceholder}
-        />
-        <button type="submit" disabled={!m.draft.trim() || !!m.busy} className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40">
-          {tm.send}
-        </button>
-        {!askOnly && (m.mode === "guided" || m.mode === "independent") && (
-          <button
-            type="button" onClick={m.showBreakdown} disabled={!!m.busy} title={tm.breakdownTitle}
-            className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40"
-          >
-            {tm.breakdownButton}
-          </button>
-        )}
-        {!askOnly && m.mode !== "independent" && (
-          <button
-            type="button" onClick={m.hint} disabled={!!m.busy || (m.mode === "interview" && left <= 0)}
-            className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40"
-          >
-            {m.mode === "interview" ? tm.hintsLeft(Math.max(0, left)) : tm.hint}
-          </button>
-        )}
-        {!askOnly && m.mode === "guided" && (
-          <button type="button" onClick={m.check} disabled={!!m.busy} className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-rose-500 hover:text-rose-200 disabled:opacity-40">
-            {tm.check}
-          </button>
-        )}
-      </form>
-      {(m.busy || errorText) && (
-        <p className={`mt-1 flex items-center gap-1.5 text-[11.5px] ${errorText ? "text-red-400" : "text-zinc-500"}`}>
-          {m.busy && !errorText && <Dot />} {errorText || tm.thinking}
-        </p>
+    <div className="mt-1.5">
+      {showField ? (
+        <form onSubmit={(e) => { e.preventDefault(); m.ask(m.draft); setOpen(false); }} className="flex items-center gap-1.5">
+          <input
+            autoFocus value={m.draft} onChange={(e) => m.setDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Escape") { m.setDraft(""); setOpen(false); } }}
+            placeholder={m.voice.listening ? tm.listening : tm.askPlaceholder}
+            className="min-w-0 flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[12.5px] text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-rose-500"
+            aria-label={tm.askPlaceholder}
+          />
+          <button type="submit" disabled={!m.draft.trim() || !!m.busy} className={small}>{tm.send}</button>
+          <button type="button" onClick={() => { m.setDraft(""); setOpen(false); }} className="px-1 text-zinc-500 hover:text-zinc-200" aria-label={tm.close}>×</button>
+        </form>
+      ) : (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={() => setOpen(true)} className={small}>{tm.askButton}</button>
+          {!askOnly && (STEP_MODES.includes(m.mode) || m.mode === "independent") && (
+            <button type="button" onClick={m.showBreakdown} disabled={!!m.busy} title={tm.breakdownTitle} className={small}>{tm.breakdownButton}</button>
+          )}
+          {!askOnly && m.mode !== "independent" && (
+            <button type="button" onClick={m.hint} disabled={!!m.busy || (m.mode === "interview" && left <= 0)} className={small}>
+              {m.mode === "interview" ? tm.hintsLeft(Math.max(0, left)) : tm.hint}
+            </button>
+          )}
+          {!askOnly && STEP_MODES.includes(m.mode) && (
+            <button type="button" onClick={m.check} disabled={!!m.busy} className={small}>{tm.check}</button>
+          )}
+        </div>
       )}
+      {errorText && <p className="mt-1 text-[11.5px] text-red-400">{errorText}</p>}
     </div>
+  );
+}
+
+function MinimizeButton({ m }: { m: Mentor }) {
+  const { t } = useI18n();
+  return (
+    <button onClick={() => m.setMinimized(true)} title={t.mentor.minimize} aria-label={t.mentor.minimize}
+      className="-mt-0.5 shrink-0 px-1 text-base leading-none text-zinc-500 hover:text-zinc-200">–</button>
   );
 }
 
@@ -440,6 +482,7 @@ function BreakdownCard({ b, m, primary, onPrimary }: { b: Breakdown; m: Mentor; 
     <Card tone="rose">
       <div className="flex items-start gap-2">
         <p className="min-w-0 flex-1 font-medium text-zinc-100">✦ {tm.breakdownTitle}</p>
+        <MinimizeButton m={m} />
         <button onClick={() => m.setBreakdownOpen(false)} className="text-zinc-500 hover:text-zinc-200" aria-label={tm.close}>×</button>
       </div>
       <div className="mt-1.5 space-y-2">

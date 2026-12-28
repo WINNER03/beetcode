@@ -34,6 +34,7 @@ All of this is decorations, markers, view zones and overlay widgets. None of it 
 | Mode | Behaviour |
 |---|---|
 | Guided | Starts with a **solution breakdown** in words (the idea, the plan, a walk-through of the example, complexity, pitfalls; never code), then one instruction at a time. The mentor validates each, corrects it, then gives the next one, following the plan. The breakdown can be reopened from the step card or skipped. |
+| Line by line | Also starts with the breakdown. Each step then shows the actual code for that step (1 to 3 lines, never the whole solution at once) and explains what it does. The learner types it or clicks **Insert this code** (one undoable edit), the mentor checks it, then shows the next line. |
 | Interview | Probing questions, no fixes, and at most 3 hints. |
 | Debugging | No steps. It points at bugs line by line, with fixes when they are obvious. |
 | Independent | Silent. It only answers when asked (Ask button). Independent requests that are not questions never reach the model. |
@@ -63,3 +64,7 @@ The current AI provider (Meta Muse Spark, an OpenAI-compatible chat API) has no 
 - validating requests;
 - prompt content;
 - the dev mock.
+
+## Keeping the code visible
+
+Cards are compact: the question field opens only from the **Ask** button (or while the mic listens). The **–** button on a card minimizes the mentor: every card leaves the code, and the current step shows as a chip in the editor header instead. Click the chip to bring the cards back. The choice is remembered (`beetcode:mentor-min`).

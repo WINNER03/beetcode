@@ -65,7 +65,13 @@ export function parseMentorReply(raw: string, ctx: { version: number; lineCount:
     const n = int(s.n);
     const line = clampLine(s.line);
     if (instruction && !Number.isNaN(n) && n > 0) {
-      step = { n: Math.min(n, 99), instruction, line: Number.isNaN(line) ? 1 : line, ghost: str(s.ghost, 80).split("\n")[0] };
+      // Line by line mode: the code of one step, a few lines at most, never a whole solution
+      const code = typeof s.code === "string" ? s.code.replace(/\r/g, "").replace(/^```\w*\n?|\n?```$/g, "").replace(/\s+$/, "") : "";
+      const short = code.split("\n").length <= 4 && code.length <= 400;
+      step = {
+        n: Math.min(n, 99), instruction, line: Number.isNaN(line) ? 1 : line, ghost: str(s.ghost, 80).split("\n")[0],
+        code: short ? code : "", explain: str(s.explain, 600),
+      };
     }
   }
 
