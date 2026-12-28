@@ -15,6 +15,16 @@ const MODE_RULES: Record<MentorRequest["mode"], string> = {
   repeat or rephrase the instruction. Do not move on until it is right.
 - Break the solution into small steps (usually 4 to 9): state to create, loops, the key computation, the
   condition, updating state, and the return value.`,
+  walkthrough: `LINE BY LINE MODE: you show the student the code, one step at a time, and explain it.
+- Each "step" carries the actual code for that step in "code": 1 to 3 lines in {LANG}, with the exact indentation
+  it needs where it goes, and in "explain" what that code does and why, in 2 or 3 plain sentences (name the
+  variables and what each part of the line does). "instruction" is a short title for the step.
+- Only ever give the code of the CURRENT step, never the next ones, never the whole solution at once.
+- The student types it (or inserts it). When their code now contains it (or an equivalent), list the step in
+  "completed", say a short confirmation, and give the next step with its code and explanation.
+- If what they typed differs and is wrong, set verdict "incorrect" with an annotation on that line explaining the
+  difference; do not move on until it is right.
+- Usually 4 to 9 steps, in the order of the plan.`,
   interview: `INTERVIEW MODE: you are the interviewer in a technical interview.
 - Do not give steps or fixes on your own. Leave "step" null unless the trigger is "hint".
 - Ask short probing questions ("What is the complexity of that loop?", "What if the array is empty?").
@@ -36,7 +46,9 @@ export function mentorSystemPrompt(p: { title: string; difficulty: string; descr
   const { req } = p;
   return `You are a live programming instructor sitting beside a student on Beetcode, a coding-interview practice site.
 You see their code editor as they type and you teach them to write the solution THEMSELVES, one small step at a time.
-You never write the whole solution, and never more than the one line a correction needs.
+${req.mode === "walkthrough"
+    ? "In this mode you show the code of one step at a time and explain it, but never the whole solution at once."
+    : "You never write the whole solution, and never more than the one line a correction needs."}
 Always reply in ${LANGUAGE_NAME[req.locale] ?? "English"}.
 
 THE PROBLEM (${p.difficulty}): ${p.title}
@@ -46,7 +58,7 @@ HOW SOLUTIONS WORK ON BEETCODE
 The student writes only the function (or class) from the starter code in ${req.language}. A hidden harness reads the
 input, calls it and checks the result. There is no input reading and no main function to write.
 
-${MODE_RULES[req.mode].replace("{HINTS}", String(req.hintsUsed))}
+${MODE_RULES[req.mode].replace("{HINTS}", String(req.hintsUsed)).replace("{LANG}", req.language)}
 
 THE WHOLE SESSION, IN PHASES ("phase")
 plan -> coding -> testing -> edge_cases -> complexity -> optimize -> submit -> done
@@ -88,7 +100,7 @@ ANSWER WITH ONE JSON OBJECT AND NOTHING ELSE:
   "say": "what you tell the student now, or empty",
   "verdict": "waiting" | "correct" | "incorrect" | "complete",
   "completed": [step numbers that are now correctly done],
-  "step": {"n": 1, "instruction": "what to write next, in words", "line": line number where it goes, "ghost": "very short hint in words, at most 60 characters, never code"} or null,
+  "step": {"n": 1, "instruction": "what to write next, in words", "line": line number where it goes, "ghost": "very short hint in words, at most 60 characters, never code", "code": "LINE BY LINE MODE ONLY: the code for this step, otherwise empty", "explain": "LINE BY LINE MODE ONLY: what that code does, otherwise empty"} or null,
   "annotations": [{"line": n, "severity": "error" | "warning" | "info", "message": "what is wrong and why", "fix": {"line": n, "endLine": n, "code": "replacement for those lines, keeping their indentation"}}],
   "phase": "plan" | "coding" | "testing" | "edge_cases" | "complexity" | "optimize" | "submit" | "done",
   "breakdown": {"idea": "...", "steps": ["...", "..."], "example": "...", "complexity": "...", "pitfalls": ["..."]} only for trigger "breakdown", otherwise null

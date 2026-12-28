@@ -11,13 +11,13 @@ import { createClient } from "@/lib/supabase/client";
 import { useVoice } from "@/lib/useVoice";
 import { lineDiff, localDiagnostics, looksUnfinished, normalizeCode, reanchor, type Anchored } from "./analyze";
 import { parseBreakdown } from "./parse";
-import { MENTOR_MODES, MENTOR_PHASES, type Annotation, type Breakdown, type MentorMode, type MentorPhase, type MentorReply, type MentorStep, type MentorTrigger, type MentorTurn } from "./types";
+import { MENTOR_MODES, MENTOR_PHASES, STEP_MODES, type Annotation, type Breakdown, type MentorMode, type MentorPhase, type MentorReply, type MentorStep, type MentorTrigger, type MentorTurn } from "./types";
 
 export const MARKER_OWNER = "beet-mentor";
 export type EditorHandle = { editor: MonacoEditor.IStandaloneCodeEditor; monaco: Monaco };
 
 // The learner has stopped typing for this long: time to look at the code
-const PAUSE_MS = { guided: 2500, debug: 4000 };
+const PAUSE_MS = { guided: 2500, walkthrough: 2500, debug: 4000 };
 // ...or longer when the code is clearly mid-statement, so the mentor never interrupts a half-written line
 const UNFINISHED_MS = 6500;
 const LOCAL_CHECK_MS = 700;
@@ -40,6 +40,7 @@ const sessionKey = (problemId: number, language: string) => `beetcode:mentor:${p
 const MODE_KEY = "beetcode:mentor-mode";
 const ON_KEY = "beetcode:mentor-on";
 const MUTE_KEY = "beetcode:mentor-mute";
+const MIN_KEY = "beetcode:mentor-min";
 
 export const annotationKey = (a: Annotation) => `${a.source}:${a.line}:${a.message}`;
 
@@ -71,6 +72,8 @@ export function useMentor(opts: {
   const [mode, setModeState] = useState<MentorMode>("guided");
   const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
+  // Minimized: the cards leave the code and the mentor shrinks to a small pill in the editor's corner
+  const [minimized, setMinimizedState] = useState(false);
   const [session, setSession] = useState<Session>(EMPTY);
   const [local, setLocal] = useState<Annotation[]>([]);
   const [ai, setAi] = useState<Anchored[]>([]);
@@ -101,6 +104,7 @@ export function useMentor(opts: {
       if (m && MENTOR_MODES.includes(m)) setModeState(m);
       setEnabledState(localStorage.getItem(ON_KEY) !== "0");
       setMuted(localStorage.getItem(MUTE_KEY) === "1");
+      setMinimizedState(localStorage.getItem(MIN_KEY) === "1");
     } catch {}
   }, []);
 
@@ -215,7 +219,10 @@ export function useMentor(opts: {
         const st = reply.step;
         // A new plan from this step on: drop unfinished later steps, then add or update this one
         steps = steps.filter((x) => x.n < st.n || x.n === st.n || x.done);
-        const next: MentorStep = { n: st.n, instruction: st.instruction, line: st.line, ghost: st.ghost, done: reply.completed.includes(st.n) };
+        const next: MentorStep = {
+          n: st.n, instruction: st.instruction, line: st.line, ghost: st.ghost,
+          ...(st.code ? { code: st.code, explain: st.explain } : {}), done: reply.completed.includes(st.n),
+        };
         steps = steps.some((x) => x.n === st.n) ? steps.map((x) => (x.n === st.n ? next : x)) : [...steps, next];
         steps.sort((a, b) => a.n - b.n);
       }
@@ -262,7 +269,7 @@ export function useMentor(opts: {
   // Guided lessons begin by breaking the solution down in words; the first coding step comes after
   function start() {
     setSession((s) => ({ ...s, started: true, savedAt: Date.now() }));
-    request(S.current.mode === "guided" ? "breakdown" : "start");
+    request(STEP_MODES.includes(S.current.mode) ? "breakdown" : "start");
   }
 
   // Shows the breakdown again, or asks for one the first time
@@ -307,6 +314,26 @@ export function useMentor(opts: {
     dismiss(a);
   }
 
+  // Line by line mode: put the step's code into the editor (one undoable edit), then have the mentor check it.
+  // It fills the step's line when that line is empty, otherwise it goes on a new line just below.
+  function insertStep(st: MentorStep) {
+    const ed = opts.editor.current;
+    const model = ed?.editor.getModel();
+    if (!ed || !model || !st.code) return;
+    const line = Math.min(Math.max(1, st.line), model.getLineCount());
+    const empty = !model.getLineContent(line).trim();
+    const range = empty
+      ? new ed.monaco.Range(line, 1, line, model.getLineMaxColumn(line))
+      : new ed.monaco.Range(line, model.getLineMaxColumn(line), line, model.getLineMaxColumn(line));
+    ed.editor.pushUndoStop();
+    ed.editor.executeEdits(MARKER_OWNER, [{ range, text: empty ? st.code : `\n${st.code}`, forceMoveMarkers: true }]);
+    ed.editor.pushUndoStop();
+    const last = (empty ? line : line + 1) + st.code.split("\n").length - 1;
+    ed.editor.setPosition({ lineNumber: last, column: model.getLineMaxColumn(last) });
+    ed.editor.focus();
+    request("check");
+  }
+
   function dismiss(a: Annotation) {
     const k = annotationKey(a);
     setDismissed((d) => (d.includes(k) ? d : [...d, k]));
@@ -324,9 +351,9 @@ export function useMentor(opts: {
     });
     const check = setTimeout(() => setLocal(enabled && mode !== "independent" ? localDiagnostics(code, language) : []), LOCAL_CHECK_MS);
     let look: ReturnType<typeof setTimeout> | undefined;
-    const watching = enabled && session.started && !paused && (mode === "guided" || mode === "debug") && session.phase !== "done";
+    const watching = enabled && session.started && !paused && (STEP_MODES.includes(mode) || mode === "debug") && session.phase !== "done";
     if (watching) {
-      const wait = looksUnfinished(code, language) ? UNFINISHED_MS : PAUSE_MS[mode as "guided" | "debug"];
+      const wait = looksUnfinished(code, language) ? UNFINISHED_MS : PAUSE_MS[mode as keyof typeof PAUSE_MS];
       look = setTimeout(() => {
         if (lastSent.current.norm && normalizeCode(code) === lastSent.current.norm) return; // nothing new
         fns.current.request("pause");
@@ -357,6 +384,10 @@ export function useMentor(opts: {
     try { localStorage.setItem(ON_KEY, on ? "1" : "0"); } catch {}
     if (!on) { inflight.current?.ctrl.abort(); voice.reset(); }
   }
+  function setMinimized(on: boolean) {
+    setMinimizedState(on);
+    try { localStorage.setItem(MIN_KEY, on ? "1" : "0"); } catch {}
+  }
   function toggleMute() {
     const next = !muted;
     setMuted(next);
@@ -380,10 +411,10 @@ export function useMentor(opts: {
     : [];
 
   return {
-    enabled, setEnabled, mode, setMode, muted, toggleMute, paused, togglePause, toggleMic,
+    enabled, setEnabled, minimized, setMinimized, mode, setMode, muted, toggleMute, paused, togglePause, toggleMic,
     session, annotations, busy, error, mock, draft, setDraft, askOpen, setAskOpen, voice,
     breakdownOpen, setBreakdownOpen, showBreakdown, startCoding,
-    start, ask, hint, check: () => request("check"), resetLesson, acceptFix, dismiss,
+    start, ask, hint, insertStep, check: () => request("check"), resetLesson, acceptFix, dismiss,
   };
 }
 

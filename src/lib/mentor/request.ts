@@ -2,7 +2,7 @@
 // a type check and a size cap before it reaches the prompt.
 import type { MentorMode, MentorPhase, MentorRequest, MentorTrigger, Severity } from "./types";
 
-const MODES: MentorMode[] = ["guided", "interview", "debug", "independent"];
+const MODES: MentorMode[] = ["guided", "walkthrough", "interview", "debug", "independent"];
 const TRIGGERS: MentorTrigger[] = ["start", "pause", "ask", "hint", "tests", "check", "breakdown"];
 const PHASES: MentorPhase[] = ["plan", "coding", "testing", "edge_cases", "complexity", "optimize", "submit", "done"];
 const LANGS = ["python", "javascript", "java", "cpp"];

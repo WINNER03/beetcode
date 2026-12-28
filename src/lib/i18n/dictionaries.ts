@@ -371,15 +371,16 @@ const en = {
   mentor: {
     name: "Mentor", turnOn: "Turn on the AI mentor in the editor", turnOff: "Turn off the AI mentor",
     modeLabel: "Mentor mode",
-    modes: { guided: "Guided", interview: "Interview", debug: "Debugging", independent: "Independent" },
+    modes: { guided: "Guided", walkthrough: "Line by line", interview: "Interview", debug: "Debugging", independent: "Independent" },
     modeHelp: {
       guided: "First the mentor breaks the solution down in words. Then it gives one instruction at a time, watches you write it, checks it, then gives the next one.",
+      walkthrough: "The mentor shows you each line of code and explains what it does. Type it (or insert it), it checks, then you move to the next line.",
       interview: "A mock interview in your editor: questions instead of instructions, and only 3 hints.",
       debug: "The mentor looks for bugs in your code and explains each one on its line, with a fix you can accept.",
       independent: "No help unless you ask. Open the ask field with the Ask button.",
     },
-    welcomeTitle: { guided: "Your mentor is ready", interview: "Ready for the interview?", debug: "Let's find the bugs", independent: "Working alone" },
-    start: { guided: "Start the lesson", interview: "Start the interview", debug: "Check my code", independent: "Start" },
+    welcomeTitle: { guided: "Your mentor is ready", walkthrough: "Let's build it line by line", interview: "Ready for the interview?", debug: "Let's find the bugs", independent: "Working alone" },
+    start: { guided: "Start the lesson", walkthrough: "Start the lesson", interview: "Start the interview", debug: "Check my code", independent: "Start" },
     hide: "Hide the mentor",
     step: (n: number) => `Step ${n}`, stepsDone: (n: number) => `${n} done`,
     hint: "Hint", hintsLeft: (n: number) => `Hint (${n} left)`, check: "Check my step",
@@ -391,6 +392,7 @@ const en = {
     phases: { plan: "Plan", coding: "Coding", testing: "Test it", edge_cases: "Edge cases", complexity: "Complexity", optimize: "Optimize", submit: "Submit", done: "Done" },
     idle: {
       guided: "Write the next line. I check it when you pause.",
+      walkthrough: "Type the line, or insert it. I check it, then show you the next one.",
       interview: "Talk me through your approach, or ask a question.",
       debug: "Keep coding. I point at bugs when you pause.",
       independent: "Ask me anything about your code.",
@@ -402,6 +404,8 @@ const en = {
     breakdownLoading: "Breaking down the solution…",
     breakdownIdea: "The idea", breakdownPlan: "The plan", breakdownExample: "Walk-through", breakdownComplexity: "Complexity", breakdownPitfalls: "Watch out for",
     breakdownNote: "No code here: you write it yourself, step by step.",
+    minimize: "Minimize the mentor (show the code)", expand: "Show the mentor's cards", notes: (n: number) => `${n} note${n > 1 ? "s" : ""}`,
+    whatItDoes: "What it does:", insertCode: "Insert this code", orTypeIt: "or type it yourself: typing it helps you remember.",
     startCoding: "Start coding →", backToStep: (n: number) => `Back to step ${n}`, skipBreakdown: "Skip, start coding",
     errors: {
       sign_in: "Sign in to use the mentor.", daily_limit: "You have used today's AI allowance. It resets tomorrow.",
@@ -1081,15 +1085,16 @@ const fr: Dict = {
   mentor: {
     name: "Mentor", turnOn: "Activer le mentor IA dans l'éditeur", turnOff: "Désactiver le mentor IA",
     modeLabel: "Mode du mentor",
-    modes: { guided: "Guidé", interview: "Entretien", debug: "Débogage", independent: "Autonome" },
+    modes: { guided: "Guidé", walkthrough: "Ligne par ligne", interview: "Entretien", debug: "Débogage", independent: "Autonome" },
     modeHelp: {
       guided: "D'abord le mentor explique la solution avec des mots. Puis il donne une instruction à la fois, vous regarde l'écrire, la vérifie, puis passe à la suivante.",
+      walkthrough: "Le mentor vous montre chaque ligne de code et explique ce qu'elle fait. Tapez-la (ou insérez-la), il la vérifie, puis vous passez à la suivante.",
       interview: "Un entretien simulé dans l'éditeur : des questions au lieu d'instructions, et seulement 3 indices.",
       debug: "Le mentor cherche les bugs de votre code et explique chacun sur sa ligne, avec une correction à accepter.",
       independent: "Aucune aide sauf si vous demandez. Ouvrez le champ avec le bouton Demander.",
     },
-    welcomeTitle: { guided: "Votre mentor est prêt", interview: "Prêt pour l'entretien ?", debug: "Cherchons les bugs", independent: "En autonomie" },
-    start: { guided: "Commencer la leçon", interview: "Commencer l'entretien", debug: "Vérifier mon code", independent: "Commencer" },
+    welcomeTitle: { guided: "Votre mentor est prêt", walkthrough: "Construisons-le ligne par ligne", interview: "Prêt pour l'entretien ?", debug: "Cherchons les bugs", independent: "En autonomie" },
+    start: { guided: "Commencer la leçon", walkthrough: "Commencer la leçon", interview: "Commencer l'entretien", debug: "Vérifier mon code", independent: "Commencer" },
     hide: "Masquer le mentor",
     step: (n) => `Étape ${n}`, stepsDone: (n) => `${n} faite${n > 1 ? "s" : ""}`,
     hint: "Indice", hintsLeft: (n) => `Indice (${n} restant${n > 1 ? "s" : ""})`, check: "Vérifier mon étape",
@@ -1101,6 +1106,7 @@ const fr: Dict = {
     phases: { plan: "Plan", coding: "Code", testing: "Tests", edge_cases: "Cas limites", complexity: "Complexité", optimize: "Optimiser", submit: "Soumettre", done: "Terminé" },
     idle: {
       guided: "Écrivez la ligne suivante. Je la vérifie quand vous faites une pause.",
+      walkthrough: "Tapez la ligne, ou insérez-la. Je la vérifie, puis je vous montre la suivante.",
       interview: "Expliquez-moi votre approche, ou posez une question.",
       debug: "Continuez à coder. Je signale les bugs quand vous faites une pause.",
       independent: "Posez-moi une question sur votre code.",
@@ -1112,6 +1118,8 @@ const fr: Dict = {
     breakdownLoading: "Préparation de l'explication…",
     breakdownIdea: "L'idée", breakdownPlan: "Le plan", breakdownExample: "Sur l'exemple", breakdownComplexity: "Complexité", breakdownPitfalls: "Attention à",
     breakdownNote: "Pas de code ici : vous l'écrivez vous-même, étape par étape.",
+    minimize: "Réduire le mentor (voir le code)", expand: "Afficher les cartes du mentor", notes: (n) => `${n} remarque${n > 1 ? "s" : ""}`,
+    whatItDoes: "Ce qu'elle fait :", insertCode: "Insérer ce code", orTypeIt: "ou tapez-le vous-même : cela aide à retenir.",
     startCoding: "Commencer à coder →", backToStep: (n) => `Retour à l'étape ${n}`, skipBreakdown: "Passer, commencer à coder",
     errors: {
       sign_in: "Connectez-vous pour utiliser le mentor.", daily_limit: "Vous avez utilisé votre quota d'IA du jour. Il se renouvelle demain.",

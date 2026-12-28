@@ -268,3 +268,31 @@ test("breakdown trigger: accepted, prompted, and the plan guides later steps", (
   assert.ok(mock.breakdown && mock.breakdown.steps.length >= 3);
   assert.ok(mentorMock(req({ trigger: "breakdown", mode: "independent" })).breakdown);
 });
+
+// ---------------------------------------------------------------- line by line mode
+
+test("line by line: steps carry a few lines of code and an explanation, never a whole solution", () => {
+  const ok = parseMentorReply(JSON.stringify({
+    say: "Here is the first line.", verdict: "waiting", completed: [], annotations: [], phase: "coding",
+    step: { n: 1, instruction: "Make the map", line: 3, ghost: "", code: "```python\n        seen = {}\n```", explain: "An empty dictionary that remembers each number's index." },
+  }), { version: 1, lineCount: 4, phase: "coding" });
+  assert.equal(ok.step?.code, "        seen = {}");
+  assert.match(ok.step?.explain ?? "", /dictionary/);
+  const tooLong = parseMentorReply(JSON.stringify({
+    say: "", verdict: "waiting", completed: [], annotations: [], phase: "coding",
+    step: { n: 1, instruction: "Everything", line: 1, code: TWO_SUM_PY, explain: "x" },
+  }), { version: 1, lineCount: 4, phase: "coding" });
+  assert.equal(tooLong.step?.code, "");
+
+  assert.equal(parseMentorRequest(req({ mode: "walkthrough" }))?.mode, "walkthrough");
+  const prompt = mentorSystemPrompt({ title: "Two Sum", difficulty: "Easy", description: "d", req: req({ mode: "walkthrough", language: "javascript" }) });
+  assert.match(prompt, /LINE BY LINE MODE/);
+  assert.match(prompt, /1 to 3 lines in javascript/);
+  assert.doesNotMatch(prompt, /\{LANG\}/);
+
+  const starter = "class Solution:\n    def twoSum(self, nums, target):\n        \n";
+  const mock = mentorMock(req({ mode: "walkthrough", trigger: "start", code: starter }));
+  assert.equal(mock.step?.code, "        seen = {}");
+  assert.ok(mock.step?.explain);
+  assert.equal(mentorMock(req({ mode: "guided", trigger: "start", code: starter })).step?.code, "");
+});

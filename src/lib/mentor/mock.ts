@@ -11,6 +11,18 @@ const PLAN = [
   { instruction: "Return the result once you have found it.", ghost: "return the answer" },
 ];
 
+// Line by line mode in the mock: demo code for each of the four steps (shaped like a pair-sum scan)
+const DEMO_CODE: Record<string, string[]> = {
+  python: ["        seen = {}", "        for i, x in enumerate(nums):", "            if target - x in seen:", "                return [seen[target - x], i]"],
+  javascript: ["    const seen = new Map();", "    for (let i = 0; i < nums.length; i++) {", "        if (seen.has(target - nums[i])) {", "            return [seen.get(target - nums[i]), i];"],
+};
+const DEMO_EXPLAIN = [
+  "Demo: this creates an empty dictionary. It will remember each number we pass and where we saw it.",
+  "Demo: this loop visits every number, giving us both its position i and its value.",
+  "Demo: this asks whether the partner we need, target minus the current number, was already seen.",
+  "Demo: if it was, we return the partner's position and the current one: that is the answer.",
+];
+
 // Lines that are real work, not the starter's signature, braces, comments or placeholders
 function workLines(code: string) {
   return code.split("\n").filter((raw) => {
@@ -63,7 +75,7 @@ export function mentorMock(req: MentorRequest): MentorReply {
       ? { ...base, say: fr ? "Un test échoue. Comparez la sortie attendue et la vôtre, puis suivez votre boucle sur cette entrée." : "A test failed. Compare the expected output with yours, then trace your loop on that input.", verdict: "incorrect", step: null, completed: [], phase: "testing" }
       : { ...base, say: fr ? "Les tests passent. Quels cas limites faudrait-il essayer ?" : "The tests pass. Which edge cases should we try next?", verdict: "complete", step: null, completed: [1, 2, 3, 4], phase: "edge_cases" };
   }
-  if (req.mode !== "guided" && req.trigger !== "hint") {
+  if (req.mode !== "guided" && req.mode !== "walkthrough" && req.trigger !== "hint") {
     return { ...base, say: "", verdict: "waiting", step: null, completed: [], phase: req.phase };
   }
 
@@ -83,7 +95,11 @@ export function mentorMock(req: MentorRequest): MentorReply {
     verdict: done > known ? "correct" : "waiting",
     completed,
     phase: "coding",
-    step: { n: done + 1, instruction: next.instruction, line: lines, ghost: next.ghost },
+    step: {
+      n: done + 1, instruction: next.instruction, line: lines, ghost: next.ghost,
+      code: req.mode === "walkthrough" ? DEMO_CODE[req.language]?.[done] ?? "" : "",
+      explain: req.mode === "walkthrough" ? DEMO_EXPLAIN[done] : "",
+    },
     say: progressed ? `${done > known ? (fr ? "Bien. " : "Good. ") : ""}${next.instruction}` : "",
   };
 }
