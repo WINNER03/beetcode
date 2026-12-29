@@ -2,12 +2,11 @@
 
 // The AI mentor, drawn inside the Monaco editor itself: no chat window and no side panel.
 //  - MentorToolbar sits in the editor's own header (on/off, mode, mic, mute, pause, status).
-//  - MentorLayer draws into the editor: step cards between lines (view zones), the current step's
-//    highlight and ghost hint, green checkmarks in the gutter for finished steps, squiggles for mistakes
-//    with an inline explanation and Accept / Dismiss for a suggested fix, and an inline "ask" field.
+//  - MentorLayer marks the code itself (the current step's highlighted line, arrow and ghost hint, green
+//    checkmarks for finished steps, squiggles for mistakes) and shows its cards (step, breakdown,
+//    explanations with Accept / Dismiss, the ask field) in a dock just above the code, never over it.
 // None of it is part of the code: decorations, markers and zones never reach Run or Submit.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { editor as MonacoEditor } from "monaco-editor";
 import { useI18n } from "@/lib/i18n/client";
@@ -124,79 +123,6 @@ function Dot() {
   return <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-rose-400 border-t-transparent" />;
 }
 
-// ------------------------------------------------------------------ a card between two lines of code
-
-let zoneSeq = 0;
-
-// Reserves space under afterLine with a view zone, and draws the card over that space with an overlay
-// widget (view zones themselves do not take clicks or typing well). The card follows scrolling.
-function EditorZone({ ed, afterLine, children }: { ed: EditorHandle; afterLine: number; children: ReactNode }) {
-  const [box] = useState(() => {
-    if (typeof document === "undefined") return null;
-    const wrap = document.createElement("div"); // Monaco positions this one; it stays at the top left
-    const card = document.createElement("div"); // ...and this one is moved to the zone's place
-    card.style.position = "absolute";
-    card.style.zIndex = "5";
-    wrap.appendChild(card);
-    return { wrap, card, id: `beet-mentor-zone-${++zoneSeq}` };
-  });
-
-  useEffect(() => {
-    if (!box) return;
-    const { editor } = ed;
-    const { wrap, card } = box;
-    const zone: MonacoEditor.IViewZone = {
-      afterLineNumber: afterLine,
-      heightInPx: Math.max(card.offsetHeight, 36) + 8,
-      domNode: document.createElement("div"),
-      suppressMouseDown: true,
-      onDomNodeTop: (top) => { card.style.top = `${top + 4}px`; },
-    };
-    let zoneId = "";
-    editor.changeViewZones((acc) => { zoneId = acc.addZone(zone); });
-    const widget: MonacoEditor.IOverlayWidget = { getId: () => box.id, getDomNode: () => wrap, getPosition: () => null };
-    editor.addOverlayWidget(widget);
-
-    const layout = () => {
-      const li = editor.getLayoutInfo();
-      card.style.left = `${li.contentLeft + 4}px`;
-      card.style.width = `${Math.max(220, li.contentWidth - li.verticalScrollbarWidth - 28)}px`;
-    };
-    const fit = () => {
-      const h = card.offsetHeight + 8;
-      if (Math.abs(h - (zone.heightInPx ?? 0)) > 1) {
-        zone.heightInPx = h;
-        editor.changeViewZones((acc) => acc.layoutZone(zoneId));
-      }
-    };
-    // Hide the card while its zone is scrolled out of view (Monaco stops updating its position then)
-    const visible = () => {
-      const show = editor.getVisibleRanges().some((r) => afterLine >= r.startLineNumber - 1 && afterLine <= r.endLineNumber);
-      card.style.visibility = show ? "visible" : "hidden";
-    };
-    // The mouse wheel over a card still scrolls the code
-    const wheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement).closest("textarea")) return;
-      e.preventDefault();
-      editor.setScrollTop(editor.getScrollTop() + e.deltaY);
-    };
-    layout();
-    visible();
-    const ro = new ResizeObserver(fit);
-    ro.observe(card);
-    card.addEventListener("wheel", wheel, { passive: false });
-    const subs = [editor.onDidLayoutChange(layout), editor.onDidScrollChange(visible)];
-    return () => {
-      ro.disconnect();
-      card.removeEventListener("wheel", wheel);
-      subs.forEach((s) => s.dispose());
-      editor.removeOverlayWidget(widget);
-      editor.changeViewZones((acc) => acc.removeZone(zoneId));
-    };
-  }, [ed, afterLine, box]);
-
-  return box ? createPortal(children, box.card) : null;
-}
 
 // ------------------------------------------------------------------ the layer drawn into the editor
 
@@ -304,7 +230,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
   // Welcome card at the top until the lesson starts
   if (!session.started && mode !== "independent") {
     cards.push(
-      <EditorZone key="start" ed={ed} afterLine={0}>
+      <div key="start">
         <Card tone="rose">
           <p className="font-medium text-zinc-100">✦ {tm.welcomeTitle[mode]}</p>
           <p className="mt-0.5 text-zinc-400">{tm.modeHelp[mode]}</p>
@@ -322,7 +248,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
             <button onClick={() => m.setEnabled(false)} className="text-zinc-500 hover:text-zinc-200">{tm.hide}</button>
           </div>
         </Card>
-      </EditorZone>,
+      </div>,
     );
   }
 
@@ -332,18 +258,18 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
   const planning = session.started && STEP_MODES.includes(mode) && !session.steps.length && session.phase === "plan";
   if (session.breakdown && (m.breakdownOpen || (planning && m.busy !== "start"))) {
     cards.push(
-      <EditorZone key="breakdown" ed={ed} afterLine={0}>
+      <div key="breakdown">
         <BreakdownCard
           b={session.breakdown} m={m}
           primary={unfinished && current ? tm.backToStep(current.n) : tm.startCoding}
           onPrimary={unfinished ? () => m.setBreakdownOpen(false) : m.startCoding}
         />
-      </EditorZone>,
+      </div>,
     );
   } else if (planning && !session.breakdown && m.busy !== "start") {
     // Waiting for the breakdown, or it failed: say so, and let the learner retry or skip it
     cards.push(
-      <EditorZone key="breakdown-wait" ed={ed} afterLine={0}>
+      <div key="breakdown-wait">
         <Card tone="rose">
           <p className="flex items-center gap-1.5 font-medium text-zinc-100">
             {m.busy ? <><Dot /> {tm.breakdownLoading}</> : <>✦ {tm.breakdownTitle}</>}
@@ -356,7 +282,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
           )}
           {m.error && <p className="mt-1 text-[11.5px] text-red-400">{(tm.errors as Record<string, string>)[m.error] ?? tm.errors.default}</p>}
         </Card>
-      </EditorZone>,
+      </div>,
     );
   }
 
@@ -365,7 +291,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
   if (session.started && current && coding) {
     const said = session.say && session.say !== current.instruction ? session.say : "";
     cards.push(
-      <EditorZone key={`step-${current.n}`} ed={ed} afterLine={(stepLine || clamp(current.line)) - 1}>
+      <div key={`step-${current.n}`}>
         <Card tone="rose">
           <div className="flex items-start gap-2">
             <span className="mt-px shrink-0 rounded bg-rose-600/20 px-1.5 text-[11px] font-semibold text-rose-300">{tm.step(current.n)}</span>
@@ -394,13 +320,13 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
           {said && said !== current.explain && <p className="mt-1 text-zinc-400"><Rich text={said} /></p>}
           <CardActions m={m} />
         </Card>
-      </EditorZone>,
+      </div>,
     );
   } else if (!planning && (session.started || (mode === "independent" && m.askOpen))) {
     // No step to show (other modes, or the wrap-up phases): one coaching card under the code
     if (mode !== "independent" || m.askOpen) {
       cards.push(
-        <EditorZone key="coach" ed={ed} afterLine={lineCount}>
+        <div key="coach">
           <Card tone={session.phase === "done" ? "green" : "rose"}>
             <div className="flex items-start gap-2">
               <span className="mt-px shrink-0 rounded bg-zinc-800 px-1.5 text-[11px] font-semibold text-zinc-300">{tm.modes[mode]} · {tm.phases[session.phase]}</span>
@@ -417,7 +343,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
             </div>
             <CardActions m={m} />
           </Card>
-        </EditorZone>,
+        </div>,
       );
     }
   }
@@ -430,13 +356,20 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
     .slice(0, MAX_CARDS);
   for (const a of explained) {
     cards.push(
-      <EditorZone key={`note-${annotationKey(a)}`} ed={ed} afterLine={a.line}>
-        <AnnotationCard a={a} code={code} onAccept={() => m.acceptFix(a)} onDismiss={() => m.dismiss(a)} />
-      </EditorZone>,
+      <div key={`note-${annotationKey(a)}`}>
+        <AnnotationCard a={a} code={code} onLine={() => goToLine(ed, a.line)} onAccept={() => m.acceptFix(a)} onDismiss={() => m.dismiss(a)} />
+      </div>,
     );
   }
 
-  return <>{cards}</>;
+  if (!cards.length) return null;
+  // Docked above the code, never over it: the code only gets shorter, and it scrolls on its own.
+  // The editor still marks where to type (highlighted line, arrow in the margin, faint hint, squiggles).
+  return (
+    <div className="beet-mentor-dock max-h-[45%] shrink-0 space-y-1.5 overflow-y-auto border-b border-zinc-800 bg-zinc-950/40 p-1.5">
+      {cards}
+    </div>
+  );
 }
 
 function Card({ tone, children }: { tone: "rose" | "green" | "red" | "amber"; children: ReactNode }) {
@@ -558,7 +491,7 @@ function BreakdownCard({ b, m, primary, onPrimary }: { b: Breakdown; m: Mentor; 
   );
 }
 
-function AnnotationCard({ a, code, onAccept, onDismiss }: { a: Annotation; code: string; onAccept: () => void; onDismiss: () => void }) {
+function AnnotationCard({ a, code, onLine, onAccept, onDismiss }: { a: Annotation; code: string; onLine: () => void; onAccept: () => void; onDismiss: () => void }) {
   const { t } = useI18n();
   const tm = t.mentor;
   const tone = a.severity === "error" ? "red" : a.severity === "warning" ? "amber" : "rose";
@@ -570,7 +503,10 @@ function AnnotationCard({ a, code, onAccept, onDismiss }: { a: Annotation; code:
         <span className={a.severity === "error" ? "text-red-400" : a.severity === "warning" ? "text-amber-300" : "text-rose-300"}>
           {a.severity === "error" ? "✕" : a.severity === "warning" ? "!" : "i"}
         </span>
-        <p className="min-w-0 flex-1 text-zinc-200">{a.message}</p>
+        <button onClick={onLine} title={tm.goToLine} className="mt-px shrink-0 rounded border border-zinc-700 px-1.5 font-mono text-[11px] text-zinc-300 hover:border-rose-500 hover:text-rose-200">
+          {tm.line(a.line)}
+        </button>
+        <p className="min-w-0 flex-1 text-zinc-200"><Rich text={a.message} /></p>
         {!a.fix && <button onClick={onDismiss} className="text-zinc-500 hover:text-zinc-200" aria-label={tm.reject}>×</button>}
       </div>
       {a.fix && (

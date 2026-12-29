@@ -226,3 +226,4 @@ html.light .beet-daily > * { background-color: rgba(255, 255, 255, 0.92); }
 .monaco-editor .beet-mentor-check::before { content: "✓"; color: rgb(52 211 153); }
 .monaco-editor .beet-mentor-arrow::before { content: "›"; color: rgb(251 113 133); font-size: 15px; }
 html.light .beet-mentor-card { background: rgb(255 255 255 / 0.97); }
+html.light .beet-mentor-dock { background: rgb(244 244 245); }
