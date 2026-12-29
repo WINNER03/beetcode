@@ -3,6 +3,7 @@
 The mentor lives inside the Monaco code editor on every problem page. It has no chat window and no side panel.
 
 ## What the learner sees
+- **Dock**: the cards (breakdown, current step, explanations of mistakes, coaching) sit in a panel between the editor header and the code, never over a line. The code itself keeps the highlighted step line, the arrow and ✓ in the margin, the faint hint and squiggles.
 - **Toolbar** (in the editor header): Mentor on/off, mode (Guided, Interview, Debugging, Independent), 🎙 hands-free voice, 🔊 mute, ⏸ pause, and a status line (thinking, listening, speaking, Dev mock).
 - **Step card**: a view zone above the line where the next code goes. It shows "Step n", the instruction, feedback, an inline question field, Hint and "Check my step".
 - **Current step**: a highlighted line, a › in the gutter, and a faint ghost hint on that line while it is empty. The hint is words, never code.

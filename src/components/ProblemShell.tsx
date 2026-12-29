@@ -472,14 +472,15 @@ export default function ProblemShell(props: Props) {
               <div className="min-w-0 overflow-x-auto"><MentorToolbar m={mentor} /></div>
               <button onClick={resetCode} className="ml-auto shrink-0 text-zinc-500 hover:text-zinc-100" title={t.problem.reset}>↺</button>
             </div>
+            {/* The mentor's cards dock here, above the code, so they never cover a line */}
+            <MentorLayer
+              m={mentor} ed={editorHandle} code={code} signedIn={signedIn} slug={props.slug}
+              onRun={() => actions.current.run()} onSubmit={() => actions.current.submit()}
+            />
             <div className="min-h-0 flex-1">
               <Editor
                 language={language} value={code} onChange={onChange} onMount={onMount} theme={editorTheme === "light" ? "light" : "vs-dark"}
                 options={{ fontSize: 14, minimap: { enabled: false }, scrollBeyondLastLine: false, tabSize: 4, automaticLayout: true, glyphMargin: mentor.enabled }}
-              />
-              <MentorLayer
-                m={mentor} ed={editorHandle} code={code} signedIn={signedIn} slug={props.slug}
-                onRun={() => actions.current.run()} onSubmit={() => actions.current.submit()}
               />
             </div>
           </div>
