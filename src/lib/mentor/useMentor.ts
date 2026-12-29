@@ -317,11 +317,12 @@ export function useMentor(opts: {
 
   // Line by line mode: put the step's code into the editor (one undoable edit), then have the mentor check it.
   // It fills the step's line when that line is empty, otherwise it goes on a new line just below.
-  function insertStep(st: MentorStep) {
+  function insertStep(st: MentorStep, at?: number) {
     const ed = opts.editor.current;
     const model = ed?.editor.getModel();
     if (!ed || !model || !st.code) return;
-    const line = Math.min(Math.max(1, st.line), model.getLineCount());
+    // at: where the step's line is now (it moves when lines are added above it)
+    const line = Math.min(Math.max(1, at ?? st.line), model.getLineCount());
     const empty = !model.getLineContent(line).trim();
     const range = empty
       ? new ed.monaco.Range(line, 1, line, model.getLineMaxColumn(line))

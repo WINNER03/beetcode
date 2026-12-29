@@ -86,7 +86,7 @@ function MinimizedChip({ m }: { m: Mentor }) {
   const { t } = useI18n();
   const tm = t.mentor;
   const current = m.mode !== "independent" ? m.session.steps.find((s) => !s.done) : undefined;
-  const label = current && m.session.started ? `${tm.step(current.n)}: ${current.instruction.replace(/`/g, "")}` : tm.expand;
+  const label = current && m.session.started ? `${tm.step(current.n)} · ${tm.line(current.line)}: ${current.instruction.replace(/`/g, "")}` : tm.expand;
   const notes = m.annotations.length;
   return (
     <button
@@ -99,6 +99,16 @@ function MinimizedChip({ m }: { m: Mentor }) {
       <span className="shrink-0 text-zinc-500">▾</span>
     </button>
   );
+}
+
+// Puts the cursor at the end of a line and brings it into view, ready to type
+function goToLine(ed: EditorHandle, line: number) {
+  const model = ed.editor.getModel();
+  if (!model) return;
+  const l = Math.min(Math.max(1, line), model.getLineCount());
+  ed.editor.setPosition({ lineNumber: l, column: model.getLineMaxColumn(l) });
+  ed.editor.revealLineInCenterIfOutsideViewport(l);
+  ed.editor.focus();
 }
 
 // Mentor text with names in backticks: those parts are shown as code ("Declare a variable `i`")
@@ -197,6 +207,8 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
   const { t } = useI18n();
   const tm = t.mentor;
   const [cursorLine, setCursorLine] = useState(1);
+  // The line where the current step's code goes, following the code as lines are added or removed above it
+  const [stepLine, setStepLine] = useState(0);
   const stepDecos = useRef<MonacoEditor.IEditorDecorationsCollection | null>(null);
   const ghostDecos = useRef<MonacoEditor.IEditorDecorationsCollection | null>(null);
 
@@ -242,7 +254,11 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
     const at = (n: number) => Math.min(count, Math.max(1, n));
     const decos: MonacoEditor.IModelDeltaDecoration[] = doneSteps.map((s) => ({
       range: new ed.monaco.Range(at(s.line), 1, at(s.line), 1),
-      options: { glyphMarginClassName: "beet-mentor-check", glyphMarginHoverMessage: { value: `✓ ${tm.step(s.n)}: ${s.instruction}` } },
+      options: {
+        glyphMarginClassName: "beet-mentor-check", glyphMarginHoverMessage: { value: `✓ ${tm.step(s.n)}: ${s.instruction}` },
+        // Stay on one line when a line is inserted right before it
+        stickiness: ed.monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+      },
     }));
     if (current) {
       decos.push({
@@ -269,6 +285,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
     const ranges = stepDecos.current?.getRanges() ?? [];
     const tracked = ranges.length ? ranges[ranges.length - 1].startLineNumber : 0;
     const line = current ? Math.min(model.getLineCount(), tracked || current.line) : 0;
+    setStepLine(line);
     if (!current?.ghost || !line || model.getLineContent(line).trim()) return ghostDecos.current.clear();
     const col = model.getLineMaxColumn(line);
     ghostDecos.current.set([{
@@ -348,10 +365,16 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
   if (session.started && current && coding) {
     const said = session.say && session.say !== current.instruction ? session.say : "";
     cards.push(
-      <EditorZone key={`step-${current.n}`} ed={ed} afterLine={clamp(current.line) - 1}>
+      <EditorZone key={`step-${current.n}`} ed={ed} afterLine={(stepLine || clamp(current.line)) - 1}>
         <Card tone="rose">
           <div className="flex items-start gap-2">
             <span className="mt-px shrink-0 rounded bg-rose-600/20 px-1.5 text-[11px] font-semibold text-rose-300">{tm.step(current.n)}</span>
+            <button
+              onClick={() => goToLine(ed, stepLine || clamp(current.line))} title={tm.goToLine}
+              className="mt-px shrink-0 rounded border border-rose-500/40 px-1.5 font-mono text-[11px] font-semibold text-rose-200 hover:bg-rose-600/20"
+            >
+              {tm.line(stepLine || clamp(current.line))}
+            </button>
             <p className="min-w-0 flex-1 text-zinc-100"><Rich text={current.instruction} /></p>
             {m.busy && <span className="mt-0.5 shrink-0" title={tm.thinking}><Dot /></span>}
             {doneSteps.length > 0 && <span className="shrink-0 text-[11px] text-emerald-400">✓ {tm.stepsDone(doneSteps.length)}</span>}
@@ -363,7 +386,7 @@ export function MentorLayer({ m, ed, code, signedIn, slug, onRun, onSubmit }: {
               <pre className="overflow-x-auto rounded bg-zinc-950 px-2 py-1 font-mono text-[12.5px] leading-snug text-emerald-300">{current.code}</pre>
               {current.explain && <p className="mt-1 text-zinc-300"><span className="font-semibold text-rose-300">{tm.whatItDoes} </span><Rich text={current.explain} /></p>}
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <PhaseButton onClick={() => m.insertStep(current)}>↵ {tm.insertCode}</PhaseButton>
+                <PhaseButton onClick={() => m.insertStep(current, stepLine || undefined)}>↵ {tm.insertCode}</PhaseButton>
                 <span className="text-[11.5px] text-zinc-500">{tm.orTypeIt}</span>
               </div>
             </div>

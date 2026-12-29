@@ -124,7 +124,9 @@ ANSWER WITH ONE JSON OBJECT AND NOTHING ELSE:
   "phase": "plan" | "coding" | "testing" | "edge_cases" | "complexity" | "optimize" | "submit" | "done",
   "breakdown": {"idea": "...", "steps": ["...", "..."], "example": "...", "complexity": "...", "pitfalls": ["..."]} only for trigger "breakdown", otherwise null
 }
-Use the line numbers shown in the code listing. "fix" is optional and must only correct the student's own line(s).`;
+Use the line numbers shown in the code listing. The step's "line" is shown to the student as "Line N: type it
+here", so it must be exact: prefer the empty line where the code goes (the starter usually leaves one). If there is
+no empty line there, give the line the code goes right after; the editor adds a new line below it. "fix" is optional and must only correct the student's own line(s).`;
 }
 
 export function numbered(code: string) {
