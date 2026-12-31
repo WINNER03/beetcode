@@ -10,6 +10,7 @@ import Avatar from "@/components/Avatar";
 import Heatmap from "@/components/profile/Heatmap";
 import ShareButton from "@/components/profile/ShareButton";
 import CommunityStats, { type ProfileStats } from "@/components/profile/CommunityStats";
+import LeetCodeCard from "@/components/profile/LeetCodeCard";
 
 export const dynamic = "force-dynamic";
 
@@ -49,19 +50,22 @@ export default async function ProfilePage({ params }: Params) {
   const { locale, t } = await getI18n();
   const dateLocale = DATE_LOCALE[locale];
 
-  const [{ data: problems }, { data: certData }, { data: statsData }] = await Promise.all([
-    supabase.from("problems").select("id, difficulty, tags"),
+  const [{ data: problems }, { data: certData }, { data: statsData }, { data: lcData }] = await Promise.all([
+    supabase.from("problems").select("id, slug, difficulty, tags"),
     supabase.rpc("profile_certificates", { handle: p.username }),
     supabase.rpc("profile_stats", { handle: p.username }),
+    // The linked LeetCode username, if any (same visibility as the profile)
+    supabase.rpc("profile_leetcode", { handle: p.username }).then((r) => r, () => ({ data: null })),
     // Count this visit (signed-in visitors other than the owner, once a day; ignored otherwise)
     p.is_me ? null : supabase.rpc("record_profile_view", { handle: p.username }).then(() => null, () => null),
   ]);
+  const leetcode = typeof lcData === "string" ? lcData : "";
   const stats = (statsData as ProfileStats | null) ?? {
     views: 0, views_week: 0, solutions: 0, solutions_week: 0, discuss: 0, discuss_week: 0,
     reputation: 0, reputation_week: 0, max_streak: p.streak.best, years: [],
   };
   const certs = (certData ?? []) as { id: string; list_title: string; problems: number; issued_at: string }[];
-  const all = (problems ?? []) as { id: number; difficulty: "easy" | "medium" | "hard"; tags: string[] }[];
+  const all = (problems ?? []) as { id: number; slug: string; difficulty: "easy" | "medium" | "hard"; tags: string[] }[];
   const solved = new Set(p.solved_ids);
   const byDiff = (["easy", "medium", "hard"] as const).map((d) => ({
     d, total: all.filter((x) => x.difficulty === d).length, done: all.filter((x) => x.difficulty === d && solved.has(x.id)).length,
@@ -194,6 +198,16 @@ export default async function ProfilePage({ params }: Params) {
               <p className="mt-4 text-xs text-zinc-500">{t.profile.dailyDone(p.streak.total)}</p>
             </section>
           </div>
+
+          {/* ------------------------------------------------------------- LeetCode */}
+          {leetcode ? (
+            <LeetCodeCard username={leetcode} beetSlugs={new Set(all.map((x) => x.slug))} t={t} locale={locale} />
+          ) : p.is_me ? (
+            <section className="beet-rise-3 flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900 p-5">
+              <p className="min-w-0 flex-1 text-sm text-zinc-400">{t.profile.lc.linkCta}</p>
+              <Link href="/settings#profile" className="rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-rose-500">{t.profile.lc.link}</Link>
+            </section>
+          ) : null}
 
           {/* --------------------------------------------------------- certificates */}
           {(certs.length > 0 || p.is_me) && (
